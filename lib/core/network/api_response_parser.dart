@@ -32,18 +32,31 @@ class ApiResponseParser {
       throw const ApiFormatException('The data field is not an array.');
     }
     return data
-        .whereType<Map<String, dynamic>>()
-        .map(fromJson)
+        .map((item) {
+          if (item is Map<String, dynamic>) return fromJson(item);
+          if (item is Map) return fromJson(Map<String, dynamic>.from(item));
+          throw const ApiFormatException(
+            'The data array contains a non-object element.',
+          );
+        })
         .toList(growable: false);
   }
 
   /// 从响应体中提取基础类型列表（如 `List<String>`）。
   static List<T> primitiveList<T>(Response<dynamic> response) {
     final data = _extractData(response);
+    if (data == null) return const [];
     if (data is! List) {
       throw const ApiFormatException('The data field is not an array.');
     }
-    return data.whereType<T>().toList(growable: false);
+    return data
+        .map((item) {
+          if (item is T) return item;
+          throw ApiFormatException(
+            'The data array contains an element that is not $T.',
+          );
+        })
+        .toList(growable: false);
   }
 
   /// 从响应体中提取基础类型（如 String, int, bool）。

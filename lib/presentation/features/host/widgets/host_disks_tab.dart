@@ -30,6 +30,7 @@ class HostDisksTab extends ConsumerStatefulWidget {
 class _HostDisksTabState extends ConsumerState<HostDisksTab> {
   CompleteDiskDto _disks = const CompleteDiskDto();
   bool _loading = true;
+  bool _toolsInstalled = true;
 
   @override
   void initState() {
@@ -44,8 +45,17 @@ class _HostDisksTabState extends ConsumerState<HostDisksTab> {
         hostRepositoryProvider(widget.serverId).future,
       );
       final disks = await repository.getDisks();
+      var toolsInstalled = true;
+      try {
+        toolsInstalled = await repository.getDiskDependencies();
+      } catch (_) {
+        // Older panels may not expose the dependency check.
+      }
       if (!mounted) return;
-      setState(() => _disks = disks);
+      setState(() {
+        _disks = disks;
+        _toolsInstalled = toolsInstalled;
+      });
     } catch (error) {
       if (!mounted) return;
       showErrorToast(context, error);
@@ -80,6 +90,10 @@ class _HostDisksTabState extends ConsumerState<HostDisksTab> {
 
   Future<void> _partition(DiskBasicDto disk) async {
     final l10n = AppLocalizations.of(context);
+    if (!_toolsInstalled) {
+      AppToast.warning(context, l10n.host_diskToolsMissingHint);
+      return;
+    }
     final confirmed = await showConfirmSheet(
       context,
       title: l10n.host_diskPartition,
@@ -109,13 +123,17 @@ class _HostDisksTabState extends ConsumerState<HostDisksTab> {
   }
 
   Future<void> _mount(DiskBasicDto partition) async {
+    final l10n = AppLocalizations.of(context);
+    if (!_toolsInstalled) {
+      AppToast.warning(context, l10n.host_diskToolsMissingHint);
+      return;
+    }
     final result = await _showDiskForm(
       device: partition.device,
       partition: false,
       filesystem: partition.filesystem,
     );
     if (result == null || !mounted) return;
-    final l10n = AppLocalizations.of(context);
     final confirmed = await showConfirmSheet(
       context,
       title: l10n.host_diskMount,
@@ -240,6 +258,28 @@ class _HostDisksTabState extends ConsumerState<HostDisksTab> {
       child: ListView(
         padding: EdgeInsets.all(context.pagePadding),
         children: [
+          if (!_toolsInstalled) ...[
+            TonalCard(
+              color: context.scheme.errorContainer,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.host_diskToolsMissing,
+                    style: AppTextStyles.titleS,
+                  ),
+                  const SizedBox(height: AppTokens.s4),
+                  Text(
+                    l10n.host_diskToolsMissingHint,
+                    style: AppTextStyles.bodyS.copyWith(
+                      color: context.scheme.onErrorContainer,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppTokens.s12),
+          ],
           if (_disks.systemDisks.isNotEmpty) ...[
             SectionHeader(title: l10n.host_diskSystem),
             for (final disk in _disks.systemDisks)
@@ -281,7 +321,7 @@ class _HostDisksTabState extends ConsumerState<HostDisksTab> {
             width: double.infinity,
             child: SecondaryButton(
               label: l10n.host_diskPartition,
-              onPressed: () => _partition(disk),
+              onPressed: _toolsInstalled ? () => _partition(disk) : null,
             ),
           ),
         ],
@@ -439,7 +479,7 @@ class _HostDisksTabState extends ConsumerState<HostDisksTab> {
                 : SecondaryButton(
                     label: l10n.host_diskMount,
                     expanded: false,
-                    onPressed: () => _mount(partition),
+                    onPressed: _toolsInstalled ? () => _mount(partition) : null,
                   ),
           ),
         ],

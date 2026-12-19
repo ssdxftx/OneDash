@@ -16,11 +16,29 @@ import 'core/theme/tokens.dart';
 import 'core/theme/theme_controller.dart';
 import 'presentation/features/settings/providers/app_settings_provider.dart';
 
-class OneDashApp extends ConsumerWidget {
+class OneDashApp extends ConsumerStatefulWidget {
   const OneDashApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<OneDashApp> createState() => _OneDashAppState();
+}
+
+class _OneDashAppState extends ConsumerState<OneDashApp> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final enabled = ref
+          .read(appSettingsControllerProvider)
+          .valueOrNull
+          ?.secureScreenEnabled;
+      if (enabled != null) unawaited(setSecureScreen(enabled));
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final theme = ref.watch(themeControllerProvider);
     final localeOption = ref.watch(localeControllerProvider);
     final listAnimations = ref.watch(
@@ -37,9 +55,11 @@ class OneDashApp extends ConsumerWidget {
             .disableAnimations;
     ref.listen(
       appSettingsControllerProvider.select(
-        (value) => value.valueOrNull?.secureScreenEnabled ?? false,
+        (value) => value.valueOrNull?.secureScreenEnabled,
       ),
-      (_, enabled) => unawaited(setSecureScreen(enabled)),
+      (_, enabled) {
+        if (enabled != null) unawaited(setSecureScreen(enabled));
+      },
     );
 
     return DynamicColorBuilder(

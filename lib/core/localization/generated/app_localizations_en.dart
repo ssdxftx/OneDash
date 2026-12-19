@@ -1284,6 +1284,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_secure_screen => 'Block screenshots';
 
   @override
+  String get settings_network => 'Network';
+
+  @override
+  String get settings_request_timeout => 'Request timeout';
+
+  @override
+  String settings_request_timeout_seconds(int seconds) {
+    return '$seconds s';
+  }
+
+  @override
+  String get settings_request_timeout_invalid =>
+      'Enter a timeout between 5 and 300 seconds.';
+
+  @override
+  String get settings_custom_headers => 'Custom request headers';
+
+  @override
+  String get settings_custom_headers_empty => 'Not set';
+
+  @override
+  String settings_custom_headers_count(int count) {
+    return '$count headers';
+  }
+
+  @override
+  String get settings_custom_headers_hint =>
+      'JSON object of string values, for example X-Example: value';
+
+  @override
+  String get settings_custom_headers_invalid =>
+      'Enter a valid JSON object with string values.';
+
+  @override
   String get action_retry => 'Retry';
 
   @override
@@ -9271,4 +9305,263 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get panelSettings_passkeyPrereq =>
       'Requires the bound panel domain over HTTPS and Android assetlinks.json on that domain';
+
+  @override
+  String get websites_sort => 'Sort websites';
+
+  @override
+  String get websites_sortHint =>
+      'Drag to reorder. Pinned websites stay above regular ones.';
+
+  @override
+  String get websites_sortSaved => 'Order saved';
+
+  @override
+  String get websites_unfavorite => 'Remove from favorites';
+
+  @override
+  String get websites_selectPhp => 'Select PHP runtime';
+
+  @override
+  String get websites_noPhpRuntime => 'No running PHP runtime';
+
+  @override
+  String get websites_phpVersionChanged => 'PHP version updated';
+
+  @override
+  String websites_phpVersionFailed(int count) {
+    return 'PHP version updated, $count websites failed';
+  }
+
+  @override
+  String websites_phpVersionSkipped(int count) {
+    return '$count websites skipped (not PHP or already on this runtime)';
+  }
+
+  @override
+  String get websites_dnsRecords => 'DNS records';
+
+  @override
+  String get websites_dnsZone => 'Zone';
+
+  @override
+  String get websites_dnsRecordAdd => 'Add record';
+
+  @override
+  String get websites_dnsRecordEdit => 'Edit record';
+
+  @override
+  String get websites_dnsRecordDelete => 'Delete record';
+
+  @override
+  String websites_dnsRecordDeleteConfirm(String name) {
+    return 'Delete DNS record $name?';
+  }
+
+  @override
+  String get websites_dnsRecordName => 'Host record';
+
+  @override
+  String get websites_dnsRecordType => 'Record type';
+
+  @override
+  String get websites_dnsRecordValue => 'Record value';
+
+  @override
+  String get websites_dnsRecordTtl => 'TTL';
+
+  @override
+  String get websites_dnsRecordPriority => 'Priority';
+
+  @override
+  String get websites_dnsRecordRemark => 'Remark';
+
+  @override
+  String get websites_dnsProxied => 'Proxy (CDN)';
+
+  @override
+  String get websites_dnsNoZones => 'No domains found for this DNS account';
+
+  @override
+  String get websites_dnsSaved => 'DNS record saved';
+
+  @override
+  String get websites_dnsDeleted => 'DNS record deleted';
+
+  @override
+  String get websites_dnsReadOnly => 'This record is read-only';
+
+  @override
+  String get websites_dnsDeleteProtected =>
+      'This record is protected and cannot be deleted';
+
+  @override
+  String get field_required => 'Required';
+
+  @override
+  String databases_passwordInUse(String apps) {
+    return 'These applications use this user: $apps. Continue?';
+  }
+
+  @override
+  String get host_network => 'Network';
+
+  @override
+  String get host_networkAddresses => 'Addresses';
+
+  @override
+  String get host_networkAddAddress => 'Add address';
+
+  @override
+  String get host_networkDeleteAddress => 'Delete address';
+
+  @override
+  String get host_networkRoutes => 'Routes';
+
+  @override
+  String get host_networkAddRoute => 'Add route';
+
+  @override
+  String get host_networkDeleteRoute => 'Delete route';
+
+  @override
+  String get host_networkCheckAll => 'Check all routes';
+
+  @override
+  String get host_networkCheck => 'Check route';
+
+  @override
+  String get host_networkReachable => 'Reachable';
+
+  @override
+  String get host_networkUnreachable => 'Unreachable';
+
+  @override
+  String host_networkConfirm(Object name) {
+    return 'Network changes are risky. Type $name to confirm.';
+  }
+
+  @override
+  String get host_networkDestination => 'Destination';
+
+  @override
+  String get host_networkGateway => 'Gateway';
+
+  @override
+  String get host_networkInterface => 'Interface';
+
+  @override
+  String get host_networkFamily => 'Family';
+
+  @override
+  String get host_networkMetric => 'Metric';
+
+  @override
+  String host_networkPersistenceUnsupported(Object reason) {
+    return 'This system does not support persistent network changes: $reason';
+  }
+
+  @override
+  String get host_networkReadOnly => 'Read-only';
+
+  @override
+  String get host_networkManaged => 'Managed by panel';
+
+  @override
+  String get host_networkState => 'State';
+
+  @override
+  String get host_networkMac => 'MAC';
+
+  @override
+  String get host_networkMtu => 'MTU';
+
+  @override
+  String get host_networkNoInterfaces => 'No network interfaces';
+
+  @override
+  String get host_networkNoRoutes => 'No routes';
+
+  @override
+  String host_networkDeleteConfirm(Object value) {
+    return 'Delete $value?';
+  }
+
+  @override
+  String get host_networkRouteAdded => 'Route added';
+
+  @override
+  String get host_networkAddressAdded => 'Address added';
+
+  @override
+  String get host_networkAddressDeleted => 'Address deleted';
+
+  @override
+  String get host_networkRouteDeleted => 'Route deleted';
+
+  @override
+  String get host_networkAdd => 'Add';
+
+  @override
+  String get host_networkInterfaceEditable => 'Editable';
+
+  @override
+  String get host_networkApplied => 'Applied';
+
+  @override
+  String get host_networkPending => 'Pending';
+
+  @override
+  String get host_networkStored => 'Stored';
+
+  @override
+  String get host_networkNoCheck => 'No route check result';
+
+  @override
+  String host_networkRouteCheckFailed(Object message) {
+    return 'Route check failed: $message';
+  }
+
+  @override
+  String get host_diskToolsMissing => 'Partition tools unavailable';
+
+  @override
+  String get host_diskToolsMissingHint =>
+      'Install fdisk and parted on the server before partitioning or mounting disks.';
+
+  @override
+  String get host_userSuggestions => 'Suggested users';
+
+  @override
+  String get files_shareTargetPath => 'Share target';
+
+  @override
+  String get files_shareTargetConfirm =>
+      'This link shares a resolved target path. Confirm the target:';
+
+  @override
+  String get ai_model_description => 'Model description';
+
+  @override
+  String get cronjobs_importUnsupported =>
+      'This panel version does not support website groups or all-websites rules.';
+
+  @override
+  String get host_diagScopeHost => 'Host runtime';
+
+  @override
+  String get host_diagScopeCore => 'Panel runtime';
+
+  @override
+  String get panelMcp_sessionRequired => 'Panel session required';
+
+  @override
+  String get panelMcp_sessionRequiredHint =>
+      'MCP management is only available after signing in to the 1Panel panel. Open panel settings and sign in first.';
+
+  @override
+  String get panelMcp_openPanelSettings => 'Open panel settings';
+
+  @override
+  String get websites_dnsNoRecords => 'No DNS records found';
 }

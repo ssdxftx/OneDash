@@ -26,6 +26,7 @@ import '../../../common/components/tonal_card.dart';
 import '../../../common/states/empty_state.dart';
 import '../../../common/states/error_toast.dart';
 import '../widgets/host_diagnostics_tab.dart';
+import '../widgets/host_network_tab.dart';
 import '../widgets/host_disks_tab.dart';
 import '../widgets/host_remote_tab.dart';
 import '../widgets/host_ssh_logs_sheet.dart';
@@ -178,6 +179,7 @@ class _HostPageState extends ConsumerState<HostPage> {
           l10n.host_ssh,
           l10n.host_remoteHosts,
           l10n.host_disks,
+          l10n.host_network,
           l10n.host_diagnostics,
         ],
         onChanged: (index) {
@@ -188,6 +190,7 @@ class _HostPageState extends ConsumerState<HostPage> {
           _sshTab(l10n),
           HostRemoteTab(serverId: widget.serverId),
           HostDisksTab(serverId: widget.serverId),
+          HostNetworkTab(serverId: widget.serverId),
           HostDiagnosticsTab(serverId: widget.serverId),
         ],
       ),

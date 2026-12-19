@@ -39,6 +39,9 @@ class AuthInterceptor extends Interceptor {
 
   static bool _isSessionOnly(String path) {
     if (path.startsWith('/api/v2/core/auth/api/keys/')) return true;
+    // MCP management endpoints are guarded by core/app/auth.RequireAPIKeySession:
+    // they only accept a signed-in panel session and reject API-key credentials.
+    if (path.startsWith('/api/v2/core/mcp')) return true;
     return switch (path) {
       '/api/v2/core/auth/api/generate' ||
       '/api/v2/core/auth/api/update' ||

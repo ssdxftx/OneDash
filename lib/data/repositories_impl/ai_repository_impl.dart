@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/network/dio_client_provider.dart';
@@ -58,7 +59,13 @@ class AiRepositoryImpl implements AiRepository {
     required int id,
     required String model,
     required List<Map<String, String>> messages,
-  }) => _api.chatAccount(id: id, model: model, messages: messages);
+    CancelToken? cancelToken,
+  }) => _api.chatAccount(
+    id: id,
+    model: model,
+    messages: messages,
+    cancelToken: cancelToken,
+  );
 
   @override
   Future<List<Map<String, dynamic>>> listGpuGroups() => _api.listGpuGroups();
@@ -316,6 +323,12 @@ class AiRepositoryImpl implements AiRepository {
       _api.deleteOllamaModels(ids, force: force);
 
   @override
+  Future<void> updateOllamaModelDescription({
+    required int id,
+    required String description,
+  }) => _api.updateOllamaModelDescription(id: id, description: description);
+
+  @override
   Future<void> loadOllamaModel(String name) => _api.loadOllamaModel(name);
 
   @override
@@ -538,6 +551,10 @@ class AiRepositoryImpl implements AiRepository {
   @override
   Future<void> deleteChannelConfig(int agentId, String type) =>
       _api.deleteChannelConfig(agentId, type);
+
+  @override
+  Future<bool> getWeixinChannelConfig(int agentId) =>
+      _api.getWeixinChannelConfig(agentId);
 
   @override
   Future<void> updateChannelConfig(String channel, Map<String, dynamic> body) =>

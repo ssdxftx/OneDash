@@ -70,6 +70,16 @@ class AiApi {
     ApiResponseParser.ok(resp);
   }
 
+  Future<void> updateOllamaModelDescription({
+    required int id,
+    required String description,
+  }) async {
+    await _client.post<Map<String, dynamic>>(
+      '/api/v2/ai/ollama/model/description',
+      data: {'id': id, 'description': description},
+    );
+  }
+
   Future<void> recreateOllamaModel(String name) async {
     await _client.post<Map<String, dynamic>>(
       '/api/v2/ai/ollama/model/recreate',
@@ -133,17 +143,19 @@ class AiApi {
     required int id,
     required String model,
     required List<Map<String, String>> messages,
+    CancelToken? cancelToken,
   }) async* {
     final response = await _client.postStream(
       '/api/v2/ai/accounts/chat',
       data: {'id': id, 'model': model, 'messages': messages},
+      cancelToken: cancelToken,
     );
     final body = response.data;
     if (body == null) return;
     var buffer = '';
-    await for (final text in body.stream.map(
-      (bytes) => utf8.decode(bytes, allowMalformed: true),
-    )) {
+    // Decode the byte stream incrementally. Decoding each chunk on its own can
+    // split a multi-byte UTF-8 character and turn Chinese output into "�".
+    await for (final text in utf8.decoder.bind(body.stream)) {
       buffer += text;
       while (true) {
         final separator = buffer.indexOf('\n\n');
@@ -1151,6 +1163,15 @@ class AiApi {
       data: {'agentId': agentId, 'type': type},
     );
     ApiResponseParser.ok(resp);
+  }
+
+  Future<bool> getWeixinChannelConfig(int agentId) async {
+    final resp = await _client.post<Map<String, dynamic>>(
+      '/api/v2/ai/agents/channel/weixin/get',
+      data: {'agentId': agentId},
+    );
+    final data = resp.data?['data'];
+    return data is Map && data['enabled'] == true;
   }
 
   Future<void> loginWeixinChannel(int agentId, String taskID) async {

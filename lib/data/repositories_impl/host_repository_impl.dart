@@ -6,10 +6,12 @@ import '../api/host_api.dart';
 import '../dto/host/disk_dto.dart';
 import '../dto/common/page_result.dart';
 import '../dto/host/host_diagnostics_dto.dart';
+import '../dto/host/host_network_dto.dart';
 import '../dto/host/remote_host_dto.dart';
 import '../dto/host/ssh_cert_dto.dart';
 import '../dto/host/ssh_info_dto.dart';
 import '../dto/host/ssh_log_dto.dart';
+import '../dto/host/terminal_capability_dto.dart';
 
 class HostRepositoryImpl implements HostRepository {
   HostRepositoryImpl(this._api);
@@ -149,6 +151,20 @@ class HostRepositoryImpl implements HostRepository {
       _api.getDiagnosticsSummary();
 
   @override
+  Future<DiagnosticsSummaryDto> getCoreDiagnosticsSummary() =>
+      _api.getCoreDiagnosticsSummary();
+
+  @override
+  Future<GoroutineSnapshotDto> getCoreGoroutineSnapshot() =>
+      _api.getCoreGoroutineSnapshot();
+
+  @override
+  Future<List<int>> createCoreDiagnosticsProfile({
+    required String type,
+    required int duration,
+  }) => _api.createCoreDiagnosticsProfile(type: type, duration: duration);
+
+  @override
   Future<GoroutineSnapshotDto> getGoroutineSnapshot() =>
       _api.getGoroutineSnapshot();
 
@@ -161,6 +177,66 @@ class HostRepositoryImpl implements HostRepository {
   @override
   Future<ComponentInfoDto> getComponentInfo(String name) =>
       _api.getComponentInfo(name);
+
+  @override
+  Future<HostNetworkOverview> getHostNetworkOverview() =>
+      _api.getHostNetworkOverview();
+
+  @override
+  Future<void> addHostNetworkAddress({
+    required String interfaceName,
+    required String address,
+  }) => _api.addHostNetworkAddress(
+    interfaceName: interfaceName,
+    address: address,
+  );
+
+  @override
+  Future<void> deleteHostNetworkAddress({
+    required String interfaceName,
+    required String address,
+  }) => _api.deleteHostNetworkAddress(
+    interfaceName: interfaceName,
+    address: address,
+  );
+
+  @override
+  Future<void> addHostNetworkRoute(HostNetworkRoute route) =>
+      _api.addHostNetworkRoute(route);
+
+  @override
+  Future<void> deleteHostNetworkRoute(HostNetworkRoute route) =>
+      _api.deleteHostNetworkRoute(route);
+
+  @override
+  Future<HostNetworkRouteCheck> checkHostNetworkRoute(HostNetworkRoute route) =>
+      _api.checkHostNetworkRoute(route);
+
+  @override
+  Future<List<HostNetworkRouteCheck>> checkHostNetworkRoutes(
+    List<HostNetworkRoute> routes,
+  ) => _api.checkHostNetworkRoutes(routes);
+
+  @override
+  Future<List<String>> listHostUsers() => _api.listHostUsers();
+
+  @override
+  Future<bool> getDiskDependencies() => _api.getDiskDependencies();
+
+  @override
+  Future<TerminalCapabilitiesDto> getTerminalCapabilities() =>
+      _api.getTerminalCapabilities();
+
+  @override
+  Future<void> revokeTerminalSessions({
+    required String scope,
+    String userId = '',
+    String authSessionId = '',
+  }) => _api.revokeTerminalSessions(
+    scope: scope,
+    userId: userId,
+    authSessionId: authSessionId,
+  );
 }
 
 final hostRepositoryProvider = FutureProvider.autoDispose

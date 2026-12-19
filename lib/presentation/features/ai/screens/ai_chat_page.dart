@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
@@ -33,6 +34,7 @@ class _AiChatPageState extends ConsumerState<AiChatPage> {
   bool _failed = false;
   bool _sending = false;
   StreamSubscription<String>? _subscription;
+  CancelToken? _cancelToken;
 
   @override
   void initState() {
@@ -43,6 +45,7 @@ class _AiChatPageState extends ConsumerState<AiChatPage> {
   @override
   void dispose() {
     _subscription?.cancel();
+    _cancelToken?.cancel();
     _input.dispose();
     _scroll.dispose();
     super.dispose();
@@ -202,10 +205,14 @@ class _AiChatPageState extends ConsumerState<AiChatPage> {
     _scrollToEnd();
     try {
       final repository = await ref.read(aiRepositoryProvider.future);
+      if (!mounted || !_sending) return;
+      final cancelToken = CancelToken();
+      _cancelToken = cancelToken;
       final stream = repository.chatAccount(
         id: widget.accountId,
         model: model,
         messages: history,
+        cancelToken: cancelToken,
       );
       _subscription = stream.listen(
         (delta) {
@@ -221,11 +228,13 @@ class _AiChatPageState extends ConsumerState<AiChatPage> {
         },
         onError: (Object error) {
           if (!mounted) return;
+          if (error is DioException && CancelToken.isCancel(error)) return;
           setState(() => _sending = false);
           showErrorToast(context, error);
         },
         onDone: () {
           if (!mounted) return;
+          _cancelToken = null;
           setState(() => _sending = false);
         },
         cancelOnError: true,
@@ -239,6 +248,8 @@ class _AiChatPageState extends ConsumerState<AiChatPage> {
 
   void _stop() {
     _subscription?.cancel();
+    _cancelToken?.cancel();
+    _cancelToken = null;
     setState(() => _sending = false);
   }
 

@@ -65,7 +65,7 @@ class _ServerSwitcherBody extends ConsumerWidget {
                     SplitListTile(
                       leading: const Icon(TablerIcons.server),
                       title: server.displayName,
-                      subtitle: '${server.host}:${server.port}',
+                      subtitle: server.displayAddress,
                       trailing: server.id == currentServerId
                           ? Icon(
                               TablerIcons.check,

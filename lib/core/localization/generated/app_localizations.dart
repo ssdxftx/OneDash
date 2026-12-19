@@ -78,8 +78,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -87,9 +86,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -2479,6 +2476,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Block screenshots'**
   String get settings_secure_screen;
+
+  /// OneDash UI string
+  ///
+  /// In en, this message translates to:
+  /// **'Network'**
+  String get settings_network;
+
+  /// OneDash UI string
+  ///
+  /// In en, this message translates to:
+  /// **'Request timeout'**
+  String get settings_request_timeout;
+
+  /// OneDash UI string
+  ///
+  /// In en, this message translates to:
+  /// **'{seconds} s'**
+  String settings_request_timeout_seconds(int seconds);
+
+  /// OneDash UI string
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a timeout between 5 and 300 seconds.'**
+  String get settings_request_timeout_invalid;
+
+  /// OneDash UI string
+  ///
+  /// In en, this message translates to:
+  /// **'Custom request headers'**
+  String get settings_custom_headers;
+
+  /// OneDash UI string
+  ///
+  /// In en, this message translates to:
+  /// **'Not set'**
+  String get settings_custom_headers_empty;
+
+  /// OneDash UI string
+  ///
+  /// In en, this message translates to:
+  /// **'{count} headers'**
+  String settings_custom_headers_count(int count);
+
+  /// OneDash UI string
+  ///
+  /// In en, this message translates to:
+  /// **'JSON object of string values, for example X-Example: value'**
+  String get settings_custom_headers_hint;
+
+  /// OneDash UI string
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid JSON object with string values.'**
+  String get settings_custom_headers_invalid;
 
   /// OneDash UI string
   ///
@@ -17677,6 +17728,480 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Requires the bound panel domain over HTTPS and Android assetlinks.json on that domain'**
   String get panelSettings_passkeyPrereq;
+
+  /// OneDash UI text.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort websites'**
+  String get websites_sort;
+
+  /// OneDash UI text.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to reorder. Pinned websites stay above regular ones.'**
+  String get websites_sortHint;
+
+  /// OneDash UI text.
+  ///
+  /// In en, this message translates to:
+  /// **'Order saved'**
+  String get websites_sortSaved;
+
+  /// OneDash UI text.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from favorites'**
+  String get websites_unfavorite;
+
+  /// OneDash UI text.
+  ///
+  /// In en, this message translates to:
+  /// **'Select PHP runtime'**
+  String get websites_selectPhp;
+
+  /// OneDash UI text.
+  ///
+  /// In en, this message translates to:
+  /// **'No running PHP runtime'**
+  String get websites_noPhpRuntime;
+
+  /// OneDash UI text.
+  ///
+  /// In en, this message translates to:
+  /// **'PHP version updated'**
+  String get websites_phpVersionChanged;
+
+  /// OneDash UI text.
+  ///
+  /// In en, this message translates to:
+  /// **'PHP version updated, {count} websites failed'**
+  String websites_phpVersionFailed(int count);
+
+  /// OneDash UI text.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} websites skipped (not PHP or already on this runtime)'**
+  String websites_phpVersionSkipped(int count);
+
+  /// OneDash UI text.
+  ///
+  /// In en, this message translates to:
+  /// **'DNS records'**
+  String get websites_dnsRecords;
+
+  /// OneDash UI text.
+  ///
+  /// In en, this message translates to:
+  /// **'Zone'**
+  String get websites_dnsZone;
+
+  /// OneDash UI text.
+  ///
+  /// In en, this message translates to:
+  /// **'Add record'**
+  String get websites_dnsRecordAdd;
+
+  /// OneDash UI text.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit record'**
+  String get websites_dnsRecordEdit;
+
+  /// OneDash UI text.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete record'**
+  String get websites_dnsRecordDelete;
+
+  /// OneDash UI text.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete DNS record {name}?'**
+  String websites_dnsRecordDeleteConfirm(String name);
+
+  /// OneDash UI text.
+  ///
+  /// In en, this message translates to:
+  /// **'Host record'**
+  String get websites_dnsRecordName;
+
+  /// OneDash UI text.
+  ///
+  /// In en, this message translates to:
+  /// **'Record type'**
+  String get websites_dnsRecordType;
+
+  /// OneDash UI text.
+  ///
+  /// In en, this message translates to:
+  /// **'Record value'**
+  String get websites_dnsRecordValue;
+
+  /// OneDash UI text.
+  ///
+  /// In en, this message translates to:
+  /// **'TTL'**
+  String get websites_dnsRecordTtl;
+
+  /// OneDash UI text.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority'**
+  String get websites_dnsRecordPriority;
+
+  /// OneDash UI text.
+  ///
+  /// In en, this message translates to:
+  /// **'Remark'**
+  String get websites_dnsRecordRemark;
+
+  /// OneDash UI text.
+  ///
+  /// In en, this message translates to:
+  /// **'Proxy (CDN)'**
+  String get websites_dnsProxied;
+
+  /// OneDash UI text.
+  ///
+  /// In en, this message translates to:
+  /// **'No domains found for this DNS account'**
+  String get websites_dnsNoZones;
+
+  /// OneDash UI text.
+  ///
+  /// In en, this message translates to:
+  /// **'DNS record saved'**
+  String get websites_dnsSaved;
+
+  /// OneDash UI text.
+  ///
+  /// In en, this message translates to:
+  /// **'DNS record deleted'**
+  String get websites_dnsDeleted;
+
+  /// OneDash UI text.
+  ///
+  /// In en, this message translates to:
+  /// **'This record is read-only'**
+  String get websites_dnsReadOnly;
+
+  /// OneDash UI text.
+  ///
+  /// In en, this message translates to:
+  /// **'This record is protected and cannot be deleted'**
+  String get websites_dnsDeleteProtected;
+
+  /// A required field is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get field_required;
+
+  /// Warning shown before changing a database user password when applications are bound.
+  ///
+  /// In en, this message translates to:
+  /// **'These applications use this user: {apps}. Continue?'**
+  String databases_passwordInUse(String apps);
+
+  /// Network
+  ///
+  /// In en, this message translates to:
+  /// **'Network'**
+  String get host_network;
+
+  /// Addresses
+  ///
+  /// In en, this message translates to:
+  /// **'Addresses'**
+  String get host_networkAddresses;
+
+  /// Add address
+  ///
+  /// In en, this message translates to:
+  /// **'Add address'**
+  String get host_networkAddAddress;
+
+  /// Delete address
+  ///
+  /// In en, this message translates to:
+  /// **'Delete address'**
+  String get host_networkDeleteAddress;
+
+  /// Routes
+  ///
+  /// In en, this message translates to:
+  /// **'Routes'**
+  String get host_networkRoutes;
+
+  /// Add route
+  ///
+  /// In en, this message translates to:
+  /// **'Add route'**
+  String get host_networkAddRoute;
+
+  /// Delete route
+  ///
+  /// In en, this message translates to:
+  /// **'Delete route'**
+  String get host_networkDeleteRoute;
+
+  /// Check all routes
+  ///
+  /// In en, this message translates to:
+  /// **'Check all routes'**
+  String get host_networkCheckAll;
+
+  /// Check route
+  ///
+  /// In en, this message translates to:
+  /// **'Check route'**
+  String get host_networkCheck;
+
+  /// Reachable
+  ///
+  /// In en, this message translates to:
+  /// **'Reachable'**
+  String get host_networkReachable;
+
+  /// Unreachable
+  ///
+  /// In en, this message translates to:
+  /// **'Unreachable'**
+  String get host_networkUnreachable;
+
+  /// Network changes are risky. Type {name} to confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Network changes are risky. Type {name} to confirm.'**
+  String host_networkConfirm(Object name);
+
+  /// Destination
+  ///
+  /// In en, this message translates to:
+  /// **'Destination'**
+  String get host_networkDestination;
+
+  /// Gateway
+  ///
+  /// In en, this message translates to:
+  /// **'Gateway'**
+  String get host_networkGateway;
+
+  /// Interface
+  ///
+  /// In en, this message translates to:
+  /// **'Interface'**
+  String get host_networkInterface;
+
+  /// Family
+  ///
+  /// In en, this message translates to:
+  /// **'Family'**
+  String get host_networkFamily;
+
+  /// Metric
+  ///
+  /// In en, this message translates to:
+  /// **'Metric'**
+  String get host_networkMetric;
+
+  /// This system does not support persistent network changes: {reason}
+  ///
+  /// In en, this message translates to:
+  /// **'This system does not support persistent network changes: {reason}'**
+  String host_networkPersistenceUnsupported(Object reason);
+
+  /// Read-only
+  ///
+  /// In en, this message translates to:
+  /// **'Read-only'**
+  String get host_networkReadOnly;
+
+  /// Managed by panel
+  ///
+  /// In en, this message translates to:
+  /// **'Managed by panel'**
+  String get host_networkManaged;
+
+  /// State
+  ///
+  /// In en, this message translates to:
+  /// **'State'**
+  String get host_networkState;
+
+  /// MAC
+  ///
+  /// In en, this message translates to:
+  /// **'MAC'**
+  String get host_networkMac;
+
+  /// MTU
+  ///
+  /// In en, this message translates to:
+  /// **'MTU'**
+  String get host_networkMtu;
+
+  /// No network interfaces
+  ///
+  /// In en, this message translates to:
+  /// **'No network interfaces'**
+  String get host_networkNoInterfaces;
+
+  /// No routes
+  ///
+  /// In en, this message translates to:
+  /// **'No routes'**
+  String get host_networkNoRoutes;
+
+  /// Delete {value}?
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {value}?'**
+  String host_networkDeleteConfirm(Object value);
+
+  /// Route added
+  ///
+  /// In en, this message translates to:
+  /// **'Route added'**
+  String get host_networkRouteAdded;
+
+  /// Address added
+  ///
+  /// In en, this message translates to:
+  /// **'Address added'**
+  String get host_networkAddressAdded;
+
+  /// Address deleted
+  ///
+  /// In en, this message translates to:
+  /// **'Address deleted'**
+  String get host_networkAddressDeleted;
+
+  /// Route deleted
+  ///
+  /// In en, this message translates to:
+  /// **'Route deleted'**
+  String get host_networkRouteDeleted;
+
+  /// Add
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get host_networkAdd;
+
+  /// Editable
+  ///
+  /// In en, this message translates to:
+  /// **'Editable'**
+  String get host_networkInterfaceEditable;
+
+  /// Applied
+  ///
+  /// In en, this message translates to:
+  /// **'Applied'**
+  String get host_networkApplied;
+
+  /// Pending
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get host_networkPending;
+
+  /// Stored
+  ///
+  /// In en, this message translates to:
+  /// **'Stored'**
+  String get host_networkStored;
+
+  /// No route check result
+  ///
+  /// In en, this message translates to:
+  /// **'No route check result'**
+  String get host_networkNoCheck;
+
+  /// Route check failed: {message}
+  ///
+  /// In en, this message translates to:
+  /// **'Route check failed: {message}'**
+  String host_networkRouteCheckFailed(Object message);
+
+  /// Partition tools unavailable
+  ///
+  /// In en, this message translates to:
+  /// **'Partition tools unavailable'**
+  String get host_diskToolsMissing;
+
+  /// Install fdisk and parted on the server before partitioning or mounting disks.
+  ///
+  /// In en, this message translates to:
+  /// **'Install fdisk and parted on the server before partitioning or mounting disks.'**
+  String get host_diskToolsMissingHint;
+
+  /// Suggested users
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested users'**
+  String get host_userSuggestions;
+
+  /// Share target
+  ///
+  /// In en, this message translates to:
+  /// **'Share target'**
+  String get files_shareTargetPath;
+
+  /// This link shares a resolved target path. Confirm the target:
+  ///
+  /// In en, this message translates to:
+  /// **'This link shares a resolved target path. Confirm the target:'**
+  String get files_shareTargetConfirm;
+
+  /// Model description
+  ///
+  /// In en, this message translates to:
+  /// **'Model description'**
+  String get ai_model_description;
+
+  /// This panel version does not support website groups or all-websites rules.
+  ///
+  /// In en, this message translates to:
+  /// **'This panel version does not support website groups or all-websites rules.'**
+  String get cronjobs_importUnsupported;
+
+  /// Host runtime
+  ///
+  /// In en, this message translates to:
+  /// **'Host runtime'**
+  String get host_diagScopeHost;
+
+  /// Panel runtime
+  ///
+  /// In en, this message translates to:
+  /// **'Panel runtime'**
+  String get host_diagScopeCore;
+
+  /// Panel session required
+  ///
+  /// In en, this message translates to:
+  /// **'Panel session required'**
+  String get panelMcp_sessionRequired;
+
+  /// MCP management is only available after signing in to the 1Panel panel. Open panel settings and sign in first.
+  ///
+  /// In en, this message translates to:
+  /// **'MCP management is only available after signing in to the 1Panel panel. Open panel settings and sign in first.'**
+  String get panelMcp_sessionRequiredHint;
+
+  /// Open panel settings
+  ///
+  /// In en, this message translates to:
+  /// **'Open panel settings'**
+  String get panelMcp_openPanelSettings;
+
+  /// Empty state for a DNS zone without records
+  ///
+  /// In en, this message translates to:
+  /// **'No DNS records found'**
+  String get websites_dnsNoRecords;
 }
 
 class _AppLocalizationsDelegate

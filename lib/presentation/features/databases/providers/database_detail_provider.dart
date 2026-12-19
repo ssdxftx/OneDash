@@ -21,33 +21,42 @@ class DatabaseDetailState {
 final databaseDetailProvider = FutureProvider.autoDispose
     .family<DatabaseDetailState, DatabaseKey>((ref, key) async {
       final repository = await ref.watch(databaseRepositoryProvider.future);
-      final page = switch (key.type) {
-        'postgresql' ||
-        'postgresql-cluster' => await repository.searchPgDatabases(
-          database: key.instance,
-          page: 1,
-          pageSize: 100,
-          info: key.name,
-        ),
-        'mongodb' => await repository.searchMongoDatabases(
-          database: key.instance,
-          page: 1,
-          pageSize: 100,
-          info: key.name,
-        ),
-        _ => await repository.searchDatabases(
-          database: key.instance,
-          page: 1,
-          pageSize: 100,
-          info: key.name,
-        ),
-      };
       DatabaseSearchItemDto? item;
-      for (final candidate in page.items) {
-        if (candidate.name == key.name) {
-          item = candidate;
+      var pageNumber = 1;
+      var loaded = 0;
+      while (true) {
+        final page = switch (key.type) {
+          'postgresql' ||
+          'postgresql-cluster' => await repository.searchPgDatabases(
+            database: key.instance,
+            page: pageNumber,
+            pageSize: 100,
+            info: key.name,
+          ),
+          'mongodb' => await repository.searchMongoDatabases(
+            database: key.instance,
+            page: pageNumber,
+            pageSize: 100,
+            info: key.name,
+          ),
+          _ => await repository.searchDatabases(
+            database: key.instance,
+            page: pageNumber,
+            pageSize: 100,
+            info: key.name,
+          ),
+        };
+        loaded += page.items.length;
+        for (final candidate in page.items) {
+          if (candidate.name == key.name) {
+            item = candidate;
+            break;
+          }
+        }
+        if (item != null || page.items.isEmpty || loaded >= page.total) {
           break;
         }
+        pageNumber++;
       }
       if (item == null) {
         throw const RecordNotFoundException();

@@ -11,6 +11,7 @@ import '../../../../core/network/dio_client.dart';
 import '../../../../core/network/dio_client_provider.dart';
 import '../../../../core/network/network_exceptions.dart';
 import '../../../../core/theme/tokens.dart';
+import '../../../../core/utils/server_host_normalizer.dart';
 import '../../../../data/repositories_impl/server_repository_impl.dart';
 import '../../../../domain/entities/server.dart';
 import '../../../common/components/app_bar_large.dart';
@@ -150,7 +151,7 @@ class _ServerEditPageState extends ConsumerState<ServerEditPage> {
     final repository = ref.read(serverRepositoryProvider);
     final l10n = AppLocalizations.of(context);
     try {
-      final host = _hostController.text.trim();
+      final host = normalizeServerHostInput(_hostController.text);
       final port = int.parse(_portController.text.trim());
       final name = _nameController.text.trim();
       final apiKey = _apiKeyController.text.trim();
@@ -200,7 +201,7 @@ class _ServerEditPageState extends ConsumerState<ServerEditPage> {
   Future<void> _runDiagnosis() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     final l10n = AppLocalizations.of(context);
-    final host = _hostController.text.trim();
+    final host = normalizeServerHostInput(_hostController.text);
     final port = int.parse(_portController.text.trim());
     final apiKey = _apiKeyController.text.trim();
 

@@ -57,6 +57,8 @@ import '../../presentation/features/websites/screens/website_accounts_page.dart'
 import '../../presentation/features/websites/screens/website_create_wizard.dart';
 import '../../presentation/features/websites/screens/website_groups_page.dart';
 import '../../presentation/features/websites/screens/website_templates_page.dart';
+import '../../presentation/features/websites/screens/website_sort_page.dart';
+import '../../presentation/features/websites/screens/website_dns_records_page.dart';
 import '../../presentation/features/websites/screens/website_detail_page.dart';
 import '../../presentation/features/websites/screens/websites_page.dart';
 import '../../presentation/shell/server_shell.dart';
@@ -84,7 +86,8 @@ final appRouter = GoRouter(
     final active = notifier.state;
     final segments = state.uri.pathSegments;
     final isServerPath = segments.length >= 2 && segments.first == 's';
-    if (active > 0 && id != active && isServerPath) {
+    if (!isServerPath) return null;
+    if (active > 0 && id != active) {
       final target = state.uri.replace(
         pathSegments: ['s', '$active', ...segments.skip(2)],
       );
@@ -198,6 +201,24 @@ final appRouter = GoRouter(
           pageBuilder: (context, state) => slidePage(
             state,
             WebsiteTemplatesPage(serverId: _serverId(state)),
+          ),
+        ),
+        GoRoute(
+          path: 'websites/sort',
+          parentNavigatorKey: _rootNavigatorKey,
+          pageBuilder: (context, state) =>
+              slidePage(state, const WebsiteSortPage()),
+        ),
+        GoRoute(
+          path: 'websites/dns/:accountId',
+          parentNavigatorKey: _rootNavigatorKey,
+          pageBuilder: (context, state) => slidePage(
+            state,
+            WebsiteDnsRecordsPage(
+              accountId:
+                  int.tryParse(state.pathParameters['accountId'] ?? '') ?? 0,
+              accountName: state.uri.queryParameters['name'] ?? '',
+            ),
           ),
         ),
         GoRoute(

@@ -7,6 +7,7 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../data/dto/database/database_instance_dto.dart';
+import '../../../../data/dto/database/database_pg_user_dto.dart';
 import '../../../../data/repositories_impl/database_repository_impl.dart';
 import '../../../common/components/app_text_field.dart';
 import '../../../common/components/simple_form_page.dart';
@@ -34,6 +35,7 @@ class DatabaseUsersTab extends ConsumerStatefulWidget {
 class _DatabaseUsersTabState extends ConsumerState<DatabaseUsersTab> {
   List<Map<String, dynamic>> _users = const [];
   List<Map<String, dynamic>> _grants = const [];
+  List<DatabasePgUserDto> _pgUsers = const [];
   String _mongoPermission = '';
   bool _loading = true;
 
@@ -53,10 +55,13 @@ class _DatabaseUsersTabState extends ConsumerState<DatabaseUsersTab> {
       final repository = await ref.read(databaseRepositoryProvider.future);
       var users = const <Map<String, dynamic>>[];
       var grants = const <Map<String, dynamic>>[];
+      var pgUsers = const <DatabasePgUserDto>[];
       var permission = '';
       if (_isMysql) {
         users = await repository.searchUsers(database: widget.instance);
         grants = await repository.searchGrants(database: widget.instance);
+      } else if (_isPg) {
+        pgUsers = await repository.searchPgUsers(database: widget.instance);
       } else if (_isMongo && widget.item.username.isNotEmpty) {
         permission = await repository.loadMongoPrivileges(
           database: widget.instance,
@@ -68,6 +73,7 @@ class _DatabaseUsersTabState extends ConsumerState<DatabaseUsersTab> {
       setState(() {
         _users = users;
         _grants = grants;
+        _pgUsers = pgUsers;
         _mongoPermission = permission;
       });
     } catch (error) {
@@ -128,6 +134,12 @@ class _DatabaseUsersTabState extends ConsumerState<DatabaseUsersTab> {
                 icon: const Icon(TablerIcons.plus, size: AppTokens.iconList),
                 label: Text(l10n.databases_addUser),
               )
+            else if (_isPg)
+              TextButton.icon(
+                onPressed: _addPgUser,
+                icon: const Icon(TablerIcons.plus, size: AppTokens.iconList),
+                label: Text(l10n.databases_addUser),
+              )
             else
               TextButton.icon(
                 onPressed: _bindUser,
@@ -137,7 +149,12 @@ class _DatabaseUsersTabState extends ConsumerState<DatabaseUsersTab> {
           ],
         ),
         const SizedBox(height: AppTokens.s12),
-        if (_isMysql) _mysqlList(l10n) else _singleUser(l10n),
+        if (_isMysql)
+          _mysqlList(l10n)
+        else if (_isPg)
+          _pgList(l10n)
+        else
+          _singleUser(l10n),
       ],
     );
   }
@@ -156,6 +173,87 @@ class _DatabaseUsersTabState extends ConsumerState<DatabaseUsersTab> {
             description: '${user['description'] ?? ''}',
           ),
       ],
+    );
+  }
+
+  Widget _pgList(AppLocalizations l10n) {
+    if (_pgUsers.isEmpty) {
+      return _empty(l10n);
+    }
+    return SplitListGroup(
+      children: [
+        for (final user in _pgUsers) _pgUserTile(l10n, user),
+      ],
+    );
+  }
+
+  Widget _pgUserTile(AppLocalizations l10n, DatabasePgUserDto user) {
+    final subtitle = [
+      user.superUser ? l10n.databases_superUser : l10n.databases_normalUser,
+      if (user.databases.isNotEmpty) user.databases.join(', '),
+      if (user.description.isNotEmpty) user.description,
+    ].join(' · ');
+    return SplitListTile(
+      leading: const Icon(TablerIcons.user),
+      title: user.username,
+      subtitle: subtitle,
+      trailing: IconButton(
+        tooltip: l10n.action_more,
+        icon: const Icon(TablerIcons.dots_vertical),
+        onPressed: () async {
+          final value = await showSelectionMenu<String>(
+            context,
+            options: [
+              SelectionOption(
+                label: l10n.databases_editUser,
+                value: 'edit',
+                icon: TablerIcons.edit,
+              ),
+              SelectionOption(
+                label: l10n.databases_changePassword,
+                value: 'password',
+                icon: TablerIcons.key,
+              ),
+              SelectionOption(
+                label: l10n.databases_savePassword,
+                value: 'save_password',
+                icon: TablerIcons.database,
+              ),
+              SelectionOption(
+                label: l10n.databases_grant,
+                value: 'grant',
+                icon: TablerIcons.shield_check,
+              ),
+              SelectionOption(
+                label: l10n.databases_revoke,
+                value: 'revoke',
+                icon: TablerIcons.shield_off,
+              ),
+              SelectionOption(
+                label: l10n.databases_deleteUser,
+                value: 'delete',
+                icon: TablerIcons.trash,
+                danger: true,
+              ),
+            ],
+          );
+          if (value == null || !context.mounted) return;
+          switch (value) {
+            case 'edit':
+              await _editPgUser(user);
+            case 'password':
+              await _changePgUserPassword(user.username);
+            case 'save_password':
+              await _savePgUserPassword(user.username);
+            case 'grant':
+              await _grantPg(user.username);
+            case 'revoke':
+              await _revokePg(user.username);
+            case 'delete':
+              await _deletePgUser(user.username);
+          }
+        },
+      ),
     );
   }
 
@@ -584,6 +682,28 @@ class _DatabaseUsersTabState extends ConsumerState<DatabaseUsersTab> {
 
   Future<void> _changeUserPassword(String username, String host) async {
     final l10n = AppLocalizations.of(context);
+    try {
+      final repository = await ref.read(databaseRepositoryProvider.future);
+      final apps = await repository.checkMysqlUserPasswordApps(
+        database: widget.instance,
+        username: username,
+        host: host,
+        newHost: host,
+      );
+      if (!mounted) return;
+      if (apps.isNotEmpty) {
+        final proceed = await showConfirmSheet(
+          context,
+          title: l10n.databases_changePassword,
+          message: l10n.databases_passwordInUse(apps.join(', ')),
+          confirmLabel: l10n.action_confirm,
+        );
+        if (!proceed || !mounted) return;
+      }
+    } catch (_) {
+      // The check is advisory; older panels may not support it.
+    }
+    if (!mounted) return;
     final controller = TextEditingController();
     final confirmed = await pushFormPage<bool>(
       context,
@@ -737,6 +857,306 @@ class _DatabaseUsersTabState extends ConsumerState<DatabaseUsersTab> {
       );
       if (!mounted) return;
       AppToast.success(context, l10n.databases_permissionUpdated);
+      unawaited(_reload());
+    } catch (error) {
+      if (!mounted) return;
+      showErrorToast(context, error);
+    }
+  }
+
+  Future<void> _addPgUser() async {
+    final l10n = AppLocalizations.of(context);
+    final username = TextEditingController();
+    final password = TextEditingController();
+    final description = TextEditingController();
+    var superUser = false;
+    final confirmed = await pushFormPage<bool>(
+      context,
+      StatefulBuilder(
+        builder: (pageContext, setSheetState) => SimpleFormPage(
+          title: l10n.databases_addUser,
+          onSave: () async => Navigator.of(pageContext).pop(true),
+          children: [
+            AppTextField(
+              controller: username,
+              label: l10n.databases_username,
+              autofocus: true,
+            ),
+            const SizedBox(height: AppTokens.s12),
+            AppTextField(
+              controller: password,
+              label: l10n.databases_password,
+              obscure: true,
+            ),
+            const SizedBox(height: AppTokens.s12),
+            AppTextField(
+              controller: description,
+              label: l10n.databases_description,
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.databases_superUser),
+              value: superUser,
+              onChanged: (value) => setSheetState(() => superUser = value),
+            ),
+          ],
+        ),
+      ),
+    );
+    final name = username.text.trim();
+    final pass = password.text;
+    final note = description.text.trim();
+    username.dispose();
+    password.dispose();
+    description.dispose();
+    if (confirmed != true || name.isEmpty || pass.isEmpty || !mounted) return;
+    try {
+      final repository = await ref.read(databaseRepositoryProvider.future);
+      await repository.createPgUser(
+        database: widget.instance,
+        username: name,
+        password: pass,
+        description: note,
+        superUser: superUser,
+      );
+      if (!mounted) return;
+      AppToast.success(context, l10n.databases_userCreated);
+      unawaited(_reload());
+    } catch (error) {
+      if (!mounted) return;
+      showErrorToast(context, error);
+    }
+  }
+
+  Future<void> _editPgUser(DatabasePgUserDto user) async {
+    final l10n = AppLocalizations.of(context);
+    final description = TextEditingController(text: user.description);
+    var superUser = user.superUser;
+    final confirmed = await pushFormPage<bool>(
+      context,
+      StatefulBuilder(
+        builder: (pageContext, setSheetState) => SimpleFormPage(
+          title: l10n.databases_editUser,
+          onSave: () async => Navigator.of(pageContext).pop(true),
+          children: [
+            AppTextField(
+              controller: description,
+              label: l10n.databases_description,
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.databases_superUser),
+              value: superUser,
+              onChanged: (value) => setSheetState(() => superUser = value),
+            ),
+          ],
+        ),
+      ),
+    );
+    final note = description.text.trim();
+    description.dispose();
+    if (confirmed != true || !mounted) return;
+    try {
+      final repository = await ref.read(databaseRepositoryProvider.future);
+      await repository.updatePgUser(
+        database: widget.instance,
+        username: user.username,
+        description: note,
+        superUser: superUser,
+      );
+      if (!mounted) return;
+      AppToast.success(context, l10n.action_done);
+      unawaited(_reload());
+    } catch (error) {
+      if (!mounted) return;
+      showErrorToast(context, error);
+    }
+  }
+
+  Future<void> _changePgUserPassword(String username) async {
+    final l10n = AppLocalizations.of(context);
+    try {
+      final repository = await ref.read(databaseRepositoryProvider.future);
+      final apps = await repository.checkPgUserPasswordApps(
+        database: widget.instance,
+        username: username,
+      );
+      if (!mounted) return;
+      if (apps.isNotEmpty) {
+        final proceed = await showConfirmSheet(
+          context,
+          title: l10n.databases_changePassword,
+          message: l10n.databases_passwordInUse(apps.join(', ')),
+          confirmLabel: l10n.action_confirm,
+        );
+        if (!proceed || !mounted) return;
+      }
+      final controller = TextEditingController();
+      final confirmed = await pushFormPage<bool>(
+        context,
+        Builder(
+          builder: (pageContext) => SimpleFormPage(
+            title: l10n.databases_changePassword,
+            onSave: () async => Navigator.of(pageContext).pop(true),
+            children: [
+              AppTextField(
+                controller: controller,
+                label: l10n.databases_newPassword,
+                obscure: true,
+                autofocus: true,
+              ),
+            ],
+          ),
+        ),
+      );
+      final value = controller.text;
+      controller.dispose();
+      if (confirmed != true || value.isEmpty || !mounted) return;
+      await repository.changePgUserPassword(
+        database: widget.instance,
+        username: username,
+        password: value,
+      );
+      if (!mounted) return;
+      AppToast.success(context, l10n.databases_passwordChanged);
+    } catch (error) {
+      if (!mounted) return;
+      showErrorToast(context, error);
+    }
+  }
+
+  Future<void> _savePgUserPassword(String username) async {
+    final l10n = AppLocalizations.of(context);
+    final controller = TextEditingController();
+    final confirmed = await pushFormPage<bool>(
+      context,
+      Builder(
+        builder: (pageContext) => SimpleFormPage(
+          title: l10n.databases_savePassword,
+          onSave: () async => Navigator.of(pageContext).pop(true),
+          children: [
+            AppTextField(
+              controller: controller,
+              label: l10n.databases_password,
+              obscure: true,
+              autofocus: true,
+            ),
+          ],
+        ),
+      ),
+    );
+    final value = controller.text;
+    controller.dispose();
+    if (confirmed != true || value.isEmpty || !mounted) return;
+    try {
+      final repository = await ref.read(databaseRepositoryProvider.future);
+      await repository.savePgUserPassword(
+        database: widget.instance,
+        username: username,
+        password: value,
+      );
+      if (!mounted) return;
+      AppToast.success(context, l10n.action_done);
+    } catch (error) {
+      if (!mounted) return;
+      showErrorToast(context, error);
+    }
+  }
+
+  Future<void> _grantPg(String username) async {
+    final l10n = AppLocalizations.of(context);
+    final controller = TextEditingController(text: widget.item.name);
+    final confirmed = await pushFormPage<bool>(
+      context,
+      Builder(
+        builder: (pageContext) => SimpleFormPage(
+          title: l10n.databases_grant,
+          onSave: () async => Navigator.of(pageContext).pop(true),
+          children: [
+            AppTextField(
+              controller: controller,
+              label: l10n.databases_grantDatabase,
+              autofocus: true,
+            ),
+          ],
+        ),
+      ),
+    );
+    final db = controller.text.trim();
+    controller.dispose();
+    if (confirmed != true || db.isEmpty || !mounted) return;
+    try {
+      final repository = await ref.read(databaseRepositoryProvider.future);
+      await repository.grantPgDatabase(
+        database: widget.instance,
+        name: db,
+        username: username,
+      );
+      if (!mounted) return;
+      AppToast.success(context, l10n.action_done);
+      unawaited(_reload());
+    } catch (error) {
+      if (!mounted) return;
+      showErrorToast(context, error);
+    }
+  }
+
+  Future<void> _revokePg(String username) async {
+    final l10n = AppLocalizations.of(context);
+    final controller = TextEditingController(text: widget.item.name);
+    final confirmed = await pushFormPage<bool>(
+      context,
+      Builder(
+        builder: (pageContext) => SimpleFormPage(
+          title: l10n.databases_revoke,
+          onSave: () async => Navigator.of(pageContext).pop(true),
+          children: [
+            AppTextField(
+              controller: controller,
+              label: l10n.databases_grantDatabase,
+              autofocus: true,
+            ),
+          ],
+        ),
+      ),
+    );
+    final db = controller.text.trim();
+    controller.dispose();
+    if (confirmed != true || db.isEmpty || !mounted) return;
+    try {
+      final repository = await ref.read(databaseRepositoryProvider.future);
+      await repository.revokePgDatabase(
+        database: widget.instance,
+        name: db,
+        username: username,
+      );
+      if (!mounted) return;
+      AppToast.success(context, l10n.action_done);
+      unawaited(_reload());
+    } catch (error) {
+      if (!mounted) return;
+      showErrorToast(context, error);
+    }
+  }
+
+  Future<void> _deletePgUser(String username) async {
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showConfirmSheet(
+      context,
+      title: l10n.databases_deleteUser,
+      message: username,
+      confirmLabel: l10n.action_delete,
+      requireText: username,
+    );
+    if (!confirmed || !mounted) return;
+    try {
+      final repository = await ref.read(databaseRepositoryProvider.future);
+      await repository.deletePgUser(
+        database: widget.instance,
+        username: username,
+      );
+      if (!mounted) return;
+      AppToast.success(context, l10n.action_done);
       unawaited(_reload());
     } catch (error) {
       if (!mounted) return;

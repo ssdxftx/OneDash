@@ -35,6 +35,7 @@ class StorageService {
   final StreamController<void> _serversChangedController =
       StreamController<void>.broadcast();
   List<Server>? _serversCache;
+  Future<void>? _mutationQueue;
   static const _legacyAllowInsecureConnectionsKey =
       'allow_insecure_connections';
   static const _serversFileName = 'servers.json';
@@ -126,10 +127,38 @@ class StorageService {
     return null;
   }
 
-  Future<void> saveServer(Server server) async {
+  Future<void> saveServer(Server server) {
+    return _serialize(() => _saveServerUnlocked(server));
+  }
+
+  /// Saves the server and its API key as one serialized operation.
+  Future<Server> saveServerWithApiKey(Server server, String apiKey) {
+    return _serialize(() async {
+      await _saveServerUnlocked(server);
+      await saveApiKey(server.id, apiKey);
+      return server;
+    });
+  }
+
+  /// Updates a server and optionally its API key as one serialized operation.
+  Future<void> updateServer(Server server, {String? apiKey}) {
+    return _serialize(() async {
+      await _saveServerUnlocked(server);
+      if (apiKey != null) {
+        await saveApiKey(server.id, apiKey);
+      }
+    });
+  }
+
+  Future<void> _saveServerUnlocked(Server server) async {
     final servers = await _readServers();
     if (server.id <= 0) {
       server.id = _nextServerId(servers);
+      // A deleted server's id may be reused. Never inherit credentials or
+      // state left behind for the previous owner of that id.
+      await deleteApiKey(server.id);
+      await deleteServerMemo(server.id);
+      await clearPanelSession(server.id);
     }
 
     final index = servers.indexWhere((item) => item.id == server.id);
@@ -141,7 +170,11 @@ class StorageService {
     await _writeServers(servers, notify: true);
   }
 
-  Future<void> deleteServer(int id) async {
+  Future<void> deleteServer(int id) {
+    return _serialize(() => _deleteServerUnlocked(id));
+  }
+
+  Future<void> _deleteServerUnlocked(int id) async {
     final servers = await _readServers();
     final nextServers = servers.where((server) => server.id != id).toList();
     if (nextServers.length == servers.length) return;
@@ -149,6 +182,37 @@ class StorageService {
     await _writeServers(nextServers, notify: true);
     await deleteApiKey(id);
     await deleteServerMemo(id);
+    await clearPanelSession(id);
+  }
+
+  /// Persists a new sort order in a single write instead of rewriting the
+  /// whole server file once per item.
+  Future<void> reorderServers(List<int> orderedIds) {
+    return _serialize(() async {
+      final servers = await _readServers();
+      for (var i = 0; i < orderedIds.length; i++) {
+        final index = servers.indexWhere(
+          (server) => server.id == orderedIds[i],
+        );
+        if (index >= 0) {
+          servers[index].sortIndex = i;
+        }
+      }
+      await _writeServers(servers, notify: true);
+    });
+  }
+
+  Future<T> _serialize<T>(Future<T> Function() action) {
+    final completer = Completer<T>();
+    final previous = _mutationQueue ?? Future<void>.value();
+    _mutationQueue = previous.whenComplete(() async {
+      try {
+        completer.complete(await action());
+      } catch (error, stackTrace) {
+        completer.completeError(error, stackTrace);
+      }
+    });
+    return completer.future;
   }
 
   Future<String> getServerMemo(int serverId) async {
@@ -177,16 +241,31 @@ class StorageService {
       return [];
     }
 
-    final json = jsonDecode(content);
-    if (json is! List) {
-      _serversCache = const [];
-      return [];
+    final servers = <Server>[];
+    try {
+      final json = jsonDecode(content);
+      if (json is! List) {
+        throw const FormatException('servers.json must contain a list');
+      }
+      for (final item in json.whereType<Map>()) {
+        try {
+          servers.add(Server.fromJson(Map<String, Object?>.from(item)));
+        } catch (_) {
+          // 单条记录损坏时跳过该条，避免整个服务器列表不可用。
+        }
+      }
+    } catch (_) {
+      // 保留损坏文件的副本，便于用户恢复，同时让其余功能继续可用。
+      try {
+        final backup = File(
+          '${_serversFile.path}.corrupt-${DateTime.now().millisecondsSinceEpoch}',
+        );
+        await _serversFile.copy(backup.path);
+      } catch (_) {
+        // 备份失败不能阻止应用继续运行。
+      }
+      servers.clear();
     }
-
-    final servers = json
-        .whereType<Map>()
-        .map((item) => Server.fromJson(Map<String, Object?>.from(item)))
-        .toList();
     _serversCache = servers;
     return List<Server>.of(servers);
   }

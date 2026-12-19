@@ -145,6 +145,11 @@ mixin _AiModelsActions on ConsumerState<AiPage> {
           icon: TablerIcons.repeat,
         ),
         SelectionOption(
+          label: l10n.ai_model_description,
+          value: 'description',
+          icon: TablerIcons.note,
+        ),
+        SelectionOption(
           label: l10n.ai_domain,
           value: 'domain',
           icon: TablerIcons.world,
@@ -172,6 +177,36 @@ mixin _AiModelsActions on ConsumerState<AiPage> {
         await repository.deleteOllamaModels([model.id]);
       } else if (value == 'domain') {
         await _editAiDomain();
+        return;
+      } else if (value == 'description') {
+        final controller = TextEditingController(text: model.description);
+        final saved = await pushFormPage<bool>(
+          context,
+          Builder(
+            builder: (pageContext) => SimpleFormPage(
+              title: l10n.ai_model_description,
+              subtitle: model.name,
+              onSave: () async => Navigator.of(pageContext).pop(true),
+              children: [
+                AppTextField(
+                  controller: controller,
+                  label: l10n.ai_model_description,
+                  maxLines: 3,
+                ),
+              ],
+            ),
+          ),
+        );
+        final description = controller.text.trim();
+        controller.dispose();
+        if (saved != true || !mounted) return;
+        await repository.updateOllamaModelDescription(
+          id: model.id,
+          description: description,
+        );
+        if (!mounted) return;
+        AppToast.success(context, l10n.action_done);
+        ref.invalidate(ollamaModelsProvider);
         return;
       } else if (value == 'sync') {
         var baseUrlType = 'localhost';

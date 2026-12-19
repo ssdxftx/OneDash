@@ -136,6 +136,7 @@ class _FilesPageState extends ConsumerState<FilesPage> {
 
   Future<void> _upload() async {
     final result = await FilePicker.pickFiles(allowMultiple: true);
+    if (!mounted) return;
     if (result == null || result.files.isEmpty) return;
     setState(() => _uploading = true);
     var uploadedAny = false;
@@ -694,9 +695,26 @@ class _FilesPageState extends ConsumerState<FilesPage> {
     final l10n = AppLocalizations.of(context);
     try {
       final repository = await ref.read(fileRepositoryProvider.future);
+      final targetPath = await repository.resolveFileShare(item.path);
+      var confirmedTargetPath = '';
+      if (targetPath.isNotEmpty && targetPath != item.path) {
+        if (!mounted) return;
+        final confirmed = await showConfirmSheet(
+          context,
+          title: l10n.files_shareTargetPath,
+          message: targetPath,
+          confirmLabel: l10n.action_confirm,
+          danger: false,
+        );
+        if (!confirmed || !mounted) return;
+        confirmedTargetPath = targetPath;
+      }
       final share = await repository.createFileShare(
         path: item.path,
         expireMinutes: 60,
+        confirmedTargetPath: confirmedTargetPath.isEmpty
+            ? null
+            : confirmedTargetPath,
       );
       if (!mounted) return;
       await Clipboard.setData(ClipboardData(text: share.code));
@@ -972,6 +990,7 @@ class _FilesPageState extends ConsumerState<FilesPage> {
       danger: true,
     );
     if (!confirmed || !mounted) return;
+    final deletedPaths = <String>{};
     try {
       final repository = await ref.read(fileRepositoryProvider.future);
       final dirs = selected
@@ -984,15 +1003,26 @@ class _FilesPageState extends ConsumerState<FilesPage> {
           .toList(growable: false);
       if (dirs.isNotEmpty) {
         await repository.batchDeleteFiles(paths: dirs, isDir: true);
+        deletedPaths.addAll(dirs);
       }
       if (files.isNotEmpty) {
         await repository.batchDeleteFiles(paths: files, isDir: false);
+        deletedPaths.addAll(files);
       }
       if (!mounted) return;
       _clearSelection();
       AppToast.success(context, l10n.action_done);
       ref.invalidate(filesProvider(_path));
     } catch (error) {
+      // The backend deletes directories and files in separate requests. If the
+      // second request fails, the first batch is already gone; drop those
+      // paths from the selection so a retry does not target missing entries.
+      if (deletedPaths.isNotEmpty) {
+        if (mounted) {
+          setState(() => _selected.removeAll(deletedPaths));
+        }
+        ref.invalidate(filesProvider(_path));
+      }
       if (!mounted) return;
       showErrorToast(context, error);
     }

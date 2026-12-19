@@ -101,6 +101,21 @@ class _CronjobsPageState extends ConsumerState<CronjobsPage>
         return;
       }
       final repository = await ref.read(cronjobRepositoryProvider.future);
+      final needsWebsiteCapability = items.any((item) {
+        final groups = item['websiteGroups'];
+        return (item['websiteSelectionVersion'] is num &&
+                (item['websiteSelectionVersion'] as num) != 0) ||
+            (groups is List && groups.isNotEmpty) ||
+            item['allWebsites'] == true;
+      });
+      if (needsWebsiteCapability) {
+        final version = await repository.getCronjobWebsiteSelectionVersion();
+        if (version != 2) {
+          if (!mounted) return;
+          AppToast.warning(context, l10n.cronjobs_importUnsupported);
+          return;
+        }
+      }
       await repository.importCronjobs(items);
       if (!mounted) return;
       AppToast.success(context, l10n.cronjobs_imported);

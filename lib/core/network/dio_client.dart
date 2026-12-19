@@ -107,6 +107,7 @@ class DioClient {
     Object? data,
     Map<String, dynamic>? query,
     Options? options,
+    CancelToken? cancelToken,
   }) {
     return _run(
       () => _dio.post<T>(
@@ -114,6 +115,7 @@ class DioClient {
         data: data,
         queryParameters: query,
         options: options,
+        cancelToken: cancelToken,
       ),
     );
   }
@@ -123,6 +125,7 @@ class DioClient {
     Object? data,
     Map<String, dynamic>? query,
     Options? options,
+    CancelToken? cancelToken,
   }) {
     return _run(
       () => _dio.put<T>(
@@ -130,6 +133,7 @@ class DioClient {
         data: data,
         queryParameters: query,
         options: options,
+        cancelToken: cancelToken,
       ),
     );
   }
@@ -139,6 +143,7 @@ class DioClient {
     Object? data,
     Map<String, dynamic>? query,
     Options? options,
+    CancelToken? cancelToken,
   }) {
     return _run(
       () => _dio.delete<T>(
@@ -146,6 +151,7 @@ class DioClient {
         data: data,
         queryParameters: query,
         options: options,
+        cancelToken: cancelToken,
       ),
     );
   }
@@ -155,11 +161,13 @@ class DioClient {
     String path, {
     Object? data,
     Options? options,
+    CancelToken? cancelToken,
   }) {
     return _run(
       () => _dio.post<ResponseBody>(
         path,
         data: data,
+        cancelToken: cancelToken,
         options: (options ?? Options()).copyWith(
           responseType: ResponseType.stream,
           headers: {...?options?.headers, 'Accept': 'text/event-stream'},

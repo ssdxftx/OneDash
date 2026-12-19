@@ -122,5 +122,14 @@ void main() {
       '/s/2/websites',
       reason: '切换到新服务器后，旧分支路径应重写到当前服务器',
     );
+
+    appRouter.go('/servers/1/edit');
+    await tester.pump();
+    expect(appContainer.read(activeServerIdProvider), 2);
+    expect(
+      appRouter.routerDelegate.currentConfiguration.uri.path,
+      '/servers/1/edit',
+      reason: '编辑服务器不应改变当前激活服务器',
+    );
   });
 }

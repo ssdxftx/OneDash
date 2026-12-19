@@ -171,6 +171,7 @@ class _ModelsTab extends ConsumerWidget {
                         [
                           if (model.size.isNotEmpty) model.size,
                           if (model.from.isNotEmpty) model.from,
+                          if (model.description.isNotEmpty) model.description,
                           if (model.status.isNotEmpty) model.status,
                         ].join(' · '),
                         style: AppTextStyles.caption.copyWith(

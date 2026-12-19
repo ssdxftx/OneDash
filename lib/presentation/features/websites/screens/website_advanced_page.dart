@@ -5,6 +5,7 @@ import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../data/dto/website/website_auth_dto.dart';
+import '../../../../data/dto/runtime/runtime_dto.dart';
 import '../../../../data/dto/website/website_auth_req.dart';
 import '../../../../data/dto/website/website_detail_dto.dart';
 import '../../../../data/dto/website/website_dto.dart';
@@ -414,11 +415,18 @@ class _BasicTab extends ConsumerWidget {
       final runtimeRepository = await ref.read(
         runtimeRepositoryProvider.future,
       );
-      final page = await runtimeRepository.searchRuntimes(const {
-        'page': 1,
-        'pageSize': 100,
-      });
-      final phpRuntimes = page.items
+      final allRuntimes = <RuntimeDto>[];
+      var pageNumber = 1;
+      while (true) {
+        final page = await runtimeRepository.searchRuntimes({
+          'page': pageNumber,
+          'pageSize': 100,
+        });
+        allRuntimes.addAll(page.items);
+        if (page.items.isEmpty || allRuntimes.length >= page.total) break;
+        pageNumber++;
+      }
+      final phpRuntimes = allRuntimes
           .where((item) => item.type.toLowerCase().contains('php'))
           .toList();
       if (!context.mounted) return;

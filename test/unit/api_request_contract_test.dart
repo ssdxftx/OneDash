@@ -25,10 +25,12 @@ import 'package:onedash/data/api/website_api.dart';
 import 'package:onedash/data/dto/alert/alert_dto.dart';
 import 'package:onedash/data/dto/container/container_info_dto.dart';
 import 'package:onedash/data/dto/cronjob/cronjob_dto.dart';
+import 'package:onedash/data/dto/host/host_network_dto.dart';
 import 'package:onedash/data/dto/host/ssh_cert_dto.dart';
 import 'package:onedash/data/dto/host/ssh_log_dto.dart';
 import 'package:onedash/data/dto/runtime/runtime_dto.dart';
 import 'package:onedash/data/dto/website/website_create_req.dart';
+import 'package:onedash/data/dto/website/website_dns_record_dtos.dart';
 import 'package:onedash/data/dto/website/website_log_dto.dart';
 
 class _RecordingAdapter implements HttpClientAdapter {
@@ -2319,5 +2321,161 @@ void main() {
     expect(ok, isTrue);
     expect(adapter.bodies.single['id'], 7);
     expect(adapter.bodies.single['type'], 'custom');
+  });
+
+  test('website favorite, sort and DNS records use v2.6.1 contracts', () async {
+    final api = WebsiteApi(client);
+    adapter.responseData = <String, dynamic>{};
+    await api.favoriteWebsite(id: 3, favorite: true);
+    await api.updateWebsiteSort([3, 1]);
+    adapter.responseData = <dynamic>[];
+    await api.listWebsiteDnsZones(9);
+    await api.searchWebsiteDnsRecords(
+      accountId: 9,
+      zoneId: 'zone-1',
+      zoneName: 'example.com',
+    );
+    await api.createWebsiteDnsRecord(
+      const WebsiteDnsRecordOperateReq(
+        accountId: 9,
+        zoneId: 'zone-1',
+        zoneName: 'example.com',
+        type: 'A',
+        value: '203.0.113.10',
+        name: 'www',
+      ),
+    );
+    expect(adapter.paths, [
+      '/api/v2/websites/favorite',
+      '/api/v2/websites/sort/update',
+      '/api/v2/websites/dns/record/zones',
+      '/api/v2/websites/dns/record/search',
+      '/api/v2/websites/dns/record',
+    ]);
+    expect(adapter.bodies[0], {'id': 3, 'favorite': true});
+    expect(adapter.bodies[1], {'ids': [3, 1]});
+    expect(adapter.bodies[2], {'accountId': 9});
+    expect(adapter.bodies[3], {
+      'accountId': 9,
+      'zoneId': 'zone-1',
+      'zoneName': 'example.com',
+    });
+    expect(adapter.bodies[4]['type'], 'A');
+    expect(adapter.bodies[4]['value'], '203.0.113.10');
+  });
+
+  test('PostgreSQL user APIs and delete checks match v2.6.1', () async {
+    final api = DatabaseApi(client);
+    adapter.responseData = <String, dynamic>{};
+    await api.createPgUser(
+      database: 'pg-main',
+      username: 'reader',
+      password: 'secret',
+      description: 'readonly',
+    );
+    await api.updatePgUser(
+      database: 'pg-main',
+      username: 'reader',
+      description: 'readonly-2',
+    );
+    await api.grantPgDatabase(
+      database: 'pg-main',
+      name: 'app_db',
+      username: 'reader',
+    );
+    adapter.responseData = <dynamic>['app-a', 'app-b'];
+    final pgApps = await api.checkPgUserPasswordApps(
+      database: 'pg-main',
+      username: 'reader',
+    );
+    final mysqlApps = await api.checkMysqlUserPasswordApps(
+      database: 'mysql-main',
+      username: 'root',
+      host: '%',
+      newHost: 'localhost',
+    );
+    final remoteApps = await api.checkRemoteDatabaseDelete(id: 12);
+    expect(pgApps, ['app-a', 'app-b']);
+    expect(mysqlApps, ['app-a', 'app-b']);
+    expect(remoteApps, ['app-a', 'app-b']);
+    expect(adapter.paths, [
+      '/api/v2/databases/pg/users',
+      '/api/v2/databases/pg/users/update',
+      '/api/v2/databases/pg/grants',
+      '/api/v2/databases/pg/users/password/check',
+      '/api/v2/databases/users/password/check',
+      '/api/v2/databases/db/del/check',
+    ]);
+    expect(adapter.bodies[0]['password'], base64.encode(utf8.encode('secret')));
+    expect(adapter.bodies[1]['username'], 'reader');
+    expect(adapter.bodies[2]['name'], 'app_db');
+    expect(adapter.bodies[5], {'id': 12});
+  });
+
+  test('host network changes require interface confirmation', () async {
+    final api = HostApi(client);
+    adapter.responseData = <String, dynamic>{};
+    await api.addHostNetworkAddress(
+      interfaceName: 'eth0',
+      address: '203.0.113.2/24',
+    );
+    await api.addHostNetworkRoute(
+      const HostNetworkRoute(
+        destination: '10.0.0.0/8',
+        gateway: '192.168.1.1',
+        interface: 'eth0',
+        family: 'IPv4',
+      ),
+    );
+    expect(adapter.paths, [
+      '/api/v2/hosts/network/address',
+      '/api/v2/hosts/network/routes',
+    ]);
+    expect(adapter.bodies[0]['confirmation'], 'eth0');
+    expect(adapter.bodies[0]['address'], '203.0.113.2/24');
+    expect(adapter.bodies[1]['confirmation'], 'eth0');
+    expect(adapter.bodies[1]['destination'], '10.0.0.0/8');
+  });
+
+  test('internal terminal session wrappers use the control-plane API', () async {
+    final api = HostApi(client);
+    adapter.responseData = <String, dynamic>{'apiKeyLeaseVersion': 1};
+    final capabilities = await api.getTerminalCapabilities();
+    await api.revokeTerminalSessions(
+      scope: 'auth_session',
+      userId: 'user-1',
+      authSessionId: 'session-1',
+    );
+    expect(capabilities.apiKeyLeaseVersion, 1);
+    expect(adapter.paths, [
+      '/api/v2/internal/terminal/capabilities',
+      '/api/v2/internal/terminal/sessions/revoke',
+    ]);
+    expect(adapter.bodies[0], isEmpty);
+    expect(adapter.bodies[1], {
+      'scope': 'auth_session',
+      'userId': 'user-1',
+      'authSessionId': 'session-1',
+    });
+  });
+
+  test('AI, cronjob and share resolve use v2.6.1 contracts', () async {
+    final ai = AiApi(client);
+    adapter.responseData = <String, dynamic>{'enabled': true};
+    expect(await ai.getWeixinChannelConfig(4), isTrue);
+    adapter.responseData = <String, dynamic>{};
+    await ai.updateOllamaModelDescription(id: 5, description: 'local model');
+    adapter.responseData = <String, dynamic>{'websiteSelectionVersion': 2};
+    expect(await CronjobApi(client).getCronjobWebsiteSelectionVersion(), 2);
+    adapter.responseData = <String, dynamic>{'targetPath': '/srv/real'};
+    expect(await FileApi(client).resolveFileShare('/srv/link'), '/srv/real');
+    expect(adapter.paths, [
+      '/api/v2/ai/agents/channel/weixin/get',
+      '/api/v2/ai/ollama/model/description',
+      '/api/v2/cronjobs/capabilities',
+      '/api/v2/files/share/resolve',
+    ]);
+    expect(adapter.bodies[1], {'id': 5, 'description': 'local model'});
+    expect(adapter.bodies[3], {'path': '/srv/link'});
   });
 }

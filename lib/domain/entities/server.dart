@@ -25,12 +25,26 @@ class Server {
     if (name != null && name!.isNotEmpty) {
       return name!;
     }
-    return '$host:$port';
+    return displayAddress;
+  }
+
+  /// Host and port as they should be shown or copied by the UI.
+  ///
+  /// IPv6 literals must be bracketed when a port is present. The API URL uses
+  /// [baseUrl], but list rows and the copy action use this value directly.
+  String get displayAddress {
+    final value = host;
+    final formatted = value.contains(':') && !value.startsWith('[')
+        ? '[$value]'
+        : value;
+    return '$formatted:$port';
   }
 
   Uri get baseUrl {
     final scheme = isHttps ? 'https' : 'http';
-    return Uri.parse('$scheme://$host:$port');
+    // Constructing the URI from components brackets IPv6 literals correctly
+    // and tolerates hosts stored either as `::1` or `[::1]`.
+    return Uri(scheme: scheme, host: host, port: port);
   }
 
   Map<String, Object?> toJson() {

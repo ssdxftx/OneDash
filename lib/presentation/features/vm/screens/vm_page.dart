@@ -991,6 +991,7 @@ class _VmCard extends ConsumerWidget {
                       );
                       if (!created) return;
                       final latest = await repository.listSnapshots(name);
+                      if (!context.mounted) return;
                       setState(() {
                         items
                           ..clear()

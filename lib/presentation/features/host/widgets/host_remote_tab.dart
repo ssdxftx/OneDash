@@ -13,6 +13,7 @@ import '../../../common/components/app_text_field.dart';
 import '../../../common/components/app_toast.dart';
 import '../../../common/components/bottom_sheet_surface.dart';
 import '../../../common/components/buttons.dart';
+import '../../../common/components/filter_chips.dart';
 import '../../../common/components/simple_form_page.dart';
 import '../../../common/components/skeleton.dart';
 import '../../../common/components/tonal_card.dart';
@@ -298,6 +299,25 @@ class _RemoteHostFormState extends ConsumerState<_RemoteHostForm> {
       : 0;
   late bool _rememberPassword = widget.host?.rememberPassword ?? false;
   bool _testing = false;
+  List<String> _hostUsers = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadHostUsers();
+  }
+
+  Future<void> _loadHostUsers() async {
+    try {
+      final repository = await ref.read(
+        hostRepositoryProvider(widget.serverId).future,
+      );
+      final users = await repository.listHostUsers();
+      if (mounted) setState(() => _hostUsers = users);
+    } catch (_) {
+      // Host user suggestions are optional for older panels.
+    }
+  }
 
   @override
   void dispose() {
@@ -377,6 +397,27 @@ class _RemoteHostFormState extends ConsumerState<_RemoteHostForm> {
         ),
         const SizedBox(height: AppTokens.s12),
         AppTextField(controller: _user, label: l10n.host_user),
+        if (_hostUsers.isNotEmpty) ...[
+          const SizedBox(height: AppTokens.s8),
+          Text(
+            l10n.host_userSuggestions,
+            style: AppTextStyles.bodyS.copyWith(
+              color: context.scheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: AppTokens.s4),
+          AppFilterChips<String>(
+            options: _hostUsers,
+            labelOf: (value) => value,
+            selected: {_user.text.trim()},
+            wrap: true,
+            padding: EdgeInsets.zero,
+            onChanged: (selection) {
+              if (selection.isEmpty) return;
+              setState(() => _user.text = selection.first);
+            },
+          ),
+        ],
         const SizedBox(height: AppTokens.s12),
         DropdownButtonFormField<String>(
           initialValue: _authMode,

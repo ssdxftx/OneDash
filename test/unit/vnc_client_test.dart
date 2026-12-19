@@ -9,6 +9,8 @@ void main() {
     expect(VncClient.keySym(LogicalKeyboardKey.enter), 0xff0d);
     expect(VncClient.keySym(LogicalKeyboardKey.backspace), 0xff08);
     expect(VncClient.keySym(LogicalKeyboardKey.arrowUp), 0xff52);
-    expect(VncClient.keySym(LogicalKeyboardKey.f12), isNull);
+    expect(VncClient.keySym(LogicalKeyboardKey.home), 0xff50);
+    expect(VncClient.keySym(LogicalKeyboardKey.f1), 0xffbe);
+    expect(VncClient.keySym(LogicalKeyboardKey.f12), 0xffc9);
   });
 }

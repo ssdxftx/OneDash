@@ -1,10 +1,12 @@
 import '../../data/dto/common/page_result.dart';
 import '../../data/dto/host/disk_dto.dart';
 import '../../data/dto/host/host_diagnostics_dto.dart';
+import '../../data/dto/host/host_network_dto.dart';
 import '../../data/dto/host/remote_host_dto.dart';
 import '../../data/dto/host/ssh_cert_dto.dart';
 import '../../data/dto/host/ssh_info_dto.dart';
 import '../../data/dto/host/ssh_log_dto.dart';
+import '../../data/dto/host/terminal_capability_dto.dart';
 
 abstract interface class HostRepository {
   Future<Map<String, dynamic>> getMonitorSetting();
@@ -59,10 +61,47 @@ abstract interface class HostRepository {
   Future<void> partitionDisk(DiskPartitionReq req);
   Future<void> unmountDisk(String mountPoint);
   Future<DiagnosticsSummaryDto> getDiagnosticsSummary();
+
+  Future<DiagnosticsSummaryDto> getCoreDiagnosticsSummary();
+
+  Future<GoroutineSnapshotDto> getCoreGoroutineSnapshot();
+
+  Future<List<int>> createCoreDiagnosticsProfile({
+    required String type,
+    required int duration,
+  });
   Future<GoroutineSnapshotDto> getGoroutineSnapshot();
   Future<List<int>> createDiagnosticsProfile({
     required String type,
     required int duration,
   });
   Future<ComponentInfoDto> getComponentInfo(String name);
+
+  Future<HostNetworkOverview> getHostNetworkOverview();
+  Future<void> addHostNetworkAddress({
+    required String interfaceName,
+    required String address,
+  });
+  Future<void> deleteHostNetworkAddress({
+    required String interfaceName,
+    required String address,
+  });
+  Future<void> addHostNetworkRoute(HostNetworkRoute route);
+  Future<void> deleteHostNetworkRoute(HostNetworkRoute route);
+  Future<HostNetworkRouteCheck> checkHostNetworkRoute(HostNetworkRoute route);
+  Future<List<HostNetworkRouteCheck>> checkHostNetworkRoutes(
+    List<HostNetworkRoute> routes,
+  );
+  Future<List<String>> listHostUsers();
+  Future<bool> getDiskDependencies();
+
+  /// 1Panel 内部终端控制面能力（普通界面不使用）。
+  Future<TerminalCapabilitiesDto> getTerminalCapabilities();
+
+  /// 1Panel 内部终端会话吊销（普通界面不使用）。
+  Future<void> revokeTerminalSessions({
+    required String scope,
+    String userId,
+    String authSessionId,
+  });
 }

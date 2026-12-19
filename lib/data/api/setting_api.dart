@@ -49,7 +49,10 @@ class SettingApi {
     String captchaId = '',
     String entrance = '',
   }) async {
-    await _loadPanelPublicKey();
+    // The panel may rotate its public key while this API instance is alive.
+    // Login is infrequent, so refresh the key before every attempt instead of
+    // relying on a value cached when the settings page was first opened.
+    await _loadPanelPublicKey(force: true);
     final headers = _entranceHeaders(entrance);
     final publicKey = _panelPublicKey;
     final passwordValue = publicKey == null
@@ -122,8 +125,8 @@ class SettingApi {
       'EntranceCode': base64Encode(utf8.encode(entrance)),
   };
 
-  Future<void> _loadPanelPublicKey() async {
-    if (_panelPublicKey != null) return;
+  Future<void> _loadPanelPublicKey({bool force = false}) async {
+    if (!force && _panelPublicKey != null) return;
     await getLoginSetting();
   }
 

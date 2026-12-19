@@ -1747,6 +1747,52 @@
   "@settings_secure_screen": {
     "description": "OneDash UI string"
   },
+  "settings_network": "Network",
+  "@settings_network": {
+    "description": "OneDash UI string"
+  },
+  "settings_request_timeout": "Request timeout",
+  "@settings_request_timeout": {
+    "description": "OneDash UI string"
+  },
+  "settings_request_timeout_seconds": "{seconds} s",
+  "@settings_request_timeout_seconds": {
+    "description": "OneDash UI string",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "settings_request_timeout_invalid": "Enter a timeout between 5 and 300 seconds.",
+  "@settings_request_timeout_invalid": {
+    "description": "OneDash UI string"
+  },
+  "settings_custom_headers": "Custom request headers",
+  "@settings_custom_headers": {
+    "description": "OneDash UI string"
+  },
+  "settings_custom_headers_empty": "Not set",
+  "@settings_custom_headers_empty": {
+    "description": "OneDash UI string"
+  },
+  "settings_custom_headers_count": "{count} headers",
+  "@settings_custom_headers_count": {
+    "description": "OneDash UI string",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settings_custom_headers_hint": "JSON object of string values, for example X-Example: value",
+  "@settings_custom_headers_hint": {
+    "description": "OneDash UI string"
+  },
+  "settings_custom_headers_invalid": "Enter a valid JSON object with string values.",
+  "@settings_custom_headers_invalid": {
+    "description": "OneDash UI string"
+  },
   "action_retry": "Retry",
   "@action_retry": {
     "description": "OneDash UI string"
@@ -12334,5 +12380,341 @@
   },
   "@panelSettings_passkeyPrereq": {
     "description": "panelSettings_passkeyPrereq"
+  },
+  "websites_sort": "Sort websites",
+  "@websites_sort": {
+    "description": "OneDash UI text."
+  },
+  "websites_sortHint": "Drag to reorder. Pinned websites stay above regular ones.",
+  "@websites_sortHint": {
+    "description": "OneDash UI text."
+  },
+  "websites_sortSaved": "Order saved",
+  "@websites_sortSaved": {
+    "description": "OneDash UI text."
+  },
+  "websites_unfavorite": "Remove from favorites",
+  "@websites_unfavorite": {
+    "description": "OneDash UI text."
+  },
+  "websites_selectPhp": "Select PHP runtime",
+  "@websites_selectPhp": {
+    "description": "OneDash UI text."
+  },
+  "websites_noPhpRuntime": "No running PHP runtime",
+  "@websites_noPhpRuntime": {
+    "description": "OneDash UI text."
+  },
+  "websites_phpVersionChanged": "PHP version updated",
+  "@websites_phpVersionChanged": {
+    "description": "OneDash UI text."
+  },
+  "websites_phpVersionFailed": "PHP version updated, {count} websites failed",
+  "@websites_phpVersionFailed": {
+    "description": "OneDash UI text.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "websites_phpVersionSkipped": "{count} websites skipped (not PHP or already on this runtime)",
+  "@websites_phpVersionSkipped": {
+    "description": "OneDash UI text.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "websites_dnsRecords": "DNS records",
+  "@websites_dnsRecords": {
+    "description": "OneDash UI text."
+  },
+  "websites_dnsZone": "Zone",
+  "@websites_dnsZone": {
+    "description": "OneDash UI text."
+  },
+  "websites_dnsRecordAdd": "Add record",
+  "@websites_dnsRecordAdd": {
+    "description": "OneDash UI text."
+  },
+  "websites_dnsRecordEdit": "Edit record",
+  "@websites_dnsRecordEdit": {
+    "description": "OneDash UI text."
+  },
+  "websites_dnsRecordDelete": "Delete record",
+  "@websites_dnsRecordDelete": {
+    "description": "OneDash UI text."
+  },
+  "websites_dnsRecordDeleteConfirm": "Delete DNS record {name}?",
+  "@websites_dnsRecordDeleteConfirm": {
+    "description": "OneDash UI text.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "websites_dnsRecordName": "Host record",
+  "@websites_dnsRecordName": {
+    "description": "OneDash UI text."
+  },
+  "websites_dnsRecordType": "Record type",
+  "@websites_dnsRecordType": {
+    "description": "OneDash UI text."
+  },
+  "websites_dnsRecordValue": "Record value",
+  "@websites_dnsRecordValue": {
+    "description": "OneDash UI text."
+  },
+  "websites_dnsRecordTtl": "TTL",
+  "@websites_dnsRecordTtl": {
+    "description": "OneDash UI text."
+  },
+  "websites_dnsRecordPriority": "Priority",
+  "@websites_dnsRecordPriority": {
+    "description": "OneDash UI text."
+  },
+  "websites_dnsRecordRemark": "Remark",
+  "@websites_dnsRecordRemark": {
+    "description": "OneDash UI text."
+  },
+  "websites_dnsProxied": "Proxy (CDN)",
+  "@websites_dnsProxied": {
+    "description": "OneDash UI text."
+  },
+  "websites_dnsNoZones": "No domains found for this DNS account",
+  "@websites_dnsNoZones": {
+    "description": "OneDash UI text."
+  },
+  "websites_dnsSaved": "DNS record saved",
+  "@websites_dnsSaved": {
+    "description": "OneDash UI text."
+  },
+  "websites_dnsDeleted": "DNS record deleted",
+  "@websites_dnsDeleted": {
+    "description": "OneDash UI text."
+  },
+  "websites_dnsReadOnly": "This record is read-only",
+  "@websites_dnsReadOnly": {
+    "description": "OneDash UI text."
+  },
+  "websites_dnsDeleteProtected": "This record is protected and cannot be deleted",
+  "@websites_dnsDeleteProtected": {
+    "description": "OneDash UI text."
+  },
+  "field_required": "Required",
+  "@field_required": {
+    "description": "A required field is empty."
+  },
+  "databases_passwordInUse": "These applications use this user: {apps}. Continue?",
+  "@databases_passwordInUse": {
+    "description": "Warning shown before changing a database user password when applications are bound.",
+    "placeholders": {
+      "apps": {
+        "type": "String"
+      }
+    }
+  },
+  "host_network": "Network",
+  "@host_network": {
+    "description": "Network"
+  },
+  "host_networkAddresses": "Addresses",
+  "@host_networkAddresses": {
+    "description": "Addresses"
+  },
+  "host_networkAddAddress": "Add address",
+  "@host_networkAddAddress": {
+    "description": "Add address"
+  },
+  "host_networkDeleteAddress": "Delete address",
+  "@host_networkDeleteAddress": {
+    "description": "Delete address"
+  },
+  "host_networkRoutes": "Routes",
+  "@host_networkRoutes": {
+    "description": "Routes"
+  },
+  "host_networkAddRoute": "Add route",
+  "@host_networkAddRoute": {
+    "description": "Add route"
+  },
+  "host_networkDeleteRoute": "Delete route",
+  "@host_networkDeleteRoute": {
+    "description": "Delete route"
+  },
+  "host_networkCheckAll": "Check all routes",
+  "@host_networkCheckAll": {
+    "description": "Check all routes"
+  },
+  "host_networkCheck": "Check route",
+  "@host_networkCheck": {
+    "description": "Check route"
+  },
+  "host_networkReachable": "Reachable",
+  "@host_networkReachable": {
+    "description": "Reachable"
+  },
+  "host_networkUnreachable": "Unreachable",
+  "@host_networkUnreachable": {
+    "description": "Unreachable"
+  },
+  "host_networkConfirm": "Network changes are risky. Type {name} to confirm.",
+  "@host_networkConfirm": {
+    "description": "Network changes are risky. Type {name} to confirm."
+  },
+  "host_networkDestination": "Destination",
+  "@host_networkDestination": {
+    "description": "Destination"
+  },
+  "host_networkGateway": "Gateway",
+  "@host_networkGateway": {
+    "description": "Gateway"
+  },
+  "host_networkInterface": "Interface",
+  "@host_networkInterface": {
+    "description": "Interface"
+  },
+  "host_networkFamily": "Family",
+  "@host_networkFamily": {
+    "description": "Family"
+  },
+  "host_networkMetric": "Metric",
+  "@host_networkMetric": {
+    "description": "Metric"
+  },
+  "host_networkPersistenceUnsupported": "This system does not support persistent network changes: {reason}",
+  "@host_networkPersistenceUnsupported": {
+    "description": "This system does not support persistent network changes: {reason}"
+  },
+  "host_networkReadOnly": "Read-only",
+  "@host_networkReadOnly": {
+    "description": "Read-only"
+  },
+  "host_networkManaged": "Managed by panel",
+  "@host_networkManaged": {
+    "description": "Managed by panel"
+  },
+  "host_networkState": "State",
+  "@host_networkState": {
+    "description": "State"
+  },
+  "host_networkMac": "MAC",
+  "@host_networkMac": {
+    "description": "MAC"
+  },
+  "host_networkMtu": "MTU",
+  "@host_networkMtu": {
+    "description": "MTU"
+  },
+  "host_networkNoInterfaces": "No network interfaces",
+  "@host_networkNoInterfaces": {
+    "description": "No network interfaces"
+  },
+  "host_networkNoRoutes": "No routes",
+  "@host_networkNoRoutes": {
+    "description": "No routes"
+  },
+  "host_networkDeleteConfirm": "Delete {value}?",
+  "@host_networkDeleteConfirm": {
+    "description": "Delete {value}?"
+  },
+  "host_networkRouteAdded": "Route added",
+  "@host_networkRouteAdded": {
+    "description": "Route added"
+  },
+  "host_networkAddressAdded": "Address added",
+  "@host_networkAddressAdded": {
+    "description": "Address added"
+  },
+  "host_networkAddressDeleted": "Address deleted",
+  "@host_networkAddressDeleted": {
+    "description": "Address deleted"
+  },
+  "host_networkRouteDeleted": "Route deleted",
+  "@host_networkRouteDeleted": {
+    "description": "Route deleted"
+  },
+  "host_networkAdd": "Add",
+  "@host_networkAdd": {
+    "description": "Add"
+  },
+  "host_networkInterfaceEditable": "Editable",
+  "@host_networkInterfaceEditable": {
+    "description": "Editable"
+  },
+  "host_networkApplied": "Applied",
+  "@host_networkApplied": {
+    "description": "Applied"
+  },
+  "host_networkPending": "Pending",
+  "@host_networkPending": {
+    "description": "Pending"
+  },
+  "host_networkStored": "Stored",
+  "@host_networkStored": {
+    "description": "Stored"
+  },
+  "host_networkNoCheck": "No route check result",
+  "@host_networkNoCheck": {
+    "description": "No route check result"
+  },
+  "host_networkRouteCheckFailed": "Route check failed: {message}",
+  "@host_networkRouteCheckFailed": {
+    "description": "Route check failed: {message}"
+  },
+  "host_diskToolsMissing": "Partition tools unavailable",
+  "@host_diskToolsMissing": {
+    "description": "Partition tools unavailable"
+  },
+  "host_diskToolsMissingHint": "Install fdisk and parted on the server before partitioning or mounting disks.",
+  "@host_diskToolsMissingHint": {
+    "description": "Install fdisk and parted on the server before partitioning or mounting disks."
+  },
+  "host_userSuggestions": "Suggested users",
+  "@host_userSuggestions": {
+    "description": "Suggested users"
+  },
+  "files_shareTargetPath": "Share target",
+  "@files_shareTargetPath": {
+    "description": "Share target"
+  },
+  "files_shareTargetConfirm": "This link shares a resolved target path. Confirm the target:",
+  "@files_shareTargetConfirm": {
+    "description": "This link shares a resolved target path. Confirm the target:"
+  },
+  "ai_model_description": "Model description",
+  "@ai_model_description": {
+    "description": "Model description"
+  },
+  "cronjobs_importUnsupported": "This panel version does not support website groups or all-websites rules.",
+  "@cronjobs_importUnsupported": {
+    "description": "This panel version does not support website groups or all-websites rules."
+  },
+  "host_diagScopeHost": "Host runtime",
+  "@host_diagScopeHost": {
+    "description": "Host runtime"
+  },
+  "host_diagScopeCore": "Panel runtime",
+  "@host_diagScopeCore": {
+    "description": "Panel runtime"
+  },
+  "panelMcp_sessionRequired": "Panel session required",
+  "@panelMcp_sessionRequired": {
+    "description": "Panel session required"
+  },
+  "panelMcp_sessionRequiredHint": "MCP management is only available after signing in to the 1Panel panel. Open panel settings and sign in first.",
+  "@panelMcp_sessionRequiredHint": {
+    "description": "MCP management is only available after signing in to the 1Panel panel. Open panel settings and sign in first."
+  },
+  "panelMcp_openPanelSettings": "Open panel settings",
+  "@panelMcp_openPanelSettings": {
+    "description": "Open panel settings"
+  },
+  "websites_dnsNoRecords": "No DNS records found",
+  "@websites_dnsNoRecords": {
+    "description": "Empty state for a DNS zone without records"
   }
 }

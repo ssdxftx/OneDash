@@ -34,6 +34,16 @@ class LogSanitizer {
     RegExp(r'("eabHmacKey"\s*:\s*")[^"]+(")', caseSensitive: false),
     RegExp(r'("phone"\s*:\s*")[^"]+(")', caseSensitive: false),
     RegExp(r'(1Panel-Token:\s*)\S+', caseSensitive: false),
+    RegExp(
+      r'((?:proxy-)?authorization\s*:\s*)(?:bearer\s+)?\S+',
+      caseSensitive: false,
+    ),
+    RegExp(
+      r'("authorization"\s*:\s*")[^"]+(")',
+      caseSensitive: false,
+    ),
+    RegExp(r'(x-csrf-token\s*:\s*)\S+', caseSensitive: false),
+    RegExp(r'(pcsrftoken=)[^;,\s]+', caseSensitive: false),
   ];
 
   /// 替换敏感字段为 `***`，非字符串输入直接转 `toString`。

@@ -5,10 +5,12 @@ import '../../core/network/dio_client.dart';
 import '../dto/common/page_result.dart';
 import '../dto/host/disk_dto.dart';
 import '../dto/host/host_diagnostics_dto.dart';
+import '../dto/host/host_network_dto.dart';
 import '../dto/host/ssh_cert_dto.dart';
 import '../dto/host/remote_host_dto.dart';
 import '../dto/host/ssh_info_dto.dart';
 import '../dto/host/ssh_log_dto.dart';
+import '../dto/host/terminal_capability_dto.dart';
 
 /// 主机信息 API。
 ///
@@ -360,6 +362,136 @@ class HostApi {
     );
   }
 
+  // ── 主机网络配置 ──────────────────────────────────────────────────────
+
+  /// GET /api/v2/hosts/network
+  Future<HostNetworkOverview> getHostNetworkOverview() async {
+    final resp = await _client.get<Map<String, dynamic>>(
+      '/api/v2/hosts/network',
+    );
+    return ApiResponseParser.object(resp, HostNetworkOverview.fromJson);
+  }
+
+  /// POST /api/v2/hosts/network/address
+  Future<void> addHostNetworkAddress({
+    required String interfaceName,
+    required String address,
+  }) async {
+    await _client.post<Map<String, dynamic>>(
+      '/api/v2/hosts/network/address',
+      data: {
+        'interface': interfaceName,
+        'address': address,
+        'confirmation': interfaceName,
+      },
+    );
+  }
+
+  /// POST /api/v2/hosts/network/address/del
+  Future<void> deleteHostNetworkAddress({
+    required String interfaceName,
+    required String address,
+  }) async {
+    await _client.post<Map<String, dynamic>>(
+      '/api/v2/hosts/network/address/del',
+      data: {
+        'interface': interfaceName,
+        'address': address,
+        'confirmation': interfaceName,
+      },
+    );
+  }
+
+  /// POST /api/v2/hosts/network/routes
+  Future<void> addHostNetworkRoute(HostNetworkRoute route) async {
+    await _client.post<Map<String, dynamic>>(
+      '/api/v2/hosts/network/routes',
+      data: {...route.toJson(), 'confirmation': route.interface},
+    );
+  }
+
+  /// POST /api/v2/hosts/network/routes/del
+  Future<void> deleteHostNetworkRoute(HostNetworkRoute route) async {
+    await _client.post<Map<String, dynamic>>(
+      '/api/v2/hosts/network/routes/del',
+      data: {...route.toJson(), 'confirmation': route.interface},
+    );
+  }
+
+  /// POST /api/v2/hosts/network/routes/check
+  Future<HostNetworkRouteCheck> checkHostNetworkRoute(
+    HostNetworkRoute route,
+  ) async {
+    final resp = await _client.post<Map<String, dynamic>>(
+      '/api/v2/hosts/network/routes/check',
+      data: route.toJson(),
+    );
+    return ApiResponseParser.object(resp, HostNetworkRouteCheck.fromJson);
+  }
+
+  /// POST /api/v2/hosts/network/routes/check/batch
+  Future<List<HostNetworkRouteCheck>> checkHostNetworkRoutes(
+    List<HostNetworkRoute> routes,
+  ) async {
+    final resp = await _client.post<Map<String, dynamic>>(
+      '/api/v2/hosts/network/routes/check/batch',
+      data: {
+        'routes': routes.map((e) => e.toJson()).toList(),
+      },
+    );
+    return ApiResponseParser.list(resp, HostNetworkRouteCheck.fromJson);
+  }
+
+  /// POST /api/v2/hosts/users — 主机 SSH 用户列表。
+  Future<List<String>> listHostUsers() async {
+    final resp = await _client.post<Map<String, dynamic>>(
+      '/api/v2/hosts/users',
+      data: const {},
+    );
+    return ApiResponseParser.primitiveList<String>(resp);
+  }
+
+  /// GET /api/v2/hosts/disks/dependencies — 分区工具依赖状态。
+  Future<bool> getDiskDependencies() async {
+    final resp = await _client.get<Map<String, dynamic>>(
+      '/api/v2/hosts/disks/dependencies',
+    );
+    return ApiResponseParser.map(resp)['installed'] == true;
+  }
+
+  // ── 内部终端会话控制（1Panel 内部服务间接口） ────────────────────────
+
+  /// GET /api/v2/internal/terminal/capabilities
+  ///
+  /// 返回面板要求的终端 API Key 租约版本。该路由属于 1Panel 内部控制面，
+  /// 普通用户界面不使用。
+  Future<TerminalCapabilitiesDto> getTerminalCapabilities() async {
+    final resp = await _client.get<Map<String, dynamic>>(
+      '/api/v2/internal/terminal/capabilities',
+    );
+    return TerminalCapabilitiesDto.fromJson(ApiResponseParser.map(resp));
+  }
+
+  /// POST /api/v2/internal/terminal/sessions/revoke
+  ///
+  /// 吊销终端会话。`scope` 取值 `auth_session`、`user` 或 `all`；
+  /// `auth_session` 需要同时提供 `userId` 与 `authSessionId`，
+  /// `user` 需要 `userId`。该路由属于 1Panel 内部控制面。
+  Future<void> revokeTerminalSessions({
+    required String scope,
+    String userId = '',
+    String authSessionId = '',
+  }) async {
+    await _client.post<Map<String, dynamic>>(
+      '/api/v2/internal/terminal/sessions/revoke',
+      data: {
+        'scope': scope,
+        'userId': userId,
+        'authSessionId': authSessionId,
+      },
+    );
+  }
+
   // ── 运行时诊断 ────────────────────────────────────────────────────────
 
   /// GET /api/v2/hosts/diagnostics/summary
@@ -370,10 +502,26 @@ class HostApi {
     return ApiResponseParser.object(resp, DiagnosticsSummaryDto.fromJson);
   }
 
+  /// GET /api/v2/core/hosts/diagnostics/summary
+  Future<DiagnosticsSummaryDto> getCoreDiagnosticsSummary() async {
+    final resp = await _client.get<Map<String, dynamic>>(
+      '/api/v2/core/hosts/diagnostics/summary',
+    );
+    return ApiResponseParser.object(resp, DiagnosticsSummaryDto.fromJson);
+  }
+
   /// GET /api/v2/hosts/diagnostics/goroutines
   Future<GoroutineSnapshotDto> getGoroutineSnapshot() async {
     final resp = await _client.get<Map<String, dynamic>>(
       '/api/v2/hosts/diagnostics/goroutines',
+    );
+    return ApiResponseParser.object(resp, GoroutineSnapshotDto.fromJson);
+  }
+
+  /// GET /api/v2/core/hosts/diagnostics/goroutines
+  Future<GoroutineSnapshotDto> getCoreGoroutineSnapshot() async {
+    final resp = await _client.get<Map<String, dynamic>>(
+      '/api/v2/core/hosts/diagnostics/goroutines',
     );
     return ApiResponseParser.object(resp, GoroutineSnapshotDto.fromJson);
   }
@@ -393,6 +541,19 @@ class HostApi {
   }) async {
     final resp = await _client.post<List<int>>(
       '/api/v2/hosts/diagnostics/profiles',
+      data: {'type': type, 'duration': duration},
+      options: Options(responseType: ResponseType.bytes),
+    );
+    return resp.data ?? const [];
+  }
+
+  /// POST /api/v2/core/hosts/diagnostics/profiles — 返回 pprof 二进制内容。
+  Future<List<int>> createCoreDiagnosticsProfile({
+    required String type,
+    required int duration,
+  }) async {
+    final resp = await _client.post<List<int>>(
+      '/api/v2/core/hosts/diagnostics/profiles',
       data: {'type': type, 'duration': duration},
       options: Options(responseType: ResponseType.bytes),
     );

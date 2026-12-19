@@ -14,6 +14,8 @@ abstract interface class CronjobRepository {
   Future<void> updateCronjobGroup({required int id, required int groupId});
   Future<String> exportCronjobs(List<int> ids);
   Future<void> importCronjobs(List<Map<String, dynamic>> items);
+
+  Future<int> getCronjobWebsiteSelectionVersion();
   Future<void> deleteCronjob(List<int> ids, {bool cleanData = false});
   Future<void> updateStatus(int id, String status);
   Future<void> handleOnce(int id);

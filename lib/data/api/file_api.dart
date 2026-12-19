@@ -864,18 +864,36 @@ class FileApi {
     required String path,
     required int expireMinutes,
     String? password,
+    String? confirmedTargetPath,
   }) async {
     final data = <String, dynamic>{
       'path': path,
       'expireMinutes': expireMinutes,
     };
     if (password != null) data['password'] = password;
+    if (confirmedTargetPath != null && confirmedTargetPath.isNotEmpty) {
+      data['confirmedTargetPath'] = confirmedTargetPath;
+    }
 
     final resp = await _client.post<Map<String, dynamic>>(
       '/api/v2/files/share/create',
       data: data,
     );
     return resp.data?['data'] as Map<String, dynamic>? ?? {};
+  }
+
+  /// 解析分享目标的真实路径
+  /// POST /api/v2/files/share/resolve
+  Future<String> resolveFileShare(String path) async {
+    final resp = await _client.post<Map<String, dynamic>>(
+      '/api/v2/files/share/resolve',
+      data: {'path': path},
+    );
+    final data = resp.data?['data'];
+    if (data is Map<String, dynamic>) {
+      return data['targetPath'] as String? ?? '';
+    }
+    return '';
   }
 
   /// 取消文件分享

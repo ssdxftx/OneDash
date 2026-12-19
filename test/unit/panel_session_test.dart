@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:onedash/core/network/dio_client.dart';
 import 'package:onedash/core/network/panel_session.dart';
+import 'package:onedash/data/api/mcp_api.dart';
 import 'package:onedash/data/api/setting_api.dart';
 
 class _RecordingAdapter implements HttpClientAdapter {
@@ -105,6 +106,38 @@ void main() {
       expect(request.headers['Cookie'], contains('psession=session-1'));
       expect(request.headers.containsKey('X-CSRF-Token'), isFalse);
       expect(request.headers['1Panel-Token'], isNotEmpty);
+    },
+  );
+
+  test(
+    'MCP management requests use the session and never the API key',
+    () async {
+      final adapter = _RecordingAdapter(data: {'installed': false});
+      final client = DioClient(
+        baseUrl: 'http://127.0.0.1:1',
+        apiKey: 'key',
+        userAgent: 'test',
+        panelSession: const PanelSession(
+          sessionId: 'session-1',
+          csrfToken: 'csrf-1',
+        ),
+      );
+      addTearDown(client.dispose);
+      client.raw.httpClientAdapter = adapter;
+
+      await McpApi(client).getStatus();
+      await McpApi(client).updateSettings({'revision': 2});
+
+      final status = adapter.requests.first;
+      expect(status.path, '/api/v2/core/mcp/status');
+      expect(status.headers['Cookie'], contains('psession=session-1'));
+      expect(status.headers['Cookie'], contains('pcsrftoken=csrf-1'));
+      expect(status.headers.containsKey('1Panel-Token'), isFalse);
+      expect(status.headers.containsKey('1Panel-Timestamp'), isFalse);
+      final update = adapter.requests.last;
+      expect(update.path, '/api/v2/core/mcp/settings');
+      expect(update.headers['X-CSRF-Token'], 'csrf-1');
+      expect(update.headers.containsKey('1Panel-Token'), isFalse);
     },
   );
 

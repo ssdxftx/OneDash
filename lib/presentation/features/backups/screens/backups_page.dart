@@ -50,6 +50,7 @@ class BackupRecordsController
   static const _pageSize = 50;
 
   int _page = 1;
+  int _generation = 0;
   bool _loadingMore = false;
   bool _disposed = false;
 
@@ -100,20 +101,23 @@ class BackupRecordsController
 
   Future<void> refresh() async {
     _page = 1;
+    final generation = ++_generation;
     state = const AsyncLoading<PageResult<BackupRecordDto>>().copyWithPrevious(
       state,
     );
-    state = await AsyncValue.guard(() => _fetch(arg, 1));
+    final result = await AsyncValue.guard(() => _fetch(arg, 1));
+    if (!_disposed && generation == _generation) state = result;
   }
 
   Future<void> loadMore() async {
     final current = state.valueOrNull;
     if (current == null || _loadingMore) return;
     if (current.items.length >= current.total) return;
+    final generation = _generation;
     _loadingMore = true;
     try {
       final next = await _fetch(arg, _page + 1);
-      if (_disposed) return;
+      if (_disposed || generation != _generation) return;
       _page++;
       final latest = state.valueOrNull ?? current;
       final items = [...latest.items, ...next.items]
@@ -126,7 +130,9 @@ class BackupRecordsController
         PageResult<BackupRecordDto>(total: next.total, items: items),
       );
     } catch (_) {
-      if (!_disposed) state = AsyncData(current);
+      if (!_disposed && generation == _generation) {
+        state = AsyncData(current);
+      }
     } finally {
       _loadingMore = false;
     }

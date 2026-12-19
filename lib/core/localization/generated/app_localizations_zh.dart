@@ -1258,6 +1258,38 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_secure_screen => '禁止截屏';
 
   @override
+  String get settings_network => '网络';
+
+  @override
+  String get settings_request_timeout => '请求超时';
+
+  @override
+  String settings_request_timeout_seconds(int seconds) {
+    return '$seconds 秒';
+  }
+
+  @override
+  String get settings_request_timeout_invalid => '请输入 5 到 300 秒之间的超时时间。';
+
+  @override
+  String get settings_custom_headers => '自定义请求头';
+
+  @override
+  String get settings_custom_headers_empty => '未设置';
+
+  @override
+  String settings_custom_headers_count(int count) {
+    return '$count 个请求头';
+  }
+
+  @override
+  String get settings_custom_headers_hint =>
+      '字符串键值组成的 JSON 对象，例如 X-Example: value';
+
+  @override
+  String get settings_custom_headers_invalid => '请输入由字符串键值组成的 JSON 对象。';
+
+  @override
   String get action_retry => '重试';
 
   @override
@@ -9076,4 +9108,258 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get panelSettings_passkeyPrereq =>
       '需通过 HTTPS 访问绑定域名，并在该域名提供 Android assetlinks.json';
+
+  @override
+  String get websites_sort => '网站排序';
+
+  @override
+  String get websites_sortHint => '拖动调整顺序，已收藏的网站保持在普通网站之前。';
+
+  @override
+  String get websites_sortSaved => '排序已保存';
+
+  @override
+  String get websites_unfavorite => '取消收藏';
+
+  @override
+  String get websites_selectPhp => '选择 PHP 运行环境';
+
+  @override
+  String get websites_noPhpRuntime => '没有运行中的 PHP 运行环境';
+
+  @override
+  String get websites_phpVersionChanged => 'PHP 版本已更新';
+
+  @override
+  String websites_phpVersionFailed(int count) {
+    return 'PHP 版本已更新，$count 个网站失败';
+  }
+
+  @override
+  String websites_phpVersionSkipped(int count) {
+    return '$count 个网站已跳过（不是 PHP 站点或已使用该版本）';
+  }
+
+  @override
+  String get websites_dnsRecords => 'DNS 解析';
+
+  @override
+  String get websites_dnsZone => '域名';
+
+  @override
+  String get websites_dnsRecordAdd => '添加解析';
+
+  @override
+  String get websites_dnsRecordEdit => '编辑解析';
+
+  @override
+  String get websites_dnsRecordDelete => '删除解析';
+
+  @override
+  String websites_dnsRecordDeleteConfirm(String name) {
+    return '确定删除解析 $name？';
+  }
+
+  @override
+  String get websites_dnsRecordName => '主机记录';
+
+  @override
+  String get websites_dnsRecordType => '记录类型';
+
+  @override
+  String get websites_dnsRecordValue => '记录值';
+
+  @override
+  String get websites_dnsRecordTtl => 'TTL';
+
+  @override
+  String get websites_dnsRecordPriority => '优先级';
+
+  @override
+  String get websites_dnsRecordRemark => '备注';
+
+  @override
+  String get websites_dnsProxied => '代理（CDN）';
+
+  @override
+  String get websites_dnsNoZones => '该 DNS 账号下没有可管理的域名';
+
+  @override
+  String get websites_dnsSaved => '解析已保存';
+
+  @override
+  String get websites_dnsDeleted => '解析已删除';
+
+  @override
+  String get websites_dnsReadOnly => '该记录为只读';
+
+  @override
+  String get websites_dnsDeleteProtected => '该记录受保护，无法删除';
+
+  @override
+  String get field_required => '必填';
+
+  @override
+  String databases_passwordInUse(String apps) {
+    return '以下应用正在使用该用户：$apps，仍要继续？';
+  }
+
+  @override
+  String get host_network => '网络';
+
+  @override
+  String get host_networkAddresses => '地址';
+
+  @override
+  String get host_networkAddAddress => '添加地址';
+
+  @override
+  String get host_networkDeleteAddress => '删除地址';
+
+  @override
+  String get host_networkRoutes => '路由';
+
+  @override
+  String get host_networkAddRoute => '添加路由';
+
+  @override
+  String get host_networkDeleteRoute => '删除路由';
+
+  @override
+  String get host_networkCheckAll => '检测全部路由';
+
+  @override
+  String get host_networkCheck => '检测路由';
+
+  @override
+  String get host_networkReachable => '可达';
+
+  @override
+  String get host_networkUnreachable => '不可达';
+
+  @override
+  String host_networkConfirm(Object name) {
+    return '网络变更存在风险，请输入 $name 确认。';
+  }
+
+  @override
+  String get host_networkDestination => '目标网段';
+
+  @override
+  String get host_networkGateway => '网关';
+
+  @override
+  String get host_networkInterface => '网卡';
+
+  @override
+  String get host_networkFamily => '协议族';
+
+  @override
+  String get host_networkMetric => '跃点数';
+
+  @override
+  String host_networkPersistenceUnsupported(Object reason) {
+    return '当前系统不支持持久化网络修改：$reason';
+  }
+
+  @override
+  String get host_networkReadOnly => '只读';
+
+  @override
+  String get host_networkManaged => '面板托管';
+
+  @override
+  String get host_networkState => '状态';
+
+  @override
+  String get host_networkMac => 'MAC';
+
+  @override
+  String get host_networkMtu => 'MTU';
+
+  @override
+  String get host_networkNoInterfaces => '没有网卡';
+
+  @override
+  String get host_networkNoRoutes => '没有路由';
+
+  @override
+  String host_networkDeleteConfirm(Object value) {
+    return '确定删除 $value？';
+  }
+
+  @override
+  String get host_networkRouteAdded => '路由已添加';
+
+  @override
+  String get host_networkAddressAdded => '地址已添加';
+
+  @override
+  String get host_networkAddressDeleted => '地址已删除';
+
+  @override
+  String get host_networkRouteDeleted => '路由已删除';
+
+  @override
+  String get host_networkAdd => '添加';
+
+  @override
+  String get host_networkInterfaceEditable => '可编辑';
+
+  @override
+  String get host_networkApplied => '已应用';
+
+  @override
+  String get host_networkPending => '待应用';
+
+  @override
+  String get host_networkStored => '已保存';
+
+  @override
+  String get host_networkNoCheck => '暂无路由检测结果';
+
+  @override
+  String host_networkRouteCheckFailed(Object message) {
+    return '路由检测失败：$message';
+  }
+
+  @override
+  String get host_diskToolsMissing => '分区工具不可用';
+
+  @override
+  String get host_diskToolsMissingHint => '请先在服务器安装 fdisk 与 parted，再进行分区或挂载磁盘。';
+
+  @override
+  String get host_userSuggestions => '建议用户';
+
+  @override
+  String get files_shareTargetPath => '分享目标';
+
+  @override
+  String get files_shareTargetConfirm => '该分享将指向解析后的目标路径，请确认：';
+
+  @override
+  String get ai_model_description => '模型描述';
+
+  @override
+  String get cronjobs_importUnsupported => '当前面板版本不支持网站分组或全部网站规则。';
+
+  @override
+  String get host_diagScopeHost => '主机运行时';
+
+  @override
+  String get host_diagScopeCore => '面板运行时';
+
+  @override
+  String get panelMcp_sessionRequired => '需要登录面板';
+
+  @override
+  String get panelMcp_sessionRequiredHint =>
+      'MCP 管理接口需要 1Panel 面板会话，请先打开面板设置并登录。';
+
+  @override
+  String get panelMcp_openPanelSettings => '打开面板设置';
+
+  @override
+  String get websites_dnsNoRecords => '没有 DNS 解析记录';
 }

@@ -1,5 +1,6 @@
 import '../../data/dto/common/page_result.dart';
 import '../../data/dto/database/database_instance_dto.dart';
+import '../../data/dto/database/database_pg_user_dto.dart';
 import '../../data/dto/database/slow_log_file_dto.dart';
 
 /// 数据库数据仓库接口。
@@ -201,6 +202,56 @@ abstract interface class DatabaseRepository {
     required String password,
   });
   Future<List<Map<String, dynamic>>> searchUsers({required String database});
+
+  Future<List<DatabasePgUserDto>> searchPgUsers({required String database});
+  Future<void> createPgUser({
+    required String database,
+    required String username,
+    required String password,
+    String description,
+    bool superUser,
+  });
+  Future<void> updatePgUser({
+    required String database,
+    required String username,
+    String description,
+    bool superUser,
+  });
+  Future<void> deletePgUser({
+    required String database,
+    required String username,
+  });
+  Future<void> changePgUserPassword({
+    required String database,
+    required String username,
+    required String password,
+  });
+  Future<List<String>> checkPgUserPasswordApps({
+    required String database,
+    required String username,
+  });
+  Future<void> savePgUserPassword({
+    required String database,
+    required String username,
+    required String password,
+  });
+  Future<void> grantPgDatabase({
+    required String database,
+    required String name,
+    required String username,
+  });
+  Future<void> revokePgDatabase({
+    required String database,
+    required String name,
+    required String username,
+  });
+  Future<List<String>> checkMysqlUserPasswordApps({
+    required String database,
+    required String username,
+    required String host,
+    required String newHost,
+  });
+  Future<List<String>> checkRemoteDatabaseDelete({required int id});
   Future<void> createUser({
     required String database,
     required String username,

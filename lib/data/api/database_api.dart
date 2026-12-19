@@ -5,6 +5,7 @@ import '../../core/network/dio_client.dart';
 import '../dto/common/page_result.dart';
 import '../dto/cronjob/cronjob_form_data_dto.dart';
 import '../dto/database/database_instance_dto.dart';
+import '../dto/database/database_pg_user_dto.dart';
 
 /// 数据库 API。
 ///
@@ -939,6 +940,162 @@ class DatabaseApi {
         'host': host,
       },
     );
+  }
+
+  // ── PostgreSQL 用户与授权 ───────────────────────────────────
+
+  /// 查询 PostgreSQL 用户列表（含授权库与是否受保护）。
+  Future<List<DatabasePgUserDto>> searchPgUsers({required String database}) async {
+    final resp = await _client.post<Map<String, dynamic>>(
+      '/api/v2/databases/pg/users/search',
+      data: {'database': database},
+    );
+    return ApiResponseParser.list(resp, DatabasePgUserDto.fromJson);
+  }
+
+  /// 新建 PostgreSQL 用户。
+  Future<void> createPgUser({
+    required String database,
+    required String username,
+    required String password,
+    String description = '',
+    bool superUser = false,
+  }) async {
+    await _client.post<Map<String, dynamic>>(
+      '/api/v2/databases/pg/users',
+      data: {
+        'database': database,
+        'username': username,
+        'password': _base64(password),
+        'description': description,
+        'superUser': superUser,
+      },
+    );
+  }
+
+  /// 修改 PostgreSQL 用户描述与超级用户标记。
+  Future<void> updatePgUser({
+    required String database,
+    required String username,
+    String description = '',
+    bool superUser = false,
+  }) async {
+    await _client.post<Map<String, dynamic>>(
+      '/api/v2/databases/pg/users/update',
+      data: {
+        'database': database,
+        'username': username,
+        'description': description,
+        'superUser': superUser,
+      },
+    );
+  }
+
+  /// 删除 PostgreSQL 用户。
+  Future<void> deletePgUser({
+    required String database,
+    required String username,
+  }) async {
+    await _client.post<Map<String, dynamic>>(
+      '/api/v2/databases/pg/users/del',
+      data: {'database': database, 'username': username},
+    );
+  }
+
+  /// 修改 PostgreSQL 用户密码（同步数据库与面板记录）。
+  Future<void> changePgUserPassword({
+    required String database,
+    required String username,
+    required String password,
+  }) async {
+    await _client.post<Map<String, dynamic>>(
+      '/api/v2/databases/pg/users/password',
+      data: {
+        'database': database,
+        'username': username,
+        'password': _base64(password),
+      },
+    );
+  }
+
+  /// 查询使用该 PostgreSQL 用户的应用列表。
+  Future<List<String>> checkPgUserPasswordApps({
+    required String database,
+    required String username,
+  }) async {
+    final resp = await _client.post<Map<String, dynamic>>(
+      '/api/v2/databases/pg/users/password/check',
+      data: {'database': database, 'username': username},
+    );
+    return ApiResponseParser.primitiveList<String>(resp);
+  }
+
+  /// 仅保存 PostgreSQL 用户密码到面板记录，不修改数据库。
+  Future<void> savePgUserPassword({
+    required String database,
+    required String username,
+    required String password,
+  }) async {
+    await _client.post<Map<String, dynamic>>(
+      '/api/v2/databases/pg/users/password/save',
+      data: {
+        'database': database,
+        'username': username,
+        'password': _base64(password),
+      },
+    );
+  }
+
+  /// 授予 PostgreSQL 用户某个数据库的全部权限。
+  Future<void> grantPgDatabase({
+    required String database,
+    required String name,
+    required String username,
+  }) async {
+    await _client.post<Map<String, dynamic>>(
+      '/api/v2/databases/pg/grants',
+      data: {'database': database, 'name': name, 'username': username},
+    );
+  }
+
+  /// 回收 PostgreSQL 用户某个数据库的全部权限。
+  Future<void> revokePgDatabase({
+    required String database,
+    required String name,
+    required String username,
+  }) async {
+    await _client.post<Map<String, dynamic>>(
+      '/api/v2/databases/pg/grants/del',
+      data: {'database': database, 'name': name, 'username': username},
+    );
+  }
+
+  /// 查询 MySQL 用户修改主机/密码时受影响的应用列表。
+  Future<List<String>> checkMysqlUserPasswordApps({
+    required String database,
+    required String username,
+    required String host,
+    required String newHost,
+  }) async {
+    final resp = await _client.post<Map<String, dynamic>>(
+      '/api/v2/databases/users/password/check',
+      data: {
+        'database': database,
+        'username': username,
+        'host': host,
+        'newHost': newHost,
+      },
+    );
+    return ApiResponseParser.primitiveList<String>(resp);
+  }
+
+  /// 逻辑库删除前检查：返回通过远程绑定使用该库的应用名称。
+  Future<List<String>> checkRemoteDatabaseDelete({required int id}) async {
+    final resp = await _client.post<Map<String, dynamic>>(
+      '/api/v2/databases/db/del/check',
+      data: {'id': id},
+    );
+    return ApiResponseParser.primitiveList<String>(resp);
   }
 
   /// 获取数据库项列表（按类型，用于计划任务表单选择）。

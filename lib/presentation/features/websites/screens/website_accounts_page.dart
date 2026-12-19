@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -74,16 +75,16 @@ class WebsiteAccountsPage extends ConsumerWidget {
           ),
         ],
       ),
-      body: const SegmentedTabsView(
-        labels: ['ACME', 'DNS', 'CA'],
-        children: [_AcmeTab(), _DnsTab(), _CaTab()],
+      body: SegmentedTabsView(
+        labels: const ['ACME', 'DNS', 'CA'],
+        children: [const _AcmeTab(), _DnsTab(serverId: serverId), const _CaTab()],
       ),
     );
   }
 }
 
 /// Opens certificate accounts as a sheet above the website action sheet.
-Future<void> showWebsiteAccountsSheet(BuildContext context) {
+Future<void> showWebsiteAccountsSheet(BuildContext context, {int? serverId}) {
   final l10n = AppLocalizations.of(context);
   return showAppSheet<void>(
     context: context,
@@ -109,10 +110,10 @@ Future<void> showWebsiteAccountsSheet(BuildContext context) {
             ],
           ),
           const SizedBox(height: AppTokens.s8),
-          const Expanded(
+          Expanded(
             child: SegmentedTabsView(
               labels: ['ACME', 'DNS', 'CA'],
-              children: [_AcmeTab(), _DnsTab(), _CaTab()],
+              children: [const _AcmeTab(), _DnsTab(serverId: serverId ?? 0), const _CaTab()],
             ),
           ),
         ],
@@ -383,7 +384,9 @@ class _AcmeTab extends ConsumerWidget {
 }
 
 class _DnsTab extends ConsumerWidget {
-  const _DnsTab();
+  const _DnsTab({this.serverId = 0});
+
+  final int serverId;
 
   Future<void> _add(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
@@ -570,6 +573,14 @@ class _DnsTab extends ConsumerWidget {
                           ],
                         ),
                       ),
+                      if (serverId > 0)
+                        IconButton(
+                          tooltip: l10n.websites_dnsRecords,
+                          icon: const Icon(TablerIcons.list_details),
+                          onPressed: () => context.push(
+                            '/s/$serverId/websites/dns/${item.id}?name=${Uri.encodeComponent(item.name)}',
+                          ),
+                        ),
                       IconButton(
                         tooltip: l10n.action_edit,
                         icon: const Icon(TablerIcons.edit),

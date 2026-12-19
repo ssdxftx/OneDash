@@ -482,14 +482,19 @@ class FileRepositoryImpl implements FileRepository {
     required String path,
     required int expireMinutes,
     String? password,
+    String? confirmedTargetPath,
   }) async {
     final data = await _fileApi.createFileShare(
       path: path,
       expireMinutes: expireMinutes,
       password: password,
+      confirmedTargetPath: confirmedTargetPath,
     );
     return FileShareDto.fromJson(data);
   }
+
+  @override
+  Future<String> resolveFileShare(String path) => _fileApi.resolveFileShare(path);
 
   @override
   Future<void> deleteFileShare(String path) => _fileApi.deleteFileShare(path);

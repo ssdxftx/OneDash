@@ -95,6 +95,7 @@ class _VmConsolePageState extends ConsumerState<VmConsolePage> {
       if (!mounted) return;
       setState(() => _connecting = false);
     } catch (error) {
+      await _teardownClient();
       if (!mounted) return;
       setState(() {
         _error = error;

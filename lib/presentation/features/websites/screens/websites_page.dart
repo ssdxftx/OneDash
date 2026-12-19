@@ -13,6 +13,8 @@ import '../../../shell/nav_visibility.dart';
 import '../../../../core/utils/debouncer.dart';
 import '../../../../data/dto/website/website_dto.dart';
 import '../../../../data/repositories_impl/website_repository_impl.dart';
+import '../../../../data/repositories_impl/runtime_repository_impl.dart';
+import '../../../../data/dto/runtime/runtime_dto.dart';
 import '../../../common/components/status_pill.dart';
 import '../../../common/components/action_sheet.dart';
 import '../../../common/components/app_bar_large.dart';
@@ -103,13 +105,16 @@ class _WebsitesPageState extends ConsumerState<WebsitesPage>
       danger: true,
     );
     if (!confirmed || !mounted) return;
+    final deleted = <int>[];
     try {
       final repository = await ref.read(websiteRepositoryProvider.future);
       for (final id in ids) {
         await repository.deleteWebsite(id);
+        deleted.add(id);
+        if (mounted) setState(() => _selected.remove(id));
       }
       if (!mounted) return;
-      setState(() => _removing.addAll(ids));
+      setState(() => _removing.addAll(deleted));
       await Future<void>.delayed(context.motion(AppTokens.dBase));
       if (!mounted) return;
       _clearSelection();
@@ -118,8 +123,10 @@ class _WebsitesPageState extends ConsumerState<WebsitesPage>
       if (!mounted) return;
       showErrorToast(context, error);
     } finally {
-      await ref.read(websitesProvider.notifier).refresh();
-      if (mounted) setState(() => _removing.removeAll(ids));
+      if (mounted) {
+        await ref.read(websitesProvider.notifier).refresh();
+        if (mounted) setState(() => _removing.removeAll(deleted));
+      }
     }
   }
 
@@ -137,7 +144,102 @@ class _WebsitesPageState extends ConsumerState<WebsitesPage>
       if (!mounted) return;
       showErrorToast(context, error);
     } finally {
+      if (mounted) {
+        await ref.read(websitesProvider.notifier).refresh();
+      }
+    }
+  }
+
+  Future<void> _toggleFavorite(WebsiteDto site) async {
+    try {
+      final repository = await ref.read(websiteRepositoryProvider.future);
+      await repository.favoriteWebsite(id: site.id, favorite: !site.favorite);
+      if (!mounted) return;
       await ref.read(websitesProvider.notifier).refresh();
+    } catch (error) {
+      if (!mounted) return;
+      showErrorToast(context, error);
+    }
+  }
+
+  Future<void> _batchPhpVersion() async {
+    final l10n = AppLocalizations.of(context);
+    final ids = _selected.toList(growable: false);
+    if (ids.isEmpty) return;
+    try {
+      final runtimeRepository = await ref.read(
+        runtimeRepositoryProvider.future,
+      );
+      // 1Panel 允许切换到任意非本地 PHP 运行时（包括已停止的运行时）；
+      // 本地运行时由后端以 ErrPHPResource 拒绝，所以这里提前排除。
+      final runtimes = <RuntimeDto>[];
+      var pageNumber = 1;
+      var loaded = 0;
+      while (true) {
+        final page = await runtimeRepository.searchRuntimes({
+          'page': pageNumber,
+          'pageSize': 200,
+          'type': 'php',
+        });
+        loaded += page.items.length;
+        runtimes.addAll(page.items.where((item) => item.resource != 'local'));
+        if (page.items.isEmpty || loaded >= page.total) break;
+        pageNumber++;
+      }
+      if (!mounted) return;
+      if (runtimes.isEmpty) {
+        AppToast.warning(context, l10n.websites_noPhpRuntime);
+        return;
+      }
+      final runtime = await showSelectionMenu<RuntimeDto>(
+        context,
+        title: l10n.websites_selectPhp,
+        options: runtimes
+            .map(
+              (item) => SelectionOption<RuntimeDto>(
+                label: item.name,
+                subtitle: item.version.isEmpty ? null : item.version,
+                value: item,
+              ),
+            )
+            .toList(growable: false),
+      );
+      if (runtime == null || !mounted) return;
+      final confirmed = await showConfirmSheet(
+        context,
+        title: l10n.websites_switchPhp,
+        message: l10n.files_selectCount(ids.length),
+        confirmLabel: l10n.action_confirm,
+      );
+      if (!confirmed || !mounted) return;
+      final repository = await ref.read(websiteRepositoryProvider.future);
+      final results = await repository.batchChangePhpVersion(
+        ids: ids,
+        runtimeId: runtime.id,
+      );
+      if (!mounted) return;
+      final skipped = results
+          .where((item) => item.status.toLowerCase() == 'skipped')
+          .length;
+      final failed = results.where((item) {
+        final status = item.status.toLowerCase();
+        return status != 'success' && status != 'skipped';
+      }).length;
+      if (failed > 0) {
+        AppToast.warning(context, l10n.websites_phpVersionFailed(failed));
+      } else if (skipped > 0) {
+        AppToast.warning(context, l10n.websites_phpVersionSkipped(skipped));
+      } else {
+        AppToast.success(context, l10n.websites_phpVersionChanged);
+      }
+      _clearSelection();
+    } catch (error) {
+      if (!mounted) return;
+      showErrorToast(context, error);
+    } finally {
+      if (mounted) {
+        await ref.read(websitesProvider.notifier).refresh();
+      }
     }
   }
 
@@ -170,7 +272,9 @@ class _WebsitesPageState extends ConsumerState<WebsitesPage>
       if (!mounted) return;
       showErrorToast(context, error);
     } finally {
-      await ref.read(websitesProvider.notifier).refresh();
+      if (mounted) {
+        await ref.read(websitesProvider.notifier).refresh();
+      }
     }
   }
 
@@ -212,7 +316,9 @@ class _WebsitesPageState extends ConsumerState<WebsitesPage>
       if (!mounted) return;
       showErrorToast(context, error);
     } finally {
-      await ref.read(websitesProvider.notifier).refresh();
+      if (mounted) {
+        await ref.read(websitesProvider.notifier).refresh();
+      }
     }
   }
 
@@ -409,6 +515,7 @@ class _WebsitesPageState extends ConsumerState<WebsitesPage>
                                       ? () => _toggle(site)
                                       : () => _showSiteActions(site),
                                   onLongPress: () => _toggle(site),
+                                  onFavorite: () => _toggleFavorite(site),
                                 ),
                               ),
                             );
@@ -457,6 +564,10 @@ class _WebsitesPageState extends ConsumerState<WebsitesPage>
                               onPressed: _batchSsl,
                               child: Text(l10n.websites_bindSsl),
                             ),
+                            MenuItemButton(
+                              onPressed: _batchPhpVersion,
+                              child: Text(l10n.websites_switchPhp),
+                            ),
                           ],
                           builder: (context, controller, child) => IconButton(
                             tooltip: l10n.websites_batchActions,
@@ -504,30 +615,35 @@ class _WebsitesPageState extends ConsumerState<WebsitesPage>
       final controller = TextEditingController(
         text: '${current['content'] ?? ''}',
       );
-      final saved = await pushFormPage<bool>(
-        context,
-        Builder(
-          builder: (pageContext) => SimpleFormPage(
-            title: l10n.websites_defaultHtml,
-            saveLabel: l10n.action_save,
-            onSave: () async {
-              await repository.updateDefaultHtml(
-                type: type,
-                content: controller.text,
-              );
-              if (!pageContext.mounted) return;
-              Navigator.of(pageContext).pop(true);
-            },
-            children: [
-              AppTextField(
-                controller: controller,
-                label: l10n.websites_htmlContent,
-                maxLines: 16,
-              ),
-            ],
+      bool? saved;
+      try {
+        saved = await pushFormPage<bool>(
+          context,
+          Builder(
+            builder: (pageContext) => SimpleFormPage(
+              title: l10n.websites_defaultHtml,
+              saveLabel: l10n.action_save,
+              onSave: () async {
+                await repository.updateDefaultHtml(
+                  type: type,
+                  content: controller.text,
+                );
+                if (!pageContext.mounted) return;
+                Navigator.of(pageContext).pop(true);
+              },
+              children: [
+                AppTextField(
+                  controller: controller,
+                  label: l10n.websites_htmlContent,
+                  maxLines: 16,
+                ),
+              ],
+            ),
           ),
-        ),
-      );
+        );
+      } finally {
+        controller.dispose();
+      }
 
       if (saved != true || !mounted) return;
       AppToast.success(context, l10n.websites_htmlSaved);
@@ -710,9 +826,15 @@ class _WebsitesPageState extends ConsumerState<WebsitesPage>
         ),
         _item(
           context,
+          TablerIcons.arrows_sort,
+          l10n.websites_sort,
+          () => context.push('/s/${widget.serverId}/websites/sort'),
+        ),
+        _item(
+          context,
           TablerIcons.certificate,
           l10n.websites_certificateAccounts,
-          () => showWebsiteAccountsSheet(context),
+          () => showWebsiteAccountsSheet(context, serverId: widget.serverId),
         ),
         _item(
           context,
@@ -1342,6 +1464,7 @@ class _WebsiteCard extends StatelessWidget {
     required this.onLongPress,
     required this.selected,
     required this.selectionMode,
+    required this.onFavorite,
   });
 
   final WebsiteDto site;
@@ -1349,6 +1472,7 @@ class _WebsiteCard extends StatelessWidget {
   final VoidCallback onLongPress;
   final bool selected;
   final bool selectionMode;
+  final VoidCallback onFavorite;
 
   @override
   Widget build(BuildContext context) {
@@ -1398,6 +1522,20 @@ class _WebsiteCard extends StatelessWidget {
               ),
               if (!selectionMode) ...[
                 const SizedBox(width: AppTokens.s4),
+                IconButton(
+                  onPressed: onFavorite,
+                  tooltip: site.favorite
+                      ? l10n.websites_unfavorite
+                      : l10n.websites_favorite,
+                  visualDensity: VisualDensity.compact,
+                  icon: Icon(
+                    site.favorite ? TablerIcons.star_filled : TablerIcons.star,
+                    size: AppTokens.iconList,
+                    color: site.favorite
+                        ? context.appColors.warning
+                        : scheme.onSurfaceVariant,
+                  ),
+                ),
                 Padding(
                   padding: const EdgeInsets.only(top: AppTokens.s4),
                   child: Icon(

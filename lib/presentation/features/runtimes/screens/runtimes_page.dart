@@ -28,7 +28,18 @@ final _runtimesProvider = FutureProvider.autoDispose<PageResult<RuntimeDto>>((
   ref,
 ) async {
   final repository = await ref.watch(runtimeRepositoryProvider.future);
-  return repository.searchRuntimes(const {'page': 1, 'pageSize': 100});
+  final runtimes = <RuntimeDto>[];
+  var pageNumber = 1;
+  while (true) {
+    final page = await repository.searchRuntimes({
+      'page': pageNumber,
+      'pageSize': 100,
+    });
+    runtimes.addAll(page.items);
+    if (page.items.isEmpty || runtimes.length >= page.total) break;
+    pageNumber++;
+  }
+  return PageResult(total: runtimes.length, items: runtimes);
 }, name: 'runtimesProvider');
 
 class RuntimesPage extends ConsumerWidget {

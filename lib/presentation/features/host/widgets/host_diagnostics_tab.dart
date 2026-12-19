@@ -18,6 +18,7 @@ import '../../../common/components/buttons.dart';
 import '../../../common/components/section_header.dart';
 import '../../../common/components/split_list_group.dart';
 import '../../../common/components/tonal_card.dart';
+import '../../../common/components/filter_chips.dart';
 import '../../../common/states/empty_state.dart';
 import '../../../common/states/error_toast.dart';
 import '../../../common/formatters/value_labels.dart';
@@ -37,6 +38,7 @@ class _HostDiagnosticsTabState extends ConsumerState<HostDiagnosticsTab> {
   bool _loading = true;
   bool _capturing = false;
   bool _checkingComponent = false;
+  bool _coreScope = false;
   String _profileType = 'cpu';
   ComponentInfoDto? _componentResult;
   final _duration = TextEditingController(text: '15');
@@ -92,10 +94,15 @@ class _HostDiagnosticsTabState extends ConsumerState<HostDiagnosticsTab> {
       final repository = await ref.read(
         hostRepositoryProvider(widget.serverId).future,
       );
-      final bytes = await repository.createDiagnosticsProfile(
-        type: _profileType,
-        duration: duration.clamp(5, 30),
-      );
+      final bytes = _coreScope
+          ? await repository.createCoreDiagnosticsProfile(
+              type: _profileType,
+              duration: duration.clamp(5, 30),
+            )
+          : await repository.createDiagnosticsProfile(
+              type: _profileType,
+              duration: duration.clamp(5, 30),
+            );
       if (!mounted) return;
       final stamp = DateTime.now().toUtc().toIso8601String().replaceAll(
         ':',
@@ -124,8 +131,12 @@ class _HostDiagnosticsTabState extends ConsumerState<HostDiagnosticsTab> {
         hostRepositoryProvider(widget.serverId).future,
       );
       final results = await Future.wait<Object>([
-        repository.getDiagnosticsSummary(),
-        repository.getGoroutineSnapshot(),
+        _coreScope
+            ? repository.getCoreDiagnosticsSummary()
+            : repository.getDiagnosticsSummary(),
+        _coreScope
+            ? repository.getCoreGoroutineSnapshot()
+            : repository.getGoroutineSnapshot(),
       ]);
       if (!mounted) return;
       setState(() {
@@ -186,6 +197,26 @@ class _HostDiagnosticsTabState extends ConsumerState<HostDiagnosticsTab> {
       child: ListView(
         padding: EdgeInsets.all(context.pagePadding),
         children: [
+          AppFilterChips<bool>(
+            options: const [false, true],
+            labelOf: (value) =>
+                value ? l10n.host_diagScopeCore : l10n.host_diagScopeHost,
+            selected: {_coreScope},
+            padding: EdgeInsets.zero,
+            onChanged: (selection) {
+              if (selection.isEmpty) return;
+              final core = selection.first;
+              if (core == _coreScope) return;
+              setState(() {
+                _coreScope = core;
+                _summary = null;
+                _snapshot = null;
+                _componentResult = null;
+              });
+              unawaited(_load());
+            },
+          ),
+          const SizedBox(height: AppTokens.s12),
           SectionHeader(title: l10n.host_diagSummary),
           SplitListGroup(
             children: [
@@ -212,6 +243,7 @@ class _HostDiagnosticsTabState extends ConsumerState<HostDiagnosticsTab> {
             ],
           ),
           const SizedBox(height: AppTokens.s24),
+          if (!_coreScope) ...[
           SectionHeader(title: l10n.host_diagComponent),
           TonalCard(
             child: Column(
@@ -257,6 +289,7 @@ class _HostDiagnosticsTabState extends ConsumerState<HostDiagnosticsTab> {
               ],
             ),
           ),
+          ],
           const SizedBox(height: AppTokens.s24),
           SectionHeader(title: l10n.host_diagCapture),
           TonalCard(

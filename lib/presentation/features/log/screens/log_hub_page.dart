@@ -262,6 +262,29 @@ Widget _emptyState(BuildContext context) {
   );
 }
 
+Widget _loadMoreButton(
+  BuildContext context,
+  AppLocalizations l10n, {
+  required bool loading,
+  required VoidCallback onPressed,
+}) {
+  return Padding(
+    padding: const EdgeInsets.symmetric(vertical: AppTokens.s12),
+    child: Center(
+      child: TextButton(
+        onPressed: loading ? null : onPressed,
+        child: loading
+            ? const SizedBox(
+                height: 18,
+                width: 18,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            : Text(l10n.logs_loadMore),
+      ),
+    ),
+  );
+}
+
 class _OperationLogTab extends ConsumerWidget {
   const _OperationLogTab();
 
@@ -273,15 +296,27 @@ class _OperationLogTab extends ConsumerWidget {
       value: logs,
       onRetry: () => ref.invalidate(operationLogsProvider),
       loading: const LogRowSkeletonList(style: LogSkeletonStyle.operation),
-      isEmpty: (items) => items.isEmpty,
+      isEmpty: (page) => page.items.isEmpty,
       empty: _emptyState(context),
-      builder: (items) => ListView.builder(
+      builder: (page) => ListView.builder(
         padding: EdgeInsets.all(context.pagePadding),
-        itemCount: items.length,
-        itemBuilder: (context, i) => OperationLogRow(
-          item: items[i],
-          onTap: () => _showOperationDetail(context, items[i], l10n),
-        ),
+        itemCount: page.items.length + (page.hasMore ? 1 : 0),
+        itemBuilder: (context, i) {
+          if (i == page.items.length) {
+            return _loadMoreButton(
+              context,
+              l10n,
+              loading: logs.isLoading,
+              onPressed: () =>
+                  ref.read(logPageSizeProvider('operation').notifier).state +=
+                      50,
+            );
+          }
+          return OperationLogRow(
+            item: page.items[i],
+            onTap: () => _showOperationDetail(context, page.items[i], l10n),
+          );
+        },
       ),
     );
   }
@@ -345,15 +380,26 @@ class _LoginLogTab extends ConsumerWidget {
       value: logs,
       onRetry: () => ref.invalidate(loginLogsProvider),
       loading: const LogRowSkeletonList(style: LogSkeletonStyle.login),
-      isEmpty: (items) => items.isEmpty,
+      isEmpty: (page) => page.items.isEmpty,
       empty: _emptyState(context),
-      builder: (items) => ListView.builder(
+      builder: (page) => ListView.builder(
         padding: EdgeInsets.all(context.pagePadding),
-        itemCount: items.length,
-        itemBuilder: (context, i) => LoginLogRow(
-          item: items[i],
-          onTap: () => _showLoginDetail(context, items[i], l10n),
-        ),
+        itemCount: page.items.length + (page.hasMore ? 1 : 0),
+        itemBuilder: (context, i) {
+          if (i == page.items.length) {
+            return _loadMoreButton(
+              context,
+              l10n,
+              loading: logs.isLoading,
+              onPressed: () =>
+                  ref.read(logPageSizeProvider('login').notifier).state += 50,
+            );
+          }
+          return LoginLogRow(
+            item: page.items[i],
+            onTap: () => _showLoginDetail(context, page.items[i], l10n),
+          );
+        },
       ),
     );
   }
@@ -411,15 +457,26 @@ class _SshLogTab extends ConsumerWidget {
       value: logs,
       onRetry: () => ref.invalidate(sshLogsProvider),
       loading: const LogRowSkeletonList(style: LogSkeletonStyle.ssh),
-      isEmpty: (items) => items.isEmpty,
+      isEmpty: (page) => page.items.isEmpty,
       empty: _emptyState(context),
-      builder: (items) => ListView.builder(
+      builder: (page) => ListView.builder(
         padding: EdgeInsets.all(context.pagePadding),
-        itemCount: items.length,
-        itemBuilder: (context, i) => SshLogRow(
-          item: items[i],
-          onTap: () => _showSshDetail(context, items[i], l10n),
-        ),
+        itemCount: page.items.length + (page.hasMore ? 1 : 0),
+        itemBuilder: (context, i) {
+          if (i == page.items.length) {
+            return _loadMoreButton(
+              context,
+              l10n,
+              loading: logs.isLoading,
+              onPressed: () =>
+                  ref.read(logPageSizeProvider('ssh').notifier).state += 50,
+            );
+          }
+          return SshLogRow(
+            item: page.items[i],
+            onTap: () => _showSshDetail(context, page.items[i], l10n),
+          );
+        },
       ),
     );
   }
@@ -473,29 +530,41 @@ class _TaskLogTab extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final logs = ref.watch(taskLogsProvider);
     return AsyncStateView(
       value: logs,
       onRetry: () => ref.invalidate(taskLogsProvider),
       loading: const LogRowSkeletonList(style: LogSkeletonStyle.task),
-      isEmpty: (items) => items.isEmpty,
+      isEmpty: (page) => page.items.isEmpty,
       empty: _emptyState(context),
-      builder: (items) => ListView.builder(
+      builder: (page) => ListView.builder(
         padding: EdgeInsets.all(context.pagePadding),
-        itemCount: items.length,
-        itemBuilder: (context, i) => TaskLogRow(
-          item: items[i],
-          onTap: () => showTaskLogSheet(
-            context,
-            title: items[i].name,
-            taskID: items[i].id,
-            reader: (taskID) async {
-              final repository = await ref.read(logRepositoryProvider.future);
-              return repository.readTaskLog(taskID);
-            },
-            onFinished: () => ref.invalidate(taskLogsProvider),
-          ),
-        ),
+        itemCount: page.items.length + (page.hasMore ? 1 : 0),
+        itemBuilder: (context, i) {
+          if (i == page.items.length) {
+            return _loadMoreButton(
+              context,
+              l10n,
+              loading: logs.isLoading,
+              onPressed: () =>
+                  ref.read(logPageSizeProvider('task').notifier).state += 50,
+            );
+          }
+          return TaskLogRow(
+            item: page.items[i],
+            onTap: () => showTaskLogSheet(
+              context,
+              title: page.items[i].name,
+              taskID: page.items[i].id,
+              reader: (taskID) async {
+                final repository = await ref.read(logRepositoryProvider.future);
+                return repository.readTaskLog(taskID);
+              },
+              onFinished: () => ref.invalidate(taskLogsProvider),
+            ),
+          );
+        },
       ),
     );
   }

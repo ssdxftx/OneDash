@@ -420,6 +420,7 @@ mixin _AiAgentsActions on ConsumerState<AiPage> {
                         final created = await _createAgentRole(agent);
                         if (!created) return;
                         final latest = await repository.getAgentRoles(agent.id);
+                        if (!context.mounted) return;
                         setState(() {
                           items
                             ..clear()
@@ -547,6 +548,7 @@ mixin _AiAgentsActions on ConsumerState<AiPage> {
                                         agent.id,
                                         role.id,
                                       );
+                                      if (!context.mounted) return;
                                       setState(() => items.removeAt(index));
                                     },
                                   ),
@@ -753,6 +755,7 @@ mixin _AiAgentsActions on ConsumerState<AiPage> {
                                   agentId: agent.id,
                                   type: type,
                                 );
+                            if (!context.mounted) return;
                             setState(() => statuses[type] = latest);
                           },
                         ),
@@ -899,6 +902,34 @@ mixin _AiAgentsActions on ConsumerState<AiPage> {
     final taskID = const Uuid().v4();
     try {
       final repository = await ref.read(aiRepositoryProvider.future);
+      final configured = await repository.getWeixinChannelConfig(agent.id);
+      if (!mounted) return;
+      if (configured) {
+        final action = await showSelectionMenu<String>(
+          context,
+          title: l10n.ai_agent_weixin_login,
+          options: [
+            SelectionOption(
+              label: l10n.ai_agent_weixin_login,
+              value: 'login',
+              icon: TablerIcons.qrcode,
+            ),
+            SelectionOption(
+              label: l10n.ai_agent_channel_delete,
+              value: 'delete',
+              icon: TablerIcons.trash,
+              danger: true,
+            ),
+          ],
+        );
+        if (action == null || !mounted) return;
+        if (action == 'delete') {
+          await repository.deleteChannelConfig(agent.id, 'weixin');
+          if (!mounted) return;
+          AppToast.success(context, l10n.action_done);
+          return;
+        }
+      }
       await repository.loginWeixinChannel(agent.id, taskID);
       if (!mounted) return;
       await showAppSheet<void>(

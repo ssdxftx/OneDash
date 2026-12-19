@@ -35,6 +35,13 @@ class AppRouteObserver extends RouteObserver<ModalRoute<dynamic>> {
     super.didRemove(route, previousRoute);
     _decrement(route);
   }
+
+  @override
+  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
+    super.didReplace(newRoute: newRoute, oldRoute: oldRoute);
+    if (oldRoute != null) _decrement(oldRoute);
+    if (newRoute != null) _increment(newRoute);
+  }
 }
 
 final appRouteObserver = AppRouteObserver();

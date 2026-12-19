@@ -66,6 +66,19 @@ class CronjobApi {
     return utf8.decode(resp.data ?? const <int>[], allowMalformed: true);
   }
 
+  /// 查询计划任务能力版本。
+  /// GET /api/v2/cronjobs/capabilities
+  Future<int> getCronjobWebsiteSelectionVersion() async {
+    final resp = await _client.get<Map<String, dynamic>>(
+      '/api/v2/cronjobs/capabilities',
+    );
+    final data = resp.data?['data'];
+    if (data is Map && data['websiteSelectionVersion'] is num) {
+      return (data['websiteSelectionVersion'] as num).toInt();
+    }
+    return 0;
+  }
+
   /// 导入计划任务。
   /// POST /api/v2/cronjobs/import
   Future<void> importCronjobs(List<Map<String, dynamic>> items) async {

@@ -486,6 +486,15 @@
   "settings_privacy": "隐私",
   "settings_security": "安全",
   "settings_secure_screen": "禁止截屏",
+  "settings_network": "网络",
+  "settings_request_timeout": "请求超时",
+  "settings_request_timeout_seconds": "{seconds} 秒",
+  "settings_request_timeout_invalid": "请输入 5 到 300 秒之间的超时时间。",
+  "settings_custom_headers": "自定义请求头",
+  "settings_custom_headers_empty": "未设置",
+  "settings_custom_headers_count": "{count} 个请求头",
+  "settings_custom_headers_hint": "字符串键值组成的 JSON 对象，例如 X-Example: value",
+  "settings_custom_headers_invalid": "请输入由字符串键值组成的 JSON 对象。",
   "action_retry": "重试",
   "action_edit": "编辑",
   "action_delete": "删除",
@@ -4873,5 +4882,341 @@
   },
   "@panelSettings_passkeyPrereq": {
     "description": "panelSettings_passkeyPrereq"
+  },
+  "websites_sort": "网站排序",
+  "@websites_sort": {
+    "description": "OneDash UI text."
+  },
+  "websites_sortHint": "拖动调整顺序，已收藏的网站保持在普通网站之前。",
+  "@websites_sortHint": {
+    "description": "OneDash UI text."
+  },
+  "websites_sortSaved": "排序已保存",
+  "@websites_sortSaved": {
+    "description": "OneDash UI text."
+  },
+  "websites_unfavorite": "取消收藏",
+  "@websites_unfavorite": {
+    "description": "OneDash UI text."
+  },
+  "websites_selectPhp": "选择 PHP 运行环境",
+  "@websites_selectPhp": {
+    "description": "OneDash UI text."
+  },
+  "websites_noPhpRuntime": "没有运行中的 PHP 运行环境",
+  "@websites_noPhpRuntime": {
+    "description": "OneDash UI text."
+  },
+  "websites_phpVersionChanged": "PHP 版本已更新",
+  "@websites_phpVersionChanged": {
+    "description": "OneDash UI text."
+  },
+  "websites_phpVersionFailed": "PHP 版本已更新，{count} 个网站失败",
+  "@websites_phpVersionFailed": {
+    "description": "OneDash UI text.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "websites_phpVersionSkipped": "{count} 个网站已跳过（不是 PHP 站点或已使用该版本）",
+  "@websites_phpVersionSkipped": {
+    "description": "OneDash UI text.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "websites_dnsRecords": "DNS 解析",
+  "@websites_dnsRecords": {
+    "description": "OneDash UI text."
+  },
+  "websites_dnsZone": "域名",
+  "@websites_dnsZone": {
+    "description": "OneDash UI text."
+  },
+  "websites_dnsRecordAdd": "添加解析",
+  "@websites_dnsRecordAdd": {
+    "description": "OneDash UI text."
+  },
+  "websites_dnsRecordEdit": "编辑解析",
+  "@websites_dnsRecordEdit": {
+    "description": "OneDash UI text."
+  },
+  "websites_dnsRecordDelete": "删除解析",
+  "@websites_dnsRecordDelete": {
+    "description": "OneDash UI text."
+  },
+  "websites_dnsRecordDeleteConfirm": "确定删除解析 {name}？",
+  "@websites_dnsRecordDeleteConfirm": {
+    "description": "OneDash UI text.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "websites_dnsRecordName": "主机记录",
+  "@websites_dnsRecordName": {
+    "description": "OneDash UI text."
+  },
+  "websites_dnsRecordType": "记录类型",
+  "@websites_dnsRecordType": {
+    "description": "OneDash UI text."
+  },
+  "websites_dnsRecordValue": "记录值",
+  "@websites_dnsRecordValue": {
+    "description": "OneDash UI text."
+  },
+  "websites_dnsRecordTtl": "TTL",
+  "@websites_dnsRecordTtl": {
+    "description": "OneDash UI text."
+  },
+  "websites_dnsRecordPriority": "优先级",
+  "@websites_dnsRecordPriority": {
+    "description": "OneDash UI text."
+  },
+  "websites_dnsRecordRemark": "备注",
+  "@websites_dnsRecordRemark": {
+    "description": "OneDash UI text."
+  },
+  "websites_dnsProxied": "代理（CDN）",
+  "@websites_dnsProxied": {
+    "description": "OneDash UI text."
+  },
+  "websites_dnsNoZones": "该 DNS 账号下没有可管理的域名",
+  "@websites_dnsNoZones": {
+    "description": "OneDash UI text."
+  },
+  "websites_dnsSaved": "解析已保存",
+  "@websites_dnsSaved": {
+    "description": "OneDash UI text."
+  },
+  "websites_dnsDeleted": "解析已删除",
+  "@websites_dnsDeleted": {
+    "description": "OneDash UI text."
+  },
+  "websites_dnsReadOnly": "该记录为只读",
+  "@websites_dnsReadOnly": {
+    "description": "OneDash UI text."
+  },
+  "websites_dnsDeleteProtected": "该记录受保护，无法删除",
+  "@websites_dnsDeleteProtected": {
+    "description": "OneDash UI text."
+  },
+  "field_required": "必填",
+  "@field_required": {
+    "description": "必填项为空。"
+  },
+  "databases_passwordInUse": "以下应用正在使用该用户：{apps}，仍要继续？",
+  "@databases_passwordInUse": {
+    "description": "Warning shown before changing a database user password when applications are bound.",
+    "placeholders": {
+      "apps": {
+        "type": "String"
+      }
+    }
+  },
+  "host_network": "网络",
+  "@host_network": {
+    "description": ""
+  },
+  "host_networkAddresses": "地址",
+  "@host_networkAddresses": {
+    "description": ""
+  },
+  "host_networkAddAddress": "添加地址",
+  "@host_networkAddAddress": {
+    "description": ""
+  },
+  "host_networkDeleteAddress": "删除地址",
+  "@host_networkDeleteAddress": {
+    "description": ""
+  },
+  "host_networkRoutes": "路由",
+  "@host_networkRoutes": {
+    "description": ""
+  },
+  "host_networkAddRoute": "添加路由",
+  "@host_networkAddRoute": {
+    "description": ""
+  },
+  "host_networkDeleteRoute": "删除路由",
+  "@host_networkDeleteRoute": {
+    "description": ""
+  },
+  "host_networkCheckAll": "检测全部路由",
+  "@host_networkCheckAll": {
+    "description": ""
+  },
+  "host_networkCheck": "检测路由",
+  "@host_networkCheck": {
+    "description": ""
+  },
+  "host_networkReachable": "可达",
+  "@host_networkReachable": {
+    "description": ""
+  },
+  "host_networkUnreachable": "不可达",
+  "@host_networkUnreachable": {
+    "description": ""
+  },
+  "host_networkConfirm": "网络变更存在风险，请输入 {name} 确认。",
+  "@host_networkConfirm": {
+    "description": ""
+  },
+  "host_networkDestination": "目标网段",
+  "@host_networkDestination": {
+    "description": ""
+  },
+  "host_networkGateway": "网关",
+  "@host_networkGateway": {
+    "description": ""
+  },
+  "host_networkInterface": "网卡",
+  "@host_networkInterface": {
+    "description": ""
+  },
+  "host_networkFamily": "协议族",
+  "@host_networkFamily": {
+    "description": ""
+  },
+  "host_networkMetric": "跃点数",
+  "@host_networkMetric": {
+    "description": ""
+  },
+  "host_networkPersistenceUnsupported": "当前系统不支持持久化网络修改：{reason}",
+  "@host_networkPersistenceUnsupported": {
+    "description": ""
+  },
+  "host_networkReadOnly": "只读",
+  "@host_networkReadOnly": {
+    "description": ""
+  },
+  "host_networkManaged": "面板托管",
+  "@host_networkManaged": {
+    "description": ""
+  },
+  "host_networkState": "状态",
+  "@host_networkState": {
+    "description": ""
+  },
+  "host_networkMac": "MAC",
+  "@host_networkMac": {
+    "description": ""
+  },
+  "host_networkMtu": "MTU",
+  "@host_networkMtu": {
+    "description": ""
+  },
+  "host_networkNoInterfaces": "没有网卡",
+  "@host_networkNoInterfaces": {
+    "description": ""
+  },
+  "host_networkNoRoutes": "没有路由",
+  "@host_networkNoRoutes": {
+    "description": ""
+  },
+  "host_networkDeleteConfirm": "确定删除 {value}？",
+  "@host_networkDeleteConfirm": {
+    "description": ""
+  },
+  "host_networkRouteAdded": "路由已添加",
+  "@host_networkRouteAdded": {
+    "description": ""
+  },
+  "host_networkAddressAdded": "地址已添加",
+  "@host_networkAddressAdded": {
+    "description": ""
+  },
+  "host_networkAddressDeleted": "地址已删除",
+  "@host_networkAddressDeleted": {
+    "description": ""
+  },
+  "host_networkRouteDeleted": "路由已删除",
+  "@host_networkRouteDeleted": {
+    "description": ""
+  },
+  "host_networkAdd": "添加",
+  "@host_networkAdd": {
+    "description": ""
+  },
+  "host_networkInterfaceEditable": "可编辑",
+  "@host_networkInterfaceEditable": {
+    "description": ""
+  },
+  "host_networkApplied": "已应用",
+  "@host_networkApplied": {
+    "description": ""
+  },
+  "host_networkPending": "待应用",
+  "@host_networkPending": {
+    "description": ""
+  },
+  "host_networkStored": "已保存",
+  "@host_networkStored": {
+    "description": ""
+  },
+  "host_networkNoCheck": "暂无路由检测结果",
+  "@host_networkNoCheck": {
+    "description": ""
+  },
+  "host_networkRouteCheckFailed": "路由检测失败：{message}",
+  "@host_networkRouteCheckFailed": {
+    "description": ""
+  },
+  "host_diskToolsMissing": "分区工具不可用",
+  "@host_diskToolsMissing": {
+    "description": ""
+  },
+  "host_diskToolsMissingHint": "请先在服务器安装 fdisk 与 parted，再进行分区或挂载磁盘。",
+  "@host_diskToolsMissingHint": {
+    "description": ""
+  },
+  "host_userSuggestions": "建议用户",
+  "@host_userSuggestions": {
+    "description": ""
+  },
+  "files_shareTargetPath": "分享目标",
+  "@files_shareTargetPath": {
+    "description": ""
+  },
+  "files_shareTargetConfirm": "该分享将指向解析后的目标路径，请确认：",
+  "@files_shareTargetConfirm": {
+    "description": ""
+  },
+  "ai_model_description": "模型描述",
+  "@ai_model_description": {
+    "description": ""
+  },
+  "cronjobs_importUnsupported": "当前面板版本不支持网站分组或全部网站规则。",
+  "@cronjobs_importUnsupported": {
+    "description": ""
+  },
+  "host_diagScopeHost": "主机运行时",
+  "@host_diagScopeHost": {
+    "description": ""
+  },
+  "host_diagScopeCore": "面板运行时",
+  "@host_diagScopeCore": {
+    "description": ""
+  },
+  "panelMcp_sessionRequired": "需要登录面板",
+  "@panelMcp_sessionRequired": {
+    "description": "需要登录面板"
+  },
+  "panelMcp_sessionRequiredHint": "MCP 管理接口需要 1Panel 面板会话，请先打开面板设置并登录。",
+  "@panelMcp_sessionRequiredHint": {
+    "description": "MCP 管理接口需要 1Panel 面板会话，请先打开面板设置并登录。"
+  },
+  "panelMcp_openPanelSettings": "打开面板设置",
+  "@panelMcp_openPanelSettings": {
+    "description": "打开面板设置"
+  },
+  "websites_dnsNoRecords": "没有 DNS 解析记录",
+  "@websites_dnsNoRecords": {
+    "description": "Empty state for a DNS zone without records"
   }
 }

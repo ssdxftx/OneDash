@@ -6,6 +6,7 @@ import '../../../../core/storage/storage_service.dart';
 import '../../../../data/repositories_impl/repository_providers.dart';
 import '../../../../data/repositories_impl/server_repository_impl.dart';
 import '../../../../domain/entities/server.dart';
+import '../../server_detail/providers/active_server_provider.dart';
 
 final serversProvider = AsyncNotifierProvider<ServersController, List<Server>>(
   ServersController.new,
@@ -32,6 +33,9 @@ class ServersController extends AsyncNotifier<List<Server>> {
 
   Future<void> delete(int id) async {
     await ref.read(serverRepositoryProvider).remove(id);
+    if (ref.read(activeServerIdStateProvider) == id) {
+      ref.read(activeServerIdStateProvider.notifier).state = 0;
+    }
     ref.invalidate(lastServerIdProvider);
     await refresh();
   }
@@ -39,12 +43,12 @@ class ServersController extends AsyncNotifier<List<Server>> {
   Future<void> touch(int id) async {
     final repository = ref.read(serverRepositoryProvider);
     final server = await repository.find(id);
+    if (server == null) return;
     final now = DateTime.now();
     final shouldPersist =
-        server != null &&
-        (server.lastUsedAt == null ||
-            now.difference(server.lastUsedAt!).inSeconds >= 60);
-    if (server != null && shouldPersist) {
+        server.lastUsedAt == null ||
+        now.difference(server.lastUsedAt!).inSeconds >= 60;
+    if (shouldPersist) {
       server.lastUsedAt = now;
       await repository.update(server);
     }

@@ -9,6 +9,7 @@ import '../api/database_api.dart';
 import '../api/file_api.dart';
 import '../dto/common/page_result.dart';
 import '../dto/database/database_instance_dto.dart';
+import '../dto/database/database_pg_user_dto.dart';
 import '../dto/database/slow_log_file_dto.dart';
 
 part 'database_repository_impl.g.dart';
@@ -570,6 +571,114 @@ class DatabaseRepositoryImpl implements DatabaseRepository {
     username: username,
     host: host,
   );
+
+  @override
+  Future<List<DatabasePgUserDto>> searchPgUsers({required String database}) =>
+      _api.searchPgUsers(database: database);
+
+  @override
+  Future<void> createPgUser({
+    required String database,
+    required String username,
+    required String password,
+    String description = '',
+    bool superUser = false,
+  }) => _api.createPgUser(
+    database: database,
+    username: username,
+    password: password,
+    description: description,
+    superUser: superUser,
+  );
+
+  @override
+  Future<void> updatePgUser({
+    required String database,
+    required String username,
+    String description = '',
+    bool superUser = false,
+  }) => _api.updatePgUser(
+    database: database,
+    username: username,
+    description: description,
+    superUser: superUser,
+  );
+
+  @override
+  Future<void> deletePgUser({
+    required String database,
+    required String username,
+  }) => _api.deletePgUser(database: database, username: username);
+
+  @override
+  Future<void> changePgUserPassword({
+    required String database,
+    required String username,
+    required String password,
+  }) => _api.changePgUserPassword(
+    database: database,
+    username: username,
+    password: password,
+  );
+
+  @override
+  Future<List<String>> checkPgUserPasswordApps({
+    required String database,
+    required String username,
+  }) => _api.checkPgUserPasswordApps(
+    database: database,
+    username: username,
+  );
+
+  @override
+  Future<void> savePgUserPassword({
+    required String database,
+    required String username,
+    required String password,
+  }) => _api.savePgUserPassword(
+    database: database,
+    username: username,
+    password: password,
+  );
+
+  @override
+  Future<void> grantPgDatabase({
+    required String database,
+    required String name,
+    required String username,
+  }) => _api.grantPgDatabase(
+    database: database,
+    name: name,
+    username: username,
+  );
+
+  @override
+  Future<void> revokePgDatabase({
+    required String database,
+    required String name,
+    required String username,
+  }) => _api.revokePgDatabase(
+    database: database,
+    name: name,
+    username: username,
+  );
+
+  @override
+  Future<List<String>> checkMysqlUserPasswordApps({
+    required String database,
+    required String username,
+    required String host,
+    required String newHost,
+  }) => _api.checkMysqlUserPasswordApps(
+    database: database,
+    username: username,
+    host: host,
+    newHost: newHost,
+  );
+
+  @override
+  Future<List<String>> checkRemoteDatabaseDelete({required int id}) =>
+      _api.checkRemoteDatabaseDelete(id: id);
 }
 
 /// 基于当前激活服务器的仓库 Provider。

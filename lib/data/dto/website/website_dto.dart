@@ -21,6 +21,9 @@ class WebsiteDto {
     this.algorithm = '',
     this.udp = false,
     this.servers = const [],
+    this.favorite = false,
+    this.sortOrder = 0,
+    this.sslDomainMismatch = false,
   });
 
   final int id;
@@ -43,6 +46,9 @@ class WebsiteDto {
   final String algorithm;
   final bool udp;
   final List<dynamic> servers;
+  final bool favorite;
+  final int sortOrder;
+  final bool sslDomainMismatch;
 
   factory WebsiteDto.fromJson(Map<String, dynamic> json) {
     return WebsiteDto(
@@ -66,6 +72,9 @@ class WebsiteDto {
       algorithm: json['algorithm'] as String? ?? '',
       udp: json['udp'] as bool? ?? false,
       servers: json['servers'] as List? ?? const [],
+      favorite: json['favorite'] as bool? ?? false,
+      sortOrder: json['sortOrder'] as int? ?? 0,
+      sslDomainMismatch: json['sslDomainMismatch'] as bool? ?? false,
     );
   }
 }

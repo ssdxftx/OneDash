@@ -29,8 +29,10 @@ class VncClient {
   final WebSocketChannel _channel;
   final StreamIterator<dynamic> _iterator;
   final List<int> _buffer = [];
+  int _bufferOffset = 0;
   final _frames = StreamController<VncFrame>.broadcast();
   final _errors = StreamController<Object>.broadcast();
+  static const int _maxReadBytes = 256 * 1024 * 1024;
 
   Stream<VncFrame> get frames => _frames.stream;
   Stream<Object> get errors => _errors.stream;
@@ -150,6 +152,9 @@ class VncClient {
       final h = _uint16(rect, 6);
       final encoding = _int32(rect, 8);
       if (encoding == 0) {
+        if (x + w > _width || y + h > _height) {
+          throw VncException('VNC rectangle is outside the framebuffer');
+        }
         final bytes = await _read(w * h * (_bpp ~/ 8));
         _blitRaw(x, y, w, h, bytes);
       } else if (encoding == -223) {
@@ -211,6 +216,10 @@ class VncClient {
     final frame = await codec.getNextFrame();
     if (_closed) {
       frame.image.dispose();
+    } else if (!_frames.hasListener) {
+      // Broadcast streams drop events without listeners; dispose the image so
+      // it does not leak when the console is not currently rendering.
+      frame.image.dispose();
     } else {
       _frames.add(VncFrame(frame.image, _width, _height));
     }
@@ -264,8 +273,28 @@ class VncClient {
     if (key == LogicalKeyboardKey.arrowRight) return 0xff53;
     if (key == LogicalKeyboardKey.arrowDown) return 0xff54;
     if (key == LogicalKeyboardKey.shiftLeft) return 0xffe1;
+    if (key == LogicalKeyboardKey.shiftRight) return 0xffe2;
     if (key == LogicalKeyboardKey.controlLeft) return 0xffe3;
+    if (key == LogicalKeyboardKey.controlRight) return 0xffe4;
     if (key == LogicalKeyboardKey.altLeft) return 0xffe9;
+    if (key == LogicalKeyboardKey.altRight) return 0xffea;
+    if (key == LogicalKeyboardKey.home) return 0xff50;
+    if (key == LogicalKeyboardKey.pageUp) return 0xff55;
+    if (key == LogicalKeyboardKey.pageDown) return 0xff56;
+    if (key == LogicalKeyboardKey.end) return 0xff57;
+    if (key == LogicalKeyboardKey.insert) return 0xff63;
+    if (key == LogicalKeyboardKey.f1) return 0xffbe;
+    if (key == LogicalKeyboardKey.f2) return 0xffbf;
+    if (key == LogicalKeyboardKey.f3) return 0xffc0;
+    if (key == LogicalKeyboardKey.f4) return 0xffc1;
+    if (key == LogicalKeyboardKey.f5) return 0xffc2;
+    if (key == LogicalKeyboardKey.f6) return 0xffc3;
+    if (key == LogicalKeyboardKey.f7) return 0xffc4;
+    if (key == LogicalKeyboardKey.f8) return 0xffc5;
+    if (key == LogicalKeyboardKey.f9) return 0xffc6;
+    if (key == LogicalKeyboardKey.f10) return 0xffc7;
+    if (key == LogicalKeyboardKey.f11) return 0xffc8;
+    if (key == LogicalKeyboardKey.f12) return 0xffc9;
     if (key == LogicalKeyboardKey.delete) return 0xffff;
     return null;
   }
@@ -273,19 +302,32 @@ class VncClient {
   Future<String> _readReason() async {
     final header = await _read(4);
     final length = _uint32(header, 0);
+    if (length > 4096) {
+      throw VncException('VNC server sent an oversized reason');
+    }
     if (length <= 0) return '';
     return String.fromCharCodes(await _read(length));
   }
 
   Future<Uint8List> _read(int count) async {
-    while (_buffer.length < count) {
+    if (count < 0 || count > _maxReadBytes) {
+      throw VncException('VNC server requested an oversized read');
+    }
+    while (_buffer.length - _bufferOffset < count) {
       if (!await _iterator.moveNext()) {
         throw VncException('VNC connection dropped');
       }
       _buffer.addAll((_iterator.current as List).cast<int>());
     }
-    final result = Uint8List.fromList(_buffer.sublist(0, count));
-    _buffer.removeRange(0, count);
+    final result = Uint8List.fromList(
+      _buffer.sublist(_bufferOffset, _bufferOffset + count),
+    );
+    _bufferOffset += count;
+    // Compact occasionally instead of shifting the whole buffer on every read.
+    if (_bufferOffset > 4096 && _bufferOffset * 2 >= _buffer.length) {
+      _buffer.removeRange(0, _bufferOffset);
+      _bufferOffset = 0;
+    }
     return result;
   }
 

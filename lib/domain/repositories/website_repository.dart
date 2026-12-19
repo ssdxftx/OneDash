@@ -20,6 +20,7 @@ import '../../data/dto/website/website_auth_dto.dart';
 import '../../data/dto/website/website_auth_req.dart';
 import '../../data/dto/website/website_domain_req.dart';
 import '../../data/dto/website/website_dto.dart';
+import '../../data/dto/website/website_dns_record_dtos.dart';
 import '../../data/dto/website/website_group_dto.dart';
 import '../../data/dto/website/website_search_req.dart';
 import '../../data/dto/website/website_template_dto.dart';
@@ -38,6 +39,31 @@ import '../../data/dto/website/ssl_manage_dtos.dart';
 abstract interface class WebsiteRepository {
   /// 分页查询网站列表
   Future<PageResult<WebsiteDto>> searchWebsites(WebsiteSearchReq req);
+
+  /// 切换网站收藏/置顶。
+  Future<void> favoriteWebsite({required int id, required bool favorite});
+
+  /// 保存网站全局排序。
+  Future<void> updateWebsiteSort(List<int> ids);
+
+  /// 查询 DNS 账号下的区域列表。
+  Future<List<WebsiteDnsZoneDto>> listWebsiteDnsZones(int accountId);
+
+  /// 查询 DNS 区域内的解析记录。
+  Future<List<WebsiteDnsRecordDto>> searchWebsiteDnsRecords({
+    required int accountId,
+    required String zoneId,
+    required String zoneName,
+  });
+
+  /// 新增 DNS 解析记录。
+  Future<void> createWebsiteDnsRecord(WebsiteDnsRecordOperateReq req);
+
+  /// 修改 DNS 解析记录。
+  Future<void> updateWebsiteDnsRecord(WebsiteDnsRecordOperateReq req);
+
+  /// 删除 DNS 解析记录。
+  Future<void> deleteWebsiteDnsRecord(WebsiteDnsRecordDeleteReq req);
 
   /// 查询网站详情
   Future<WebsiteDetailDto> getWebsite(int id);
@@ -120,6 +146,13 @@ abstract interface class WebsiteRepository {
 
   /// 批量修改网站分组
   Future<void> batchSetWebsiteGroup(List<int> ids, int groupId);
+
+  /// 批量切换网站 PHP 版本。
+  Future<List<WebsiteBatchPhpResultDto>> batchChangePhpVersion({
+    required List<int> ids,
+    required int runtimeId,
+    bool createIndexFile,
+  });
 
   /// 批量绑定已有证书
   Future<void> batchSetWebsiteHttps({

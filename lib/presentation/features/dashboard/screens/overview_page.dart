@@ -89,9 +89,7 @@ class _OverviewPageState extends ConsumerState<OverviewPage>
               SliverAppBarLarge(
                 leading: const BackToServersButton(),
                 title: server?.displayName ?? l10n.nav_overview,
-                subtitle: server == null
-                    ? null
-                    : '${server.host}:${server.port}',
+                subtitle: server?.displayAddress,
                 onTitleTap: () => showServerSwitcher(
                   context,
                   ref,

@@ -2,11 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
+import 'package:go_router/go_router.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../../core/localization/generated/app_localizations.dart';
+import '../../../../core/network/network_exceptions.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../data/repositories_impl/mcp_repository_impl.dart';
+import '../../../../data/repositories_impl/setting_repository_impl.dart';
 import '../../../../domain/repositories/mcp_repository.dart';
 import '../../../common/components/app_bar_large.dart';
 import '../../../common/components/app_text_field.dart';
@@ -41,6 +44,7 @@ class _PanelMcpPageState extends ConsumerState<PanelMcpPage> {
   List<Map<String, dynamic>> _nodes = const [];
   bool _loading = true;
   bool _failed = false;
+  bool _needsSession = false;
 
   @override
   void initState() {
@@ -52,10 +56,22 @@ class _PanelMcpPageState extends ConsumerState<PanelMcpPage> {
     setState(() {
       _loading = true;
       _failed = false;
+      _needsSession = false;
     });
     try {
       final repository = await ref.read(mcpRepositoryProvider.future);
       _repository = repository;
+      final settingsRepository = await ref.read(
+        settingRepositoryProvider.future,
+      );
+      if (!await settingsRepository.hasPanelSession()) {
+        if (!mounted) return;
+        setState(() {
+          _loading = false;
+          _needsSession = true;
+        });
+        return;
+      }
       final status = await repository.getStatus();
       final results = await Future.wait<Object?>([
         _optional(repository.getSettings()),
@@ -78,14 +94,29 @@ class _PanelMcpPageState extends ConsumerState<PanelMcpPage> {
         _nodes = (results[5] as List<Map<String, dynamic>>?) ?? const [];
         _loading = false;
       });
-    } catch (error) {
+    } on Object catch (error) {
       if (!mounted) return;
+      if (error is AuthException ||
+          (error is ApiBusinessException && error.statusCode == 401)) {
+        setState(() {
+          _loading = false;
+          _failed = false;
+          _needsSession = true;
+        });
+        return;
+      }
       setState(() {
         _loading = false;
         _failed = true;
       });
       showErrorToast(context, error);
     }
+  }
+
+  Future<void> _openPanelSettings() async {
+    await context.push('/s/${widget.serverId}/settings');
+    if (!mounted) return;
+    await _load();
   }
 
   Future<T?> _optional<T>(Future<T> future) async {
@@ -131,6 +162,14 @@ class _PanelMcpPageState extends ConsumerState<PanelMcpPage> {
       ),
       body: _loading
           ? const SkeletonList(itemCount: 8)
+          : _needsSession
+          ? EmptyState(
+              icon: TablerIcons.login,
+              title: l10n.panelMcp_sessionRequired,
+              message: l10n.panelMcp_sessionRequiredHint,
+              actionLabel: l10n.panelMcp_openPanelSettings,
+              onAction: _openPanelSettings,
+            )
           : _failed
           ? EmptyState(
               icon: TablerIcons.alert_triangle,

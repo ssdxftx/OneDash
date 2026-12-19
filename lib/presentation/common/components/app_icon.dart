@@ -74,9 +74,17 @@ class AppIcon extends StatelessWidget {
   }
 
   Future<Uint8List?> _remoteIcon() {
-    final key = cacheKey ?? name;
+    final iconKey = icon?.trim();
+    final key =
+        cacheKey ??
+        (iconKey == null || iconKey.isEmpty ? name : '$name:$iconKey');
     final existing = _remote[key];
-    if (existing != null) return existing;
+    if (existing != null) {
+      // Refresh recency so the cache behaves as an LRU rather than a FIFO.
+      _remote.remove(key);
+      _remote[key] = existing;
+      return existing;
+    }
     final blockedUntil = _cooldownUntil[key];
     if (blockedUntil != null) {
       if (DateTime.now().isBefore(blockedUntil)) {
@@ -89,7 +97,9 @@ class AppIcon extends StatelessWidget {
     final future = completer.future;
     _remote[key] = future;
     while (_remote.length > _decodeCacheLimit) {
-      _remote.remove(_remote.keys.first);
+      final oldest = _remote.keys.first;
+      if (oldest == key) break;
+      _remote.remove(oldest);
     }
     Future<Uint8List>.sync(iconLoader!)
         .then((bytes) {
@@ -133,7 +143,11 @@ class AppIcon extends StatelessWidget {
   }
 
   Uint8List? _decode(String raw) {
-    if (_decoded.containsKey(raw)) return _decoded[raw];
+    if (_decoded.containsKey(raw)) {
+      final cached = _decoded.remove(raw);
+      _decoded[raw] = cached;
+      return cached;
+    }
     var payload = raw;
     final marker = payload.indexOf('base64,');
     if (marker >= 0) payload = payload.substring(marker + 7);
@@ -143,6 +157,7 @@ class AppIcon extends StatelessWidget {
     } on FormatException {
       bytes = null;
     }
+    _decoded.remove(raw);
     _decoded[raw] = bytes;
     while (_decoded.length > _decodeCacheLimit) {
       _decoded.remove(_decoded.keys.first);

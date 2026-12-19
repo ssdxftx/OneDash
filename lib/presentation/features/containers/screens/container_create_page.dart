@@ -168,6 +168,7 @@ class _ContainerCreatePageState extends ConsumerState<ContainerCreatePage> {
       builder: (sheetContext) => _ImagePickerSheet(images: _images),
     );
     if (image == null || image.isEmpty) return;
+    if (!mounted) return;
     setState(() => _image.text = image);
   }
 

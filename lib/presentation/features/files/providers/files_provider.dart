@@ -117,10 +117,13 @@ class FilesController
   }
 
   Future<void> setSort(String sortBy) async {
+    if (_sortBy == sortBy) return;
     _sortBy = sortBy;
-    final current = state.valueOrNull;
-    if (current == null) return;
-    state = AsyncData(current.copyWith(items: _sort(current.items)));
+    _page = 1;
+    final generation = ++_generation;
+    state = const AsyncLoading<FilesState>().copyWithPrevious(state);
+    final result = await AsyncValue.guard(() => _fetch(arg, page: 1));
+    if (!_disposed && generation == _generation) state = result;
   }
 
   Future<void> loadMore() async {

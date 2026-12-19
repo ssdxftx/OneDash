@@ -22,6 +22,7 @@ import '../dto/website/website_auth_dto.dart';
 import '../dto/website/website_auth_req.dart';
 import '../dto/website/website_domain_req.dart';
 import '../dto/website/website_dto.dart';
+import '../dto/website/website_dns_record_dtos.dart';
 import '../dto/website/website_redirect_dto.dart';
 import '../dto/website/openresty_performance_dto.dart';
 import '../dto/website/website_https_dto.dart';
@@ -54,6 +55,72 @@ class WebsiteApi {
     return PageResult<WebsiteDto>.fromJson(
       ApiResponseParser.map(resp),
       WebsiteDto.fromJson,
+    );
+  }
+
+  /// 切换网站收藏/置顶标记。
+  Future<void> favoriteWebsite({required int id, required bool favorite}) async {
+    await _client.post<Map<String, dynamic>>(
+      '/api/v2/websites/favorite',
+      data: {'id': id, 'favorite': favorite},
+    );
+  }
+
+  /// 保存网站全局显示顺序（必须包含全部网站 ID）。
+  Future<void> updateWebsiteSort(List<int> ids) async {
+    await _client.post<Map<String, dynamic>>(
+      '/api/v2/websites/sort/update',
+      data: {'ids': ids},
+    );
+  }
+
+  /// 查询 DNS 账号下可管理的域名/区域。
+  Future<List<WebsiteDnsZoneDto>> listWebsiteDnsZones(int accountId) async {
+    final resp = await _client.post<Map<String, dynamic>>(
+      '/api/v2/websites/dns/record/zones',
+      data: {'accountId': accountId},
+    );
+    return ApiResponseParser.list(resp, WebsiteDnsZoneDto.fromJson);
+  }
+
+  /// 查询指定区域的全部 DNS 解析记录。
+  Future<List<WebsiteDnsRecordDto>> searchWebsiteDnsRecords({
+    required int accountId,
+    required String zoneId,
+    required String zoneName,
+  }) async {
+    final resp = await _client.post<Map<String, dynamic>>(
+      '/api/v2/websites/dns/record/search',
+      data: {
+        'accountId': accountId,
+        'zoneId': zoneId,
+        'zoneName': zoneName,
+      },
+    );
+    return ApiResponseParser.list(resp, WebsiteDnsRecordDto.fromJson);
+  }
+
+  /// 新增 DNS 解析记录。
+  Future<void> createWebsiteDnsRecord(WebsiteDnsRecordOperateReq req) async {
+    await _client.post<Map<String, dynamic>>(
+      '/api/v2/websites/dns/record',
+      data: req.toJson(),
+    );
+  }
+
+  /// 修改 DNS 解析记录。
+  Future<void> updateWebsiteDnsRecord(WebsiteDnsRecordOperateReq req) async {
+    await _client.post<Map<String, dynamic>>(
+      '/api/v2/websites/dns/record/update',
+      data: req.toJson(),
+    );
+  }
+
+  /// 删除 DNS 解析记录。
+  Future<void> deleteWebsiteDnsRecord(WebsiteDnsRecordDeleteReq req) async {
+    await _client.post<Map<String, dynamic>>(
+      '/api/v2/websites/dns/record/del',
+      data: req.toJson(),
     );
   }
 
@@ -1253,6 +1320,23 @@ class WebsiteApi {
       '/api/v2/websites/batch/group',
       data: {'ids': ids, 'groupID': groupId},
     );
+  }
+
+  /// 批量切换网站使用的 PHP 运行环境。
+  Future<List<WebsiteBatchPhpResultDto>> batchChangePhpVersion({
+    required List<int> ids,
+    required int runtimeId,
+    bool createIndexFile = false,
+  }) async {
+    final resp = await _client.post<Map<String, dynamic>>(
+      '/api/v2/websites/php/version/batch',
+      data: {
+        'ids': ids,
+        'runtimeID': runtimeId,
+        'createIndexFile': createIndexFile,
+      },
+    );
+    return ApiResponseParser.list(resp, WebsiteBatchPhpResultDto.fromJson);
   }
 
   /// 批量绑定已有证书。

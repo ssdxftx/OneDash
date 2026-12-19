@@ -48,6 +48,10 @@ class CronjobRepositoryImpl implements CronjobRepository {
       _api.importCronjobs(items);
 
   @override
+  Future<int> getCronjobWebsiteSelectionVersion() =>
+      _api.getCronjobWebsiteSelectionVersion();
+
+  @override
   Future<void> deleteCronjob(List<int> ids, {bool cleanData = false}) =>
       _api.deleteCronjob(ids, cleanData: cleanData);
 

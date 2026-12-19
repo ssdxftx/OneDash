@@ -82,35 +82,80 @@ class AppSettingsController extends AsyncNotifier<AppSettings> {
   }
 
   Future<void> setHapticsEnabled(bool value) async {
-    final current = state.valueOrNull;
-    if (current == null) return;
-    state = AsyncData(current.copyWith(hapticsEnabled: value));
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_hapticsKey, value);
+    final previous = state.valueOrNull;
+    if (previous == null) return;
+    state = AsyncData(previous.copyWith(hapticsEnabled: value));
+    await _persist(previous, (prefs) async {
+      if (!await prefs.setBool(_hapticsKey, value)) {
+        throw StateError('Failed to persist haptics setting');
+      }
+    });
   }
 
   Future<void> setListAnimationsEnabled(bool value) async {
-    final current = state.valueOrNull;
-    if (current == null) return;
-    state = AsyncData(current.copyWith(listAnimationsEnabled: value));
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_listAnimationsKey, value);
+    final previous = state.valueOrNull;
+    if (previous == null) return;
+    state = AsyncData(previous.copyWith(listAnimationsEnabled: value));
+    await _persist(previous, (prefs) async {
+      if (!await prefs.setBool(_listAnimationsKey, value)) {
+        throw StateError('Failed to persist list animation setting');
+      }
+    });
   }
 
   Future<void> setSecureScreenEnabled(bool value) async {
-    final current = state.valueOrNull;
-    if (current == null) return;
-    state = AsyncData(current.copyWith(secureScreenEnabled: value));
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_secureScreenKey, value);
+    final previous = state.valueOrNull;
+    if (previous == null) return;
+    state = AsyncData(previous.copyWith(secureScreenEnabled: value));
+    await _persist(previous, (prefs) async {
+      if (!await prefs.setBool(_secureScreenKey, value)) {
+        throw StateError('Failed to persist secure screen setting');
+      }
+    });
   }
 
   Future<void> setRequestTimeoutSeconds(int seconds) async {
-    final current = state.valueOrNull;
-    if (current == null) return;
-    state = AsyncData(current.copyWith(requestTimeoutSeconds: seconds));
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt(_timeoutKey, seconds);
+    final previous = state.valueOrNull;
+    if (previous == null) return;
+    state = AsyncData(previous.copyWith(requestTimeoutSeconds: seconds));
+    await _persist(previous, (prefs) async {
+      if (!await prefs.setInt(_timeoutKey, seconds)) {
+        throw StateError('Failed to persist request timeout');
+      }
+    });
+  }
+
+  /// Updates the extra headers attached to every request.
+  ///
+  /// Headers are persisted as JSON so the UI can edit the complete map without
+  /// having to understand the network layer's representation.
+  Future<void> setCustomHeaders(Map<String, String> headers) async {
+    final previous = state.valueOrNull;
+    if (previous == null) return;
+    final sanitized = Map<String, String>.unmodifiable({
+      for (final entry in headers.entries)
+        if (entry.key.trim().isNotEmpty) entry.key.trim(): entry.value.trim(),
+    });
+    state = AsyncData(previous.copyWith(customHeaders: sanitized));
+    await _persist(previous, (prefs) async {
+      if (!await prefs.setString(_headersKey, jsonEncode(sanitized))) {
+        throw StateError('Failed to persist custom headers');
+      }
+    });
+  }
+
+  Future<void> _persist(
+    AppSettings previous,
+    Future<void> Function(SharedPreferences prefs) write,
+  ) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await write(prefs);
+    } catch (_) {
+      // Keep the in-memory state aligned with disk when persistence fails.
+      state = AsyncData(previous);
+      rethrow;
+    }
   }
 
   static Map<String, String> _decodeHeaders(String? raw) {
@@ -122,7 +167,7 @@ class AppSettingsController extends AsyncNotifier<AppSettings> {
           (key, value) => MapEntry(key.toString(), value.toString()),
         );
       }
-    } on FormatException {
+    } catch (_) {
       return const {};
     }
     return const {};

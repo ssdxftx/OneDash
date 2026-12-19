@@ -222,7 +222,11 @@ abstract class FileRepository {
     required String path,
     required int expireMinutes,
     String? password,
+    String? confirmedTargetPath,
   });
+
+  /// 解析文件分享目标真实路径。
+  Future<String> resolveFileShare(String path);
 
   /// 取消文件分享。
   Future<void> deleteFileShare(String path);

@@ -2,6 +2,7 @@ class OllamaModelDto {
   const OllamaModelDto({
     required this.id,
     required this.name,
+    this.description = '',
     required this.size,
     required this.from,
     required this.logFileExist,
@@ -12,6 +13,7 @@ class OllamaModelDto {
 
   final int id;
   final String name;
+  final String description;
   final String size;
   final String from;
   final bool logFileExist;
@@ -23,6 +25,7 @@ class OllamaModelDto {
     return OllamaModelDto(
       id: (json['id'] as num?)?.toInt() ?? 0,
       name: json['name'] as String? ?? '',
+      description: json['description'] as String? ?? '',
       size: '${json['size'] ?? ''}',
       from: json['from'] as String? ?? '',
       logFileExist: json['logFileExist'] == true,

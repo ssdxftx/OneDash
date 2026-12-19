@@ -31,4 +31,16 @@ void main() {
     expect(text.contains('sk'), isFalse);
     expect(text.contains('"secret":"***"'), isTrue);
   });
+
+  test('sanitizes authorization and csrf headers', () {
+    final text = LogSanitizer.sanitize(
+      'Authorization: Bearer secret-token\n'
+      'X-CSRF-Token: csrf-value\n'
+      'Cookie: psession=abc; pcsrftoken=def',
+    );
+    expect(text.contains('secret-token'), isFalse);
+    expect(text.contains('csrf-value'), isFalse);
+    expect(text.contains('psession=abc'), isFalse);
+    expect(text.contains('pcsrftoken=def'), isFalse);
+  });
 }

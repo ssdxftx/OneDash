@@ -290,6 +290,7 @@ class _PhpExtensionsTabState extends ConsumerState<_PhpExtensionsTab> {
       danger: installed,
     );
     if (!confirmed) return;
+    if (!mounted) return;
     setState(() => _busy.add(name));
     try {
       final repository = await ref.read(runtimeRepositoryProvider.future);

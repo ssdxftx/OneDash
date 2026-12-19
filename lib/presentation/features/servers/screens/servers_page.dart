@@ -23,6 +23,7 @@ import '../../../common/components/split_list_group.dart';
 import '../../../common/components/tonal_card.dart';
 import '../../../common/states/async_state_view.dart';
 import '../../../common/states/empty_state.dart';
+import '../../../common/states/error_toast.dart';
 import '../../server_detail/providers/active_server_provider.dart';
 import '../providers/servers_provider.dart';
 import '../../settings/providers/app_settings_provider.dart';
@@ -301,7 +302,7 @@ class _ServersPageState extends ConsumerState<ServersPage>
                         child: const Icon(TablerIcons.grip_vertical),
                       ),
                       title: Text(server.displayName),
-                      subtitle: Text('${server.host}:${server.port}'),
+                      subtitle: Text(server.displayAddress),
                     );
                   },
                 ),
@@ -338,7 +339,7 @@ class _ServersPageState extends ConsumerState<ServersPage>
           Text(server.displayName, style: AppTextStyles.titleL),
           const SizedBox(height: AppTokens.s4),
           Text(
-            '${server.host}:${server.port}',
+            server.displayAddress,
             style: AppTextStyles.bodyS.copyWith(
               color: context.scheme.onSurfaceVariant,
             ),
@@ -355,10 +356,10 @@ class _ServersPageState extends ConsumerState<ServersPage>
               SplitListTile(
                 leading: const Icon(TablerIcons.copy),
                 title: l10n.action_copy,
-                subtitle: '${server.host}:${server.port}',
+                subtitle: server.displayAddress,
                 onTap: () {
                   Clipboard.setData(
-                    ClipboardData(text: '${server.host}:${server.port}'),
+                    ClipboardData(text: server.displayAddress),
                   );
                   Navigator.of(sheetContext).pop();
                   AppToast.success(context, l10n.action_copy);
@@ -376,11 +377,15 @@ class _ServersPageState extends ConsumerState<ServersPage>
                     message: l10n.servers_delete_message,
                     confirmLabel: l10n.action_delete,
                   );
-                  if (!confirmed) return;
-                  await ref.read(serversProvider.notifier).delete(server.id);
-                  ref.invalidate(dioClientProvider(server.id));
-                  if (context.mounted) {
-                    AppToast.success(context, l10n.action_done);
+                  if (!confirmed || !context.mounted) return;
+                  try {
+                    await ref.read(serversProvider.notifier).delete(server.id);
+                    ref.invalidate(dioClientProvider(server.id));
+                    if (context.mounted) {
+                      AppToast.success(context, l10n.action_done);
+                    }
+                  } catch (error) {
+                    if (context.mounted) showErrorToast(context, error);
                   }
                 },
               ),
@@ -611,7 +616,7 @@ class _ServerCard extends ConsumerWidget {
     final distro = snapshot?.distro.trim() ?? '';
     final ip = snapshot?.ipAddress.trim() ?? '';
     final parts = [if (distro.isNotEmpty) distro, if (ip.isNotEmpty) ip];
-    if (parts.isEmpty) return '${server.host}:${server.port}';
+    if (parts.isEmpty) return server.displayAddress;
     return parts.join(' · ');
   }
 }

@@ -6,6 +6,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../core/network/dio_client_provider.dart';
 import '../../domain/repositories/website_repository.dart';
+import '../dto/website/website_dns_record_dtos.dart';
 import '../../presentation/features/server_detail/providers/active_server_provider.dart';
 import '../api/file_api.dart';
 import '../api/group_api.dart';
@@ -55,6 +56,41 @@ class WebsiteRepositoryImpl implements WebsiteRepository {
   @override
   Future<PageResult<WebsiteDto>> searchWebsites(WebsiteSearchReq req) =>
       _websiteApi.searchWebsites(req);
+
+  @override
+  Future<void> favoriteWebsite({required int id, required bool favorite}) =>
+      _websiteApi.favoriteWebsite(id: id, favorite: favorite);
+
+  @override
+  Future<void> updateWebsiteSort(List<int> ids) =>
+      _websiteApi.updateWebsiteSort(ids);
+
+  @override
+  Future<List<WebsiteDnsZoneDto>> listWebsiteDnsZones(int accountId) =>
+      _websiteApi.listWebsiteDnsZones(accountId);
+
+  @override
+  Future<List<WebsiteDnsRecordDto>> searchWebsiteDnsRecords({
+    required int accountId,
+    required String zoneId,
+    required String zoneName,
+  }) => _websiteApi.searchWebsiteDnsRecords(
+    accountId: accountId,
+    zoneId: zoneId,
+    zoneName: zoneName,
+  );
+
+  @override
+  Future<void> createWebsiteDnsRecord(WebsiteDnsRecordOperateReq req) =>
+      _websiteApi.createWebsiteDnsRecord(req);
+
+  @override
+  Future<void> updateWebsiteDnsRecord(WebsiteDnsRecordOperateReq req) =>
+      _websiteApi.updateWebsiteDnsRecord(req);
+
+  @override
+  Future<void> deleteWebsiteDnsRecord(WebsiteDnsRecordDeleteReq req) =>
+      _websiteApi.deleteWebsiteDnsRecord(req);
 
   @override
   Future<WebsiteDetailDto> getWebsite(int id) => _websiteApi.getWebsite(id);
@@ -182,6 +218,17 @@ class WebsiteRepositoryImpl implements WebsiteRepository {
   @override
   Future<void> batchSetWebsiteGroup(List<int> ids, int groupId) =>
       _websiteApi.batchSetWebsiteGroup(ids, groupId);
+
+  @override
+  Future<List<WebsiteBatchPhpResultDto>> batchChangePhpVersion({
+    required List<int> ids,
+    required int runtimeId,
+    bool createIndexFile = false,
+  }) => _websiteApi.batchChangePhpVersion(
+    ids: ids,
+    runtimeId: runtimeId,
+    createIndexFile: createIndexFile,
+  );
 
   @override
   Future<void> batchSetWebsiteHttps({

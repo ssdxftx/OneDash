@@ -1,3 +1,5 @@
+import 'package:dio/dio.dart';
+
 import '../../data/dto/ai/ai_account_dto.dart';
 import '../../data/dto/ai/ai_agent_dto.dart';
 import '../../data/dto/ai/ai_agent_model_config_dto.dart';
@@ -32,6 +34,7 @@ abstract interface class AiRepository {
     required int id,
     required String model,
     required List<Map<String, String>> messages,
+    CancelToken? cancelToken,
   });
 
   Future<List<Map<String, dynamic>>> listGpuGroups();
@@ -105,6 +108,11 @@ abstract interface class AiRepository {
   });
 
   Future<void> deleteOllamaModels(List<int> ids, {bool force});
+
+  Future<void> updateOllamaModelDescription({
+    required int id,
+    required String description,
+  });
 
   Future<void> loadOllamaModel(String name);
 
@@ -276,6 +284,8 @@ abstract interface class AiRepository {
   Future<void> updateChannelConfig(String channel, Map<String, dynamic> body);
 
   Future<void> deleteChannelConfig(int agentId, String type);
+
+  Future<bool> getWeixinChannelConfig(int agentId);
 
   Future<void> loginWeixinChannel(int agentId, String taskID);
 

@@ -10,7 +10,6 @@ import '../../../../core/localization/generated/app_localizations.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../data/dto/app/app_installed_dto.dart';
 import '../../../../data/dto/app/app_installed_search_req.dart';
-import '../../../../data/dto/common/page_result.dart';
 import '../../../../data/dto/cronjob/cronjob_form_data_dto.dart';
 import '../../../../data/dto/runtime/runtime_dto.dart';
 import '../../../../data/dto/website/ssl_manage_dtos.dart';
@@ -257,16 +256,23 @@ class _WebsiteCreateWizardState extends ConsumerState<WebsiteCreateWizard> {
   Future<void> _loadRuntimes() async {
     try {
       final repository = await ref.read(runtimeRepositoryProvider.future);
-      final PageResult<RuntimeDto> result = await repository.searchRuntimes({
-        'page': 1,
-        'pageSize': 100,
-        'type': _runtimeType,
-        'status': 'Running',
-      });
+      final runtimes = <RuntimeDto>[];
+      var pageNumber = 1;
+      while (true) {
+        final page = await repository.searchRuntimes({
+          'page': pageNumber,
+          'pageSize': 100,
+          'type': _runtimeType,
+          'status': 'Running',
+        });
+        runtimes.addAll(page.items);
+        if (page.items.isEmpty || runtimes.length >= page.total) break;
+        pageNumber++;
+      }
       if (!mounted) return;
       setState(() {
-        _runtimes = result.items;
-        _runtime = result.items.isEmpty ? null : result.items.first;
+        _runtimes = runtimes;
+        _runtime = runtimes.isEmpty ? null : runtimes.first;
         final port = int.tryParse(_runtime?.port ?? '') ?? 0;
         if (port > 0) _portController.text = '$port';
       });

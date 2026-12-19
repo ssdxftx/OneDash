@@ -365,10 +365,27 @@ class _DatabasesPageState extends ConsumerState<DatabasesPage>
                   danger: true,
                   onTap: () async {
                     Navigator.of(sheetContext).pop();
+                    var related = 0;
+                    try {
+                      final repository = await ref.read(
+                        databaseRepositoryProvider.future,
+                      );
+                      if (item.from == 'remote') {
+                        final apps = await repository.checkRemoteDatabaseDelete(
+                          id: item.id,
+                        );
+                        related = apps.length;
+                      }
+                    } catch (_) {
+                      // Remote delete checks are advisory.
+                    }
+                    if (!mounted) return;
                     final confirmed = await showConfirmSheet(
                       context,
                       title: l10n.action_delete,
-                      message: item.name,
+                      message: related == 0
+                          ? item.name
+                          : '${item.name}\n${l10n.databases_deleteRelatedMessage(related)}',
                       confirmLabel: l10n.action_delete,
                       requireText: item.name,
                     );

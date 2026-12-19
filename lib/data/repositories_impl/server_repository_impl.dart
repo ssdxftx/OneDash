@@ -41,31 +41,20 @@ class ServerRepositoryImpl implements ServerRepository {
       ..createdAt = DateTime.now()
       ..sortIndex = existing.length;
 
-    await _storage.saveServer(server);
-    await _storage.saveApiKey(server.id, apiKey);
-    return server;
+    return _storage.saveServerWithApiKey(server, apiKey);
   }
 
   @override
   Future<void> update(Server server, {String? apiKey}) async {
-    await _storage.saveServer(server);
-    if (apiKey != null) {
-      await _storage.saveApiKey(server.id, apiKey);
-    }
+    await _storage.updateServer(server, apiKey: apiKey);
   }
 
   @override
   Future<void> remove(int id) => _storage.deleteServer(id);
 
   @override
-  Future<void> reorder(List<int> orderedIds) async {
-    for (var i = 0; i < orderedIds.length; i++) {
-      final s = await _storage.getServer(orderedIds[i]);
-      if (s == null) continue;
-      s.sortIndex = i;
-      await _storage.saveServer(s);
-    }
-  }
+  Future<void> reorder(List<int> orderedIds) =>
+      _storage.reorderServers(orderedIds);
 }
 
 /// 仓库 Provider（注入接口，便于测试替换）。
