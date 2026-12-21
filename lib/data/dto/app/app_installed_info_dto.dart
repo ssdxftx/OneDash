@@ -9,6 +9,11 @@ class AppInstalledInfoDto {
     required this.container,
     required this.composePath,
     required this.appKey,
+    this.env = const {},
+    this.appPorts = const [],
+    this.recoveryRequired = false,
+    this.recoveryTaskID = '',
+    this.restorePending = false,
   });
 
   final int id;
@@ -20,6 +25,11 @@ class AppInstalledInfoDto {
   final String container;
   final String composePath;
   final String appKey;
+  final Map<String, String> env;
+  final List<int> appPorts;
+  final bool recoveryRequired;
+  final String recoveryTaskID;
+  final bool restorePending;
 
   factory AppInstalledInfoDto.fromJson(Map<String, dynamic> json) {
     return AppInstalledInfoDto(
@@ -32,6 +42,21 @@ class AppInstalledInfoDto {
       container: json['container'] as String? ?? '',
       composePath: json['composePath'] as String? ?? '',
       appKey: json['appKey'] as String? ?? '',
+      env: _parseStringMap(json['env']),
+      appPorts:
+          (json['appPorts'] as List?)
+              ?.map((item) => (item as num?)?.toInt() ?? 0)
+              .where((item) => item > 0)
+              .toList(growable: false) ??
+          const [],
+      recoveryRequired: json['recoveryRequired'] as bool? ?? false,
+      recoveryTaskID: json['recoveryTaskID'] as String? ?? '',
+      restorePending: json['restorePending'] as bool? ?? false,
     );
+  }
+
+  static Map<String, String> _parseStringMap(Object? value) {
+    if (value is! Map) return const {};
+    return value.map((key, item) => MapEntry(key.toString(), item.toString()));
   }
 }

@@ -89,6 +89,32 @@ class MorePage extends ConsumerWidget {
                         ),
                         _tile(
                           context,
+                          icon: TablerIcons.arrows_exchange,
+                          title: l10n.more_migration,
+                          subtitle: l10n.more_migrationSubtitle,
+                          onTap: () =>
+                              context.push('/s/$serverId/more/migration'),
+                        ),
+                        _tile(
+                          context,
+                          icon: TablerIcons.world,
+                          title: l10n.more_websiteMigration,
+                          subtitle: l10n.more_websiteMigrationSubtitle,
+                          onTap: () => context.push(
+                            '/s/$serverId/more/migration/websites',
+                          ),
+                        ),
+                        _tile(
+                          context,
+                          icon: TablerIcons.box,
+                          title: l10n.more_containerMigration,
+                          subtitle: l10n.more_containerMigrationSubtitle,
+                          onTap: () => context.push(
+                            '/s/$serverId/more/migration/containers',
+                          ),
+                        ),
+                        _tile(
+                          context,
                           icon: TablerIcons.database,
                           title: l10n.more_databases,
                           subtitle: counts == null

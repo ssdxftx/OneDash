@@ -35,6 +35,9 @@ import '../../presentation/features/files/screens/file_tools_page.dart';
 import '../../presentation/features/files/screens/files_page.dart';
 import '../../presentation/features/firewall/screens/firewall_page.dart';
 import '../../presentation/features/log/screens/log_hub_page.dart';
+import '../../presentation/features/migration/screens/app_migration_page.dart';
+import '../../presentation/features/migration/screens/container_migration_page.dart';
+import '../../presentation/features/migration/screens/website_migration_page.dart';
 import '../../presentation/features/more/screens/more_page.dart';
 import '../../presentation/features/panel_settings/screens/panel_mcp_page.dart';
 import '../../presentation/features/panel_settings/screens/panel_settings_page.dart';
@@ -420,6 +423,29 @@ final appRouter = GoRouter(
                     MorePage(serverId: _serverId(state)),
                   ),
                   routes: [
+                    GoRoute(
+                      path: 'migration',
+                      pageBuilder: (context, state) => slidePage(
+                        state,
+                        AppMigrationPage(serverId: _serverId(state)),
+                      ),
+                      routes: [
+                        GoRoute(
+                          path: 'websites',
+                          pageBuilder: (context, state) => slidePage(
+                            state,
+                            WebsiteMigrationPage(serverId: _serverId(state)),
+                          ),
+                        ),
+                        GoRoute(
+                          path: 'containers',
+                          pageBuilder: (context, state) => slidePage(
+                            state,
+                            ContainerMigrationPage(serverId: _serverId(state)),
+                          ),
+                        ),
+                      ],
+                    ),
                     GoRoute(
                       path: 'apps',
                       pageBuilder: (context, state) => slidePage(

@@ -1,5 +1,6 @@
 import '../../core/network/api_response_parser.dart';
 import '../../core/network/dio_client.dart';
+import 'package:dio/dio.dart';
 import '../dto/backup/backup_record_dto.dart';
 import '../dto/backup/backup_record_search_req.dart';
 import '../dto/common/page_result.dart';
@@ -42,14 +43,16 @@ class BackupApi {
     );
   }
 
-  Future<void> backupApp({
+  Future<BackupRecordDto?> backupApp({
     required String name,
     required String detailName,
     required String secret,
     required String taskID,
     required String description,
+    bool isImmediate = false,
+    Duration? timeout,
   }) async {
-    await _client.post<Map<String, dynamic>>(
+    final resp = await _client.post<Map<String, dynamic>>(
       '/api/v2/backups/backup',
       query: const {'operateNode': 'local'},
       data: {
@@ -60,8 +63,20 @@ class BackupApi {
         'taskID': taskID,
         'description': description,
         'args': <Object>[],
+        'isImmediate': isImmediate,
       },
+      options: timeout == null
+          ? null
+          : Options(receiveTimeout: timeout, sendTimeout: timeout),
     );
+    final data = resp.data?['data'];
+    if (data is Map<String, dynamic>) {
+      return BackupRecordDto.fromJson(data);
+    }
+    if (data is Map) {
+      return BackupRecordDto.fromJson(Map<String, dynamic>.from(data));
+    }
+    return null;
   }
 
   Future<void> backupContainer({
@@ -88,6 +103,28 @@ class BackupApi {
     );
   }
 
+  Future<void> backupWebsite({
+    required String name,
+    required String detailName,
+    required String secret,
+    required String taskID,
+    required String description,
+  }) async {
+    await _client.post<Map<String, dynamic>>(
+      '/api/v2/backups/backup',
+      query: const {'operateNode': 'local'},
+      data: {
+        'type': 'website',
+        'name': name,
+        'detailName': detailName,
+        'secret': secret,
+        'taskID': taskID,
+        'description': description,
+        'args': <Object>[],
+      },
+    );
+  }
+
   Future<void> recoverApp({
     required int downloadAccountID,
     required String name,
@@ -95,7 +132,7 @@ class BackupApi {
     required String file,
     required String secret,
     required String taskID,
-    required int backupRecordID,
+    int backupRecordID = 0,
   }) async {
     await _client.post<Map<String, dynamic>>(
       '/api/v2/backups/recover',
@@ -197,6 +234,7 @@ class BackupApi {
     required int downloadAccountID,
     required String fileDir,
     required String fileName,
+    Duration? timeout,
   }) async {
     final resp = await _client.post<Map<String, dynamic>>(
       '/api/v2/backups/record/download',
@@ -205,6 +243,9 @@ class BackupApi {
         'fileDir': fileDir,
         'fileName': fileName,
       },
+      options: timeout == null
+          ? null
+          : Options(receiveTimeout: timeout, sendTimeout: timeout),
     );
     return ApiResponseParser.primitive<String>(resp);
   }

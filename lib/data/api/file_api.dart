@@ -34,6 +34,7 @@ class FileApi {
     String operateNode = 'local',
     CancelToken? cancelToken,
     void Function(int received, int total)? onReceiveProgress,
+    Options? options,
   }) async {
     await _client.download(
       '/api/v2/files/download',
@@ -41,6 +42,7 @@ class FileApi {
       query: {'path': path, 'operateNode': operateNode},
       cancelToken: cancelToken,
       onReceiveProgress: onReceiveProgress,
+      options: options,
     );
   }
 
@@ -688,6 +690,7 @@ class FileApi {
     bool overwrite = true,
     void Function(int sent, int total)? onSendProgress,
     CancelToken? cancelToken,
+    Options? options,
   }) async {
     final formData = FormData();
     formData.fields.add(MapEntry('path', targetPath));
@@ -706,6 +709,7 @@ class FileApi {
       formData: formData,
       onSendProgress: onSendProgress,
       cancelToken: cancelToken,
+      options: options,
     );
   }
 
@@ -723,6 +727,7 @@ class FileApi {
     required int fileSize,
     bool overwrite = true,
     CancelToken? cancelToken,
+    Options? options,
   }) async {
     final file = File(filePath);
     final raf = await file.open();
@@ -744,6 +749,7 @@ class FileApi {
         '/api/v2/files/chunkupload',
         formData: formData,
         cancelToken: cancelToken,
+        options: options,
       );
     } finally {
       await raf.close();

@@ -12716,5 +12716,558 @@
   "websites_dnsNoRecords": "No DNS records found",
   "@websites_dnsNoRecords": {
     "description": "Empty state for a DNS zone without records"
+  },
+  "more_migration": "App migration",
+  "@more_migration": {
+    "description": "App migration entry on the More page"
+  },
+  "more_migrationSubtitle": "Move apps and linked data between panels",
+  "@more_migrationSubtitle": {
+    "description": "App migration subtitle"
+  },
+  "overview_migrate": "Migrate apps",
+  "@overview_migrate": {
+    "description": "Overview app bar action for app migration"
+  },
+  "migration_title": "App migration",
+  "@migration_title": {
+    "description": "App migration page title"
+  },
+  "migration_subtitle": "Move apps and linked data between panels",
+  "@migration_subtitle": {
+    "description": "App migration page subtitle"
+  },
+  "migration_sourceServer": "Source server",
+  "@migration_sourceServer": {
+    "description": "Source server label"
+  },
+  "migration_targetServer": "Target server",
+  "@migration_targetServer": {
+    "description": "Target server label"
+  },
+  "migration_targetHint": "Select a target server",
+  "@migration_targetHint": {
+    "description": "Target server dropdown hint"
+  },
+  "migration_scan": "Scan apps",
+  "@migration_scan": {
+    "description": "Scan source apps button"
+  },
+  "migration_rescan": "Rescan",
+  "@migration_rescan": {
+    "description": "Rescan source apps button"
+  },
+  "migration_scanning": "Scanning apps...",
+  "@migration_scanning": {
+    "description": "Scanning progress label"
+  },
+  "migration_selectAll": "Select all runnable",
+  "@migration_selectAll": {
+    "description": "Select all runnable apps action"
+  },
+  "migration_selectedCount": "{count} selected",
+  "@migration_selectedCount": {
+    "description": "Number of selected apps",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "migration_run": "Start migration",
+  "@migration_run": {
+    "description": "Start migration button"
+  },
+  "migration_running": "Migrating...",
+  "@migration_running": {
+    "description": "Migration running label"
+  },
+  "migration_noApps": "No installed apps found",
+  "@migration_noApps": {
+    "description": "Empty source app list"
+  },
+  "migration_noTarget": "Select a target server to scan",
+  "@migration_noTarget": {
+    "description": "Prompt to select target server"
+  },
+  "migration_planSummary": "{ready} ready, {blocked} blocked",
+  "@migration_planSummary": {
+    "description": "Migration plan summary",
+    "placeholders": {
+      "ready": {
+        "type": "int"
+      },
+      "blocked": {
+        "type": "int"
+      }
+    }
+  },
+  "migration_appPath": "App files",
+  "@migration_appPath": {
+    "description": "App files data scope"
+  },
+  "migration_databases": "Linked databases",
+  "@migration_databases": {
+    "description": "Linked databases data scope"
+  },
+  "migration_redis": "Redis",
+  "@migration_redis": {
+    "description": "Redis data scope"
+  },
+  "migration_externalVolumes": "External volumes",
+  "@migration_externalVolumes": {
+    "description": "External volumes data scope"
+  },
+  "migration_stage_installingTarget": "Installing target app",
+  "@migration_stage_installingTarget": {
+    "description": "Migration stage: install target app"
+  },
+  "migration_stage_installingTargetDatabase": "Installing target database service",
+  "@migration_stage_installingTargetDatabase": {
+    "description": "Migration stage: install target database service"
+  },
+  "migration_stage_backingUp": "Backing up source app",
+  "@migration_stage_backingUp": {
+    "description": "Migration stage: back up source app"
+  },
+  "migration_stage_backingUpTargetDatabase": "Backing up target database",
+  "@migration_stage_backingUpTargetDatabase": {
+    "description": "Migration stage: back up target database before overwrite"
+  },
+  "migration_stage_downloading": "Downloading backup",
+  "@migration_stage_downloading": {
+    "description": "Migration stage: download backup"
+  },
+  "migration_stage_uploading": "Uploading backup to target",
+  "@migration_stage_uploading": {
+    "description": "Migration stage: upload backup"
+  },
+  "migration_stage_recovering": "Restoring target app",
+  "@migration_stage_recovering": {
+    "description": "Migration stage: restore target app"
+  },
+  "migration_stage_verifying": "Verifying target app",
+  "@migration_stage_verifying": {
+    "description": "Migration stage: verify target app"
+  },
+  "migration_stage_cleaning": "Cleaning up",
+  "@migration_stage_cleaning": {
+    "description": "Migration stage: cleanup"
+  },
+  "migration_stage_done": "Done",
+  "@migration_stage_done": {
+    "description": "Migration stage: done"
+  },
+  "migration_stage_failed": "Failed",
+  "@migration_stage_failed": {
+    "description": "Migration stage: failed"
+  },
+  "migration_completed": "Migration completed",
+  "@migration_completed": {
+    "description": "Migration completed message"
+  },
+  "migration_failed": "Migration failed",
+  "@migration_failed": {
+    "description": "Migration failed message"
+  },
+  "migration_confirmTitle": "Start migration?",
+  "@migration_confirmTitle": {
+    "description": "Migration confirmation title"
+  },
+  "migration_confirmBody": "The selected apps will be installed on the target server, then source data will be backed up and restored. Existing target apps are never overwritten.",
+  "@migration_confirmBody": {
+    "description": "Migration confirmation body"
+  },
+  "migration_advanced": "Advanced mode",
+  "@migration_advanced": {
+    "description": "Migration advanced mode switch"
+  },
+  "migration_advancedHint": "Allows cross-version migration, target port conflicts, automatic installation of a missing target database service, automatic backup of an existing target database before overwriting it, and replacement of a conflicting target app (its database is kept for backup and restore).",
+  "@migration_advancedHint": {
+    "description": "Migration advanced mode explanation"
+  },
+  "migration_advancedConfirmBody": "Advanced mode may change the target port, install a missing target database service, overwrite an existing target database, and uninstall a conflicting target app while keeping its database for backup and restore. OneDash will back up the target database first. Continue?",
+  "@migration_advancedConfirmBody": {
+    "description": "Migration advanced mode confirmation"
+  },
+  "migration_consistency": "Consistency mode",
+  "@migration_consistency": {
+    "description": "Migration consistency mode switch"
+  },
+  "migration_consistencyHint": "Stops the source app while its backup is created, then starts it again. This briefly interrupts the source service.",
+  "@migration_consistencyHint": {
+    "description": "Migration consistency mode explanation"
+  },
+  "migration_consistencyConfirmBody": "Consistency mode will stop the selected source apps during backup and start them again afterward. Continue?",
+  "@migration_consistencyConfirmBody": {
+    "description": "Migration consistency mode confirmation"
+  },
+  "migration_cancel": "Cancel",
+  "@migration_cancel": {
+    "description": "Cancel migration"
+  },
+  "migration_issues": "Issues",
+  "@migration_issues": {
+    "description": "Migration issues label"
+  },
+  "migration_ready": "Ready",
+  "@migration_ready": {
+    "description": "Migration ready label"
+  },
+  "migration_blocked": "Blocked",
+  "@migration_blocked": {
+    "description": "Migration blocked label"
+  },
+  "migration_targetRequired": "Select a target server first",
+  "@migration_targetRequired": {
+    "description": "Target server required message"
+  },
+  "migration_noSelection": "Select at least one runnable app",
+  "@migration_noSelection": {
+    "description": "No runnable app selected"
+  },
+  "migration_issue_targetAppMissing": "Target app store has no {app}",
+  "@migration_issue_targetAppMissing": {
+    "description": "Target app missing",
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "migration_issue_versionMismatch": "Target app store has no version {version}",
+  "@migration_issue_versionMismatch": {
+    "description": "Target app version missing",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "migration_issue_targetNameConflict": "Target already has an app named {name}; advanced mode will uninstall it first and keep its database",
+  "@migration_issue_targetNameConflict": {
+    "description": "Target app name conflict",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "migration_issue_sourceInfoUnavailable": "Cannot read source app config",
+  "@migration_issue_sourceInfoUnavailable": {
+    "description": "Source app config unavailable"
+  },
+  "migration_issue_sourceParamsUnavailable": "Cannot read source app parameters",
+  "@migration_issue_sourceParamsUnavailable": {
+    "description": "Source app parameters unavailable"
+  },
+  "migration_issue_targetInstallConfigMissing": "Cannot read target install config",
+  "@migration_issue_targetInstallConfigMissing": {
+    "description": "Target install config unavailable"
+  },
+  "migration_issue_missingRequiredParam": "Missing required parameter {name}",
+  "@migration_issue_missingRequiredParam": {
+    "description": "Missing required install parameter",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "migration_issue_targetDatabaseMissing": "Target database service {name} is not installed; advanced mode can install it automatically",
+  "@migration_issue_targetDatabaseMissing": {
+    "description": "Target database service missing",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "migration_issue_targetDatabaseInstallUnavailable": "Target database service {name} cannot be installed automatically",
+  "@migration_issue_targetDatabaseInstallUnavailable": {
+    "description": "Target database service cannot be installed automatically",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "migration_issue_targetDatabaseConflict": "Target database {name} already exists; advanced mode backs it up before overwriting",
+  "@migration_issue_targetDatabaseConflict": {
+    "description": "Target database already exists",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "migration_issue_targetDatabaseCheckFailed": "Could not verify target database {name}; migration is blocked for safety",
+  "@migration_issue_targetDatabaseCheckFailed": {
+    "description": "Target database verification failed",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "migration_issue_targetRedisMissing": "Target Redis service is not installed",
+  "@migration_issue_targetRedisMissing": {
+    "description": "Target Redis missing"
+  },
+  "migration_issue_databaseServerUnsupported": "Database server apps cannot be migrated as apps",
+  "@migration_issue_databaseServerUnsupported": {
+    "description": "Database server app unsupported"
+  },
+  "migration_issue_externalDatabaseUnsupported": "Database config {name} is not linked to this app; external databases are not migrated",
+  "@migration_issue_externalDatabaseUnsupported": {
+    "description": "External database config unsupported",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "migration_issue_sourceDatabaseNameMissing": "The source app reports a linked database but its database name is missing",
+  "@migration_issue_sourceDatabaseNameMissing": {
+    "description": "Linked database name missing"
+  },
+  "migration_issue_hostNetworkUnsupported": "Host network mode is not supported by Phase 1 migration",
+  "@migration_issue_hostNetworkUnsupported": {
+    "description": "Host network unsupported"
+  },
+  "migration_issue_gpuUnsupported": "GPU apps are not supported by Phase 1 migration",
+  "@migration_issue_gpuUnsupported": {
+    "description": "GPU unsupported"
+  },
+  "migration_issue_customComposeUnsupported": "Customized Compose files are not supported by Phase 1 migration",
+  "@migration_issue_customComposeUnsupported": {
+    "description": "Custom compose unsupported"
+  },
+  "migration_issue_externalVolumesMayBeSkipped": "External volumes are not included in the backup",
+  "@migration_issue_externalVolumesMayBeSkipped": {
+    "description": "External volumes warning"
+  },
+  "migration_issue_redisDataNotBackedUp": "Redis data is not included in the app backup",
+  "@migration_issue_redisDataNotBackedUp": {
+    "description": "Redis data warning"
+  },
+  "migration_issue_portConflict": "Port {port} is already in use on the target",
+  "@migration_issue_portConflict": {
+    "description": "Target port conflict",
+    "placeholders": {
+      "port": {
+        "type": "String"
+      }
+    }
+  },
+  "migration_issue_unknown": "Migration precheck issue",
+  "@migration_issue_unknown": {
+    "description": "Unknown migration issue"
+  },
+  "more_websiteMigration": "Website migration",
+  "@more_websiteMigration": {
+    "description": "Website migration entry on the More page"
+  },
+  "more_websiteMigrationSubtitle": "Move websites and their files between panels",
+  "@more_websiteMigrationSubtitle": {
+    "description": "Website migration subtitle"
+  },
+  "more_containerMigration": "Container migration",
+  "@more_containerMigration": {
+    "description": "Container migration entry on the More page"
+  },
+  "more_containerMigrationSubtitle": "Move standalone containers between panels",
+  "@more_containerMigrationSubtitle": {
+    "description": "Container migration subtitle"
+  },
+  "migration_websiteTitle": "Website migration",
+  "@migration_websiteTitle": {
+    "description": "Website migration page title"
+  },
+  "migration_websiteSubtitle": "Move websites and their files between panels",
+  "@migration_websiteSubtitle": {
+    "description": "Website migration page subtitle"
+  },
+  "migration_containerTitle": "Container migration",
+  "@migration_containerTitle": {
+    "description": "Container migration page title"
+  },
+  "migration_containerSubtitle": "Move standalone containers between panels",
+  "@migration_containerSubtitle": {
+    "description": "Container migration page subtitle"
+  },
+  "migration_scanWebsites": "Scan websites",
+  "@migration_scanWebsites": {
+    "description": "Scan websites button"
+  },
+  "migration_scanningWebsites": "Scanning websites...",
+  "@migration_scanningWebsites": {
+    "description": "Scanning websites label"
+  },
+  "migration_scanContainers": "Scan containers",
+  "@migration_scanContainers": {
+    "description": "Scan containers button"
+  },
+  "migration_scanningContainers": "Scanning containers...",
+  "@migration_scanningContainers": {
+    "description": "Scanning containers label"
+  },
+  "migration_noWebsites": "No websites found",
+  "@migration_noWebsites": {
+    "description": "Empty website migration plan"
+  },
+  "migration_noContainers": "No standalone containers found",
+  "@migration_noContainers": {
+    "description": "Empty container migration plan"
+  },
+  "migration_issue_sourceAliasMissing": "The source website alias is empty",
+  "@migration_issue_sourceAliasMissing": {
+    "description": "Source website alias missing"
+  },
+  "migration_issue_sourceDetailUnavailable": "Cannot read the source website config",
+  "@migration_issue_sourceDetailUnavailable": {
+    "description": "Source website detail unavailable"
+  },
+  "migration_issue_targetRuntimeMissing": "Target runtime {name} is not installed",
+  "@migration_issue_targetRuntimeMissing": {
+    "description": "Target runtime missing",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "migration_issue_sourceRuntimeUnknown": "Cannot determine the source website runtime",
+  "@migration_issue_sourceRuntimeUnknown": {
+    "description": "Source website runtime unknown"
+  },
+  "migration_issue_sourceAppUnknown": "Cannot determine the source website app",
+  "@migration_issue_sourceAppUnknown": {
+    "description": "Source website app unknown"
+  },
+  "migration_issue_targetGroupMissing": "The target website group is unavailable",
+  "@migration_issue_targetGroupMissing": {
+    "description": "Target website group missing"
+  },
+  "migration_issue_websiteTypeUnsupported": "Website type {type} is not supported",
+  "@migration_issue_websiteTypeUnsupported": {
+    "description": "Website type unsupported",
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "migration_issue_websiteDeploymentUnsupported": "Deployment websites are not supported yet because app IDs are not remapped",
+  "@migration_issue_websiteDeploymentUnsupported": {
+    "description": "Deployment website unsupported"
+  },
+  "migration_issue_websiteRuntimeUnsupported": "Runtime websites are not supported yet because runtime IDs are not remapped",
+  "@migration_issue_websiteRuntimeUnsupported": {
+    "description": "Runtime website unsupported"
+  },
+  "migration_issue_websiteDatabaseUnsupported": "Websites with a linked database are not supported yet because database IDs are not remapped",
+  "@migration_issue_websiteDatabaseUnsupported": {
+    "description": "Website database unsupported"
+  },
+  "migration_issue_websiteSslUnsupported": "HTTPS websites are not supported yet because SSL certificates are not transferred",
+  "@migration_issue_websiteSslUnsupported": {
+    "description": "Website SSL unsupported"
+  },
+  "migration_issue_sourceNameMissing": "The source container name is empty",
+  "@migration_issue_sourceNameMissing": {
+    "description": "Source container name missing"
+  },
+  "migration_issue_sourceAppContainerUnsupported": "Containers created by apps cannot be migrated as containers",
+  "@migration_issue_sourceAppContainerUnsupported": {
+    "description": "App container unsupported"
+  },
+  "migration_issue_sourceComposeContainerUnsupported": "Containers created by Compose cannot be migrated as containers",
+  "@migration_issue_sourceComposeContainerUnsupported": {
+    "description": "Compose container unsupported"
+  },
+  "migration_issue_targetWebsiteNameConflict": "Target already has a website named {name}; advanced mode deletes it first",
+  "@migration_issue_targetWebsiteNameConflict": {
+    "description": "Target website name conflict",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "migration_issue_targetContainerNameConflict": "Target already has a container named {name}; advanced mode replaces it",
+  "@migration_issue_targetContainerNameConflict": {
+    "description": "Target container name conflict",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "migration_issue_targetAppContainerConflict": "Target container {name} belongs to an app and cannot be replaced",
+  "@migration_issue_targetAppContainerConflict": {
+    "description": "Target app container conflict",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "migration_issue_targetComposeContainerConflict": "Target container {name} belongs to a Compose project and cannot be replaced",
+  "@migration_issue_targetComposeContainerConflict": {
+    "description": "Target compose container conflict",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "migration_websiteAdvancedHint": "Allows deleting a conflicting target website before restoring it.",
+  "@migration_websiteAdvancedHint": {
+    "description": "Website advanced mode hint"
+  },
+  "migration_containerAdvancedHint": "Allows replacing a conflicting target container.",
+  "@migration_containerAdvancedHint": {
+    "description": "Container advanced mode hint"
+  },
+  "migration_websiteAdvancedConfirmBody": "Advanced mode may delete an existing target website with the same alias before restoring. Continue?",
+  "@migration_websiteAdvancedConfirmBody": {
+    "description": "Website advanced mode confirmation"
+  },
+  "migration_containerAdvancedConfirmBody": "Advanced mode may replace an existing target container with the same name. Continue?",
+  "@migration_containerAdvancedConfirmBody": {
+    "description": "Container advanced mode confirmation"
+  },
+  "migration_websiteConsistencyHint": "Stops the source website during backup, then starts it again. This briefly interrupts the source service.",
+  "@migration_websiteConsistencyHint": {
+    "description": "Website consistency hint"
+  },
+  "migration_containerConsistencyHint": "Stops the source container during backup, then starts it again. This briefly interrupts the source service.",
+  "@migration_containerConsistencyHint": {
+    "description": "Container consistency hint"
+  },
+  "migration_websiteConsistencyConfirmBody": "Consistency mode will stop the selected source websites during backup and start them again afterward. Continue?",
+  "@migration_websiteConsistencyConfirmBody": {
+    "description": "Website consistency confirmation"
+  },
+  "migration_containerConsistencyConfirmBody": "Consistency mode will stop the selected source containers during backup and start them again afterward. Continue?",
+  "@migration_containerConsistencyConfirmBody": {
+    "description": "Container consistency confirmation"
+  },
+  "migration_websiteConfirmBody": "Selected websites will be created on the target, then backed up and restored.",
+  "@migration_websiteConfirmBody": {
+    "description": "Website migration confirmation"
+  },
+  "migration_containerConfirmBody": "Selected containers will be backed up and restored on the target.",
+  "@migration_containerConfirmBody": {
+    "description": "Container migration confirmation"
+  },
+  "migration_websiteNoSelection": "Select at least one runnable website",
+  "@migration_websiteNoSelection": {
+    "description": "Website no selection"
+  },
+  "migration_containerNoSelection": "Select at least one runnable container",
+  "@migration_containerNoSelection": {
+    "description": "Container no selection"
   }
 }

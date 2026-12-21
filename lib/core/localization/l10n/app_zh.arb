@@ -5218,5 +5218,558 @@
   "websites_dnsNoRecords": "没有 DNS 解析记录",
   "@websites_dnsNoRecords": {
     "description": "Empty state for a DNS zone without records"
+  },
+  "more_migration": "应用迁移",
+  "@more_migration": {
+    "description": "更多页面的应用迁移入口"
+  },
+  "more_migrationSubtitle": "在面板之间迁移应用和关联数据",
+  "@more_migrationSubtitle": {
+    "description": "应用迁移副标题"
+  },
+  "overview_migrate": "迁移应用",
+  "@overview_migrate": {
+    "description": "概览页应用栏的迁移入口"
+  },
+  "migration_title": "应用迁移",
+  "@migration_title": {
+    "description": "应用迁移页面标题"
+  },
+  "migration_subtitle": "在面板之间迁移应用和关联数据",
+  "@migration_subtitle": {
+    "description": "应用迁移页面副标题"
+  },
+  "migration_sourceServer": "源面板",
+  "@migration_sourceServer": {
+    "description": "源面板标签"
+  },
+  "migration_targetServer": "目标面板",
+  "@migration_targetServer": {
+    "description": "目标面板标签"
+  },
+  "migration_targetHint": "选择目标面板",
+  "@migration_targetHint": {
+    "description": "目标面板下拉提示"
+  },
+  "migration_scan": "扫描应用",
+  "@migration_scan": {
+    "description": "扫描源应用按钮"
+  },
+  "migration_rescan": "重新扫描",
+  "@migration_rescan": {
+    "description": "重新扫描源应用按钮"
+  },
+  "migration_scanning": "正在扫描应用...",
+  "@migration_scanning": {
+    "description": "扫描进度文案"
+  },
+  "migration_selectAll": "全选可迁移",
+  "@migration_selectAll": {
+    "description": "全选可迁移应用"
+  },
+  "migration_selectedCount": "已选择 {count} 个",
+  "@migration_selectedCount": {
+    "description": "已选择应用数量",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "migration_run": "开始迁移",
+  "@migration_run": {
+    "description": "开始迁移按钮"
+  },
+  "migration_running": "正在迁移...",
+  "@migration_running": {
+    "description": "迁移进行中文案"
+  },
+  "migration_noApps": "没有找到已安装应用",
+  "@migration_noApps": {
+    "description": "源应用列表为空"
+  },
+  "migration_noTarget": "请选择目标面板后扫描",
+  "@migration_noTarget": {
+    "description": "提示选择目标面板"
+  },
+  "migration_planSummary": "{ready} 个可迁移，{blocked} 个受阻",
+  "@migration_planSummary": {
+    "description": "迁移计划摘要",
+    "placeholders": {
+      "ready": {
+        "type": "int"
+      },
+      "blocked": {
+        "type": "int"
+      }
+    }
+  },
+  "migration_appPath": "应用文件",
+  "@migration_appPath": {
+    "description": "应用文件数据范围"
+  },
+  "migration_databases": "关联数据库",
+  "@migration_databases": {
+    "description": "关联数据库数据范围"
+  },
+  "migration_redis": "Redis",
+  "@migration_redis": {
+    "description": "Redis 数据范围"
+  },
+  "migration_externalVolumes": "外部卷",
+  "@migration_externalVolumes": {
+    "description": "外部卷数据范围"
+  },
+  "migration_stage_installingTarget": "正在安装目标应用",
+  "@migration_stage_installingTarget": {
+    "description": "迁移阶段：安装目标应用"
+  },
+  "migration_stage_installingTargetDatabase": "正在安装目标数据库服务",
+  "@migration_stage_installingTargetDatabase": {
+    "description": "迁移阶段：安装目标数据库服务"
+  },
+  "migration_stage_backingUp": "正在备份源应用",
+  "@migration_stage_backingUp": {
+    "description": "迁移阶段：备份源应用"
+  },
+  "migration_stage_backingUpTargetDatabase": "正在备份目标数据库",
+  "@migration_stage_backingUpTargetDatabase": {
+    "description": "迁移阶段：覆盖前备份目标数据库"
+  },
+  "migration_stage_downloading": "正在下载备份",
+  "@migration_stage_downloading": {
+    "description": "迁移阶段：下载备份"
+  },
+  "migration_stage_uploading": "正在上传备份到目标",
+  "@migration_stage_uploading": {
+    "description": "迁移阶段：上传备份"
+  },
+  "migration_stage_recovering": "正在恢复目标应用",
+  "@migration_stage_recovering": {
+    "description": "迁移阶段：恢复目标应用"
+  },
+  "migration_stage_verifying": "正在校验目标应用",
+  "@migration_stage_verifying": {
+    "description": "迁移阶段：校验目标应用"
+  },
+  "migration_stage_cleaning": "正在清理",
+  "@migration_stage_cleaning": {
+    "description": "迁移阶段：清理"
+  },
+  "migration_stage_done": "已完成",
+  "@migration_stage_done": {
+    "description": "迁移阶段：完成"
+  },
+  "migration_stage_failed": "失败",
+  "@migration_stage_failed": {
+    "description": "迁移阶段：失败"
+  },
+  "migration_completed": "迁移完成",
+  "@migration_completed": {
+    "description": "迁移完成提示"
+  },
+  "migration_failed": "迁移失败",
+  "@migration_failed": {
+    "description": "迁移失败提示"
+  },
+  "migration_confirmTitle": "开始迁移？",
+  "@migration_confirmTitle": {
+    "description": "迁移确认标题"
+  },
+  "migration_confirmBody": "选中的应用会先在目标面板安装，然后备份源数据并恢复。不会覆盖目标面板已有的应用。",
+  "@migration_confirmBody": {
+    "description": "迁移确认内容"
+  },
+  "migration_advanced": "高级模式",
+  "@migration_advanced": {
+    "description": "迁移高级模式开关"
+  },
+  "migration_advancedHint": "允许跨版本迁移、处理目标端口冲突、自动安装缺失的目标数据库服务、在覆盖同名目标数据库前自动备份目标数据库，并替换目标同名应用（保留其数据库用于备份和恢复）。",
+  "@migration_advancedHint": {
+    "description": "迁移高级模式说明"
+  },
+  "migration_advancedConfirmBody": "高级模式可能调整目标端口、自动安装缺失的目标数据库服务、覆盖目标面板已有的数据库，并卸载目标同名应用（保留其数据库用于备份和恢复）。OneDash 会先备份目标数据库。是否继续？",
+  "@migration_advancedConfirmBody": {
+    "description": "迁移高级模式确认"
+  },
+  "migration_consistency": "一致性模式",
+  "@migration_consistency": {
+    "description": "迁移一致性模式开关"
+  },
+  "migration_consistencyHint": "备份期间停止源应用，备份完成后立即重新启动。源服务会短暂中断。",
+  "@migration_consistencyHint": {
+    "description": "迁移一致性模式说明"
+  },
+  "migration_consistencyConfirmBody": "一致性模式会在备份期间停止所选源应用，并在备份后重新启动。是否继续？",
+  "@migration_consistencyConfirmBody": {
+    "description": "迁移一致性模式确认"
+  },
+  "migration_cancel": "取消",
+  "@migration_cancel": {
+    "description": "取消迁移"
+  },
+  "migration_issues": "问题",
+  "@migration_issues": {
+    "description": "迁移问题标签"
+  },
+  "migration_ready": "可迁移",
+  "@migration_ready": {
+    "description": "可迁移标签"
+  },
+  "migration_blocked": "受阻",
+  "@migration_blocked": {
+    "description": "受阻标签"
+  },
+  "migration_targetRequired": "请先选择目标面板",
+  "@migration_targetRequired": {
+    "description": "需要选择目标面板"
+  },
+  "migration_noSelection": "请至少选择一个可迁移应用",
+  "@migration_noSelection": {
+    "description": "未选择可迁移应用"
+  },
+  "migration_issue_targetAppMissing": "目标应用商店没有 {app}",
+  "@migration_issue_targetAppMissing": {
+    "description": "目标缺少应用",
+    "placeholders": {
+      "app": {
+        "type": "String"
+      }
+    }
+  },
+  "migration_issue_versionMismatch": "目标应用商店没有版本 {version}",
+  "@migration_issue_versionMismatch": {
+    "description": "目标缺少应用版本",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "migration_issue_targetNameConflict": "目标面板已有同名应用 {name}，高级模式会先卸载它并保留数据库",
+  "@migration_issue_targetNameConflict": {
+    "description": "目标应用同名冲突",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "migration_issue_sourceInfoUnavailable": "无法读取源应用配置",
+  "@migration_issue_sourceInfoUnavailable": {
+    "description": "源应用配置不可用"
+  },
+  "migration_issue_sourceParamsUnavailable": "无法读取源应用参数",
+  "@migration_issue_sourceParamsUnavailable": {
+    "description": "源应用参数不可用"
+  },
+  "migration_issue_targetInstallConfigMissing": "无法读取目标安装配置",
+  "@migration_issue_targetInstallConfigMissing": {
+    "description": "目标安装配置不可用"
+  },
+  "migration_issue_missingRequiredParam": "缺少必填参数 {name}",
+  "@migration_issue_missingRequiredParam": {
+    "description": "缺少必填安装参数",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "migration_issue_targetDatabaseMissing": "目标面板未安装数据库服务 {name}，高级模式可自动安装",
+  "@migration_issue_targetDatabaseMissing": {
+    "description": "目标缺少数据库服务",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "migration_issue_targetDatabaseInstallUnavailable": "无法自动安装目标数据库服务 {name}",
+  "@migration_issue_targetDatabaseInstallUnavailable": {
+    "description": "无法自动安装目标数据库服务",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "migration_issue_targetDatabaseConflict": "目标数据库 {name} 已存在，高级模式会先备份再覆盖",
+  "@migration_issue_targetDatabaseConflict": {
+    "description": "目标数据库已存在",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "migration_issue_targetDatabaseCheckFailed": "无法检查目标数据库 {name}，为安全起见已阻断迁移",
+  "@migration_issue_targetDatabaseCheckFailed": {
+    "description": "目标数据库检查失败",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "migration_issue_targetRedisMissing": "目标面板未安装 Redis 服务",
+  "@migration_issue_targetRedisMissing": {
+    "description": "目标缺少 Redis"
+  },
+  "migration_issue_databaseServerUnsupported": "数据库服务应用不能作为普通应用迁移",
+  "@migration_issue_databaseServerUnsupported": {
+    "description": "数据库服务应用不支持"
+  },
+  "migration_issue_externalDatabaseUnsupported": "数据库配置 {name} 未关联到该应用，外部数据库不会迁移",
+  "@migration_issue_externalDatabaseUnsupported": {
+    "description": "外部数据库配置不支持",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "migration_issue_sourceDatabaseNameMissing": "源应用声明了已链接数据库，但缺少数据库名",
+  "@migration_issue_sourceDatabaseNameMissing": {
+    "description": "已链接数据库名缺失"
+  },
+  "migration_issue_hostNetworkUnsupported": "第一阶段迁移不支持 host 网络模式",
+  "@migration_issue_hostNetworkUnsupported": {
+    "description": "host 网络不支持"
+  },
+  "migration_issue_gpuUnsupported": "第一阶段迁移不支持 GPU 应用",
+  "@migration_issue_gpuUnsupported": {
+    "description": "GPU 应用不支持"
+  },
+  "migration_issue_customComposeUnsupported": "第一阶段迁移不支持自定义 Compose 文件",
+  "@migration_issue_customComposeUnsupported": {
+    "description": "自定义 Compose 不支持"
+  },
+  "migration_issue_externalVolumesMayBeSkipped": "备份不包含外部卷",
+  "@migration_issue_externalVolumesMayBeSkipped": {
+    "description": "外部卷警告"
+  },
+  "migration_issue_redisDataNotBackedUp": "应用备份不包含 Redis 数据",
+  "@migration_issue_redisDataNotBackedUp": {
+    "description": "Redis 数据警告"
+  },
+  "migration_issue_portConflict": "目标面板端口 {port} 已被占用",
+  "@migration_issue_portConflict": {
+    "description": "目标端口冲突",
+    "placeholders": {
+      "port": {
+        "type": "String"
+      }
+    }
+  },
+  "migration_issue_unknown": "迁移预检问题",
+  "@migration_issue_unknown": {
+    "description": "未知迁移问题"
+  },
+  "more_websiteMigration": "网站迁移",
+  "@more_websiteMigration": {
+    "description": "更多页网站迁移入口"
+  },
+  "more_websiteMigrationSubtitle": "在两个面板之间迁移网站及其文件",
+  "@more_websiteMigrationSubtitle": {
+    "description": "网站迁移副标题"
+  },
+  "more_containerMigration": "容器迁移",
+  "@more_containerMigration": {
+    "description": "更多页容器迁移入口"
+  },
+  "more_containerMigrationSubtitle": "在两个面板之间迁移独立容器",
+  "@more_containerMigrationSubtitle": {
+    "description": "容器迁移副标题"
+  },
+  "migration_websiteTitle": "网站迁移",
+  "@migration_websiteTitle": {
+    "description": "网站迁移页面标题"
+  },
+  "migration_websiteSubtitle": "在两个面板之间迁移网站及其文件",
+  "@migration_websiteSubtitle": {
+    "description": "网站迁移页面副标题"
+  },
+  "migration_containerTitle": "容器迁移",
+  "@migration_containerTitle": {
+    "description": "容器迁移页面标题"
+  },
+  "migration_containerSubtitle": "在两个面板之间迁移独立容器",
+  "@migration_containerSubtitle": {
+    "description": "容器迁移页面副标题"
+  },
+  "migration_scanWebsites": "扫描网站",
+  "@migration_scanWebsites": {
+    "description": "扫描网站按钮"
+  },
+  "migration_scanningWebsites": "正在扫描网站...",
+  "@migration_scanningWebsites": {
+    "description": "正在扫描网站"
+  },
+  "migration_scanContainers": "扫描容器",
+  "@migration_scanContainers": {
+    "description": "扫描容器按钮"
+  },
+  "migration_scanningContainers": "正在扫描容器...",
+  "@migration_scanningContainers": {
+    "description": "正在扫描容器"
+  },
+  "migration_noWebsites": "未发现网站",
+  "@migration_noWebsites": {
+    "description": "网站迁移计划为空"
+  },
+  "migration_noContainers": "未发现独立容器",
+  "@migration_noContainers": {
+    "description": "容器迁移计划为空"
+  },
+  "migration_issue_sourceAliasMissing": "源网站别名为空",
+  "@migration_issue_sourceAliasMissing": {
+    "description": "源网站别名缺失"
+  },
+  "migration_issue_sourceDetailUnavailable": "无法读取源网站配置",
+  "@migration_issue_sourceDetailUnavailable": {
+    "description": "源网站详情不可用"
+  },
+  "migration_issue_targetRuntimeMissing": "目标面板未安装运行时 {name}",
+  "@migration_issue_targetRuntimeMissing": {
+    "description": "目标运行时缺失",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "migration_issue_sourceRuntimeUnknown": "无法确定源网站运行时",
+  "@migration_issue_sourceRuntimeUnknown": {
+    "description": "源网站运行时未知"
+  },
+  "migration_issue_sourceAppUnknown": "无法确定源网站应用",
+  "@migration_issue_sourceAppUnknown": {
+    "description": "源网站应用未知"
+  },
+  "migration_issue_targetGroupMissing": "目标面板网站分组不可用",
+  "@migration_issue_targetGroupMissing": {
+    "description": "目标网站分组缺失"
+  },
+  "migration_issue_websiteTypeUnsupported": "不支持网站类型 {type}",
+  "@migration_issue_websiteTypeUnsupported": {
+    "description": "网站类型不支持",
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "migration_issue_websiteDeploymentUnsupported": "暂不支持部署网站，因为应用 ID 尚未重映射",
+  "@migration_issue_websiteDeploymentUnsupported": {
+    "description": "部署网站不支持"
+  },
+  "migration_issue_websiteRuntimeUnsupported": "暂不支持运行时网站，因为运行时 ID 尚未重映射",
+  "@migration_issue_websiteRuntimeUnsupported": {
+    "description": "运行时网站不支持"
+  },
+  "migration_issue_websiteDatabaseUnsupported": "暂不支持带关联数据库的网站，因为数据库 ID 尚未重映射",
+  "@migration_issue_websiteDatabaseUnsupported": {
+    "description": "网站数据库不支持"
+  },
+  "migration_issue_websiteSslUnsupported": "暂不支持 HTTPS 网站，因为 SSL 证书尚未迁移",
+  "@migration_issue_websiteSslUnsupported": {
+    "description": "网站 SSL 不支持"
+  },
+  "migration_issue_sourceNameMissing": "源容器名称为空",
+  "@migration_issue_sourceNameMissing": {
+    "description": "源容器名称缺失"
+  },
+  "migration_issue_sourceAppContainerUnsupported": "应用创建的容器不能作为容器迁移",
+  "@migration_issue_sourceAppContainerUnsupported": {
+    "description": "应用容器不支持"
+  },
+  "migration_issue_sourceComposeContainerUnsupported": "Compose 创建的容器不能作为容器迁移",
+  "@migration_issue_sourceComposeContainerUnsupported": {
+    "description": "Compose 容器不支持"
+  },
+  "migration_issue_targetWebsiteNameConflict": "目标面板已存在网站 {name}；高级模式会先删除它",
+  "@migration_issue_targetWebsiteNameConflict": {
+    "description": "目标网站名称冲突",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "migration_issue_targetContainerNameConflict": "目标面板已存在容器 {name}；高级模式会替换它",
+  "@migration_issue_targetContainerNameConflict": {
+    "description": "目标容器名称冲突",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "migration_issue_targetAppContainerConflict": "目标容器 {name} 属于应用，不能替换",
+  "@migration_issue_targetAppContainerConflict": {
+    "description": "目标应用容器冲突",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "migration_issue_targetComposeContainerConflict": "目标容器 {name} 属于 Compose 项目，不能替换",
+  "@migration_issue_targetComposeContainerConflict": {
+    "description": "目标 Compose 容器冲突",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "migration_websiteAdvancedHint": "允许在恢复前删除目标面板中同名的网站。",
+  "@migration_websiteAdvancedHint": {
+    "description": "网站高级模式提示"
+  },
+  "migration_containerAdvancedHint": "允许替换目标面板中同名的容器。",
+  "@migration_containerAdvancedHint": {
+    "description": "容器高级模式提示"
+  },
+  "migration_websiteAdvancedConfirmBody": "高级模式可能会在恢复前删除目标面板中同名的网站。继续？",
+  "@migration_websiteAdvancedConfirmBody": {
+    "description": "网站高级模式确认"
+  },
+  "migration_containerAdvancedConfirmBody": "高级模式可能会替换目标面板中同名的容器。继续？",
+  "@migration_containerAdvancedConfirmBody": {
+    "description": "容器高级模式确认"
+  },
+  "migration_websiteConsistencyHint": "备份期间停止源网站，完成后重新启动。会短暂中断源服务。",
+  "@migration_websiteConsistencyHint": {
+    "description": "网站一致性提示"
+  },
+  "migration_containerConsistencyHint": "备份期间停止源容器，完成后重新启动。会短暂中断源服务。",
+  "@migration_containerConsistencyHint": {
+    "description": "容器一致性提示"
+  },
+  "migration_websiteConsistencyConfirmBody": "一致性模式会在备份期间停止选中的源网站，完成后重新启动。继续？",
+  "@migration_websiteConsistencyConfirmBody": {
+    "description": "网站一致性确认"
+  },
+  "migration_containerConsistencyConfirmBody": "一致性模式会在备份期间停止选中的源容器，完成后重新启动。继续？",
+  "@migration_containerConsistencyConfirmBody": {
+    "description": "容器一致性确认"
+  },
+  "migration_websiteConfirmBody": "选中的网站会在目标面板创建，然后执行备份和恢复。",
+  "@migration_websiteConfirmBody": {
+    "description": "网站迁移确认"
+  },
+  "migration_containerConfirmBody": "选中的容器会在目标面板执行备份和恢复。",
+  "@migration_containerConfirmBody": {
+    "description": "容器迁移确认"
+  },
+  "migration_websiteNoSelection": "请至少选择一个可迁移的网站",
+  "@migration_websiteNoSelection": {
+    "description": "网站未选择"
+  },
+  "migration_containerNoSelection": "请至少选择一个可迁移的容器",
+  "@migration_containerNoSelection": {
+    "description": "容器未选择"
   }
 }

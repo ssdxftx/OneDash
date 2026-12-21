@@ -18202,6 +18202,696 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No DNS records found'**
   String get websites_dnsNoRecords;
+
+  /// App migration entry on the More page
+  ///
+  /// In en, this message translates to:
+  /// **'App migration'**
+  String get more_migration;
+
+  /// App migration subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Move apps and linked data between panels'**
+  String get more_migrationSubtitle;
+
+  /// Overview app bar action for app migration
+  ///
+  /// In en, this message translates to:
+  /// **'Migrate apps'**
+  String get overview_migrate;
+
+  /// App migration page title
+  ///
+  /// In en, this message translates to:
+  /// **'App migration'**
+  String get migration_title;
+
+  /// App migration page subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Move apps and linked data between panels'**
+  String get migration_subtitle;
+
+  /// Source server label
+  ///
+  /// In en, this message translates to:
+  /// **'Source server'**
+  String get migration_sourceServer;
+
+  /// Target server label
+  ///
+  /// In en, this message translates to:
+  /// **'Target server'**
+  String get migration_targetServer;
+
+  /// Target server dropdown hint
+  ///
+  /// In en, this message translates to:
+  /// **'Select a target server'**
+  String get migration_targetHint;
+
+  /// Scan source apps button
+  ///
+  /// In en, this message translates to:
+  /// **'Scan apps'**
+  String get migration_scan;
+
+  /// Rescan source apps button
+  ///
+  /// In en, this message translates to:
+  /// **'Rescan'**
+  String get migration_rescan;
+
+  /// Scanning progress label
+  ///
+  /// In en, this message translates to:
+  /// **'Scanning apps...'**
+  String get migration_scanning;
+
+  /// Select all runnable apps action
+  ///
+  /// In en, this message translates to:
+  /// **'Select all runnable'**
+  String get migration_selectAll;
+
+  /// Number of selected apps
+  ///
+  /// In en, this message translates to:
+  /// **'{count} selected'**
+  String migration_selectedCount(int count);
+
+  /// Start migration button
+  ///
+  /// In en, this message translates to:
+  /// **'Start migration'**
+  String get migration_run;
+
+  /// Migration running label
+  ///
+  /// In en, this message translates to:
+  /// **'Migrating...'**
+  String get migration_running;
+
+  /// Empty source app list
+  ///
+  /// In en, this message translates to:
+  /// **'No installed apps found'**
+  String get migration_noApps;
+
+  /// Prompt to select target server
+  ///
+  /// In en, this message translates to:
+  /// **'Select a target server to scan'**
+  String get migration_noTarget;
+
+  /// Migration plan summary
+  ///
+  /// In en, this message translates to:
+  /// **'{ready} ready, {blocked} blocked'**
+  String migration_planSummary(int ready, int blocked);
+
+  /// App files data scope
+  ///
+  /// In en, this message translates to:
+  /// **'App files'**
+  String get migration_appPath;
+
+  /// Linked databases data scope
+  ///
+  /// In en, this message translates to:
+  /// **'Linked databases'**
+  String get migration_databases;
+
+  /// Redis data scope
+  ///
+  /// In en, this message translates to:
+  /// **'Redis'**
+  String get migration_redis;
+
+  /// External volumes data scope
+  ///
+  /// In en, this message translates to:
+  /// **'External volumes'**
+  String get migration_externalVolumes;
+
+  /// Migration stage: install target app
+  ///
+  /// In en, this message translates to:
+  /// **'Installing target app'**
+  String get migration_stage_installingTarget;
+
+  /// Migration stage: install target database service
+  ///
+  /// In en, this message translates to:
+  /// **'Installing target database service'**
+  String get migration_stage_installingTargetDatabase;
+
+  /// Migration stage: back up source app
+  ///
+  /// In en, this message translates to:
+  /// **'Backing up source app'**
+  String get migration_stage_backingUp;
+
+  /// Migration stage: back up target database before overwrite
+  ///
+  /// In en, this message translates to:
+  /// **'Backing up target database'**
+  String get migration_stage_backingUpTargetDatabase;
+
+  /// Migration stage: download backup
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading backup'**
+  String get migration_stage_downloading;
+
+  /// Migration stage: upload backup
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading backup to target'**
+  String get migration_stage_uploading;
+
+  /// Migration stage: restore target app
+  ///
+  /// In en, this message translates to:
+  /// **'Restoring target app'**
+  String get migration_stage_recovering;
+
+  /// Migration stage: verify target app
+  ///
+  /// In en, this message translates to:
+  /// **'Verifying target app'**
+  String get migration_stage_verifying;
+
+  /// Migration stage: cleanup
+  ///
+  /// In en, this message translates to:
+  /// **'Cleaning up'**
+  String get migration_stage_cleaning;
+
+  /// Migration stage: done
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get migration_stage_done;
+
+  /// Migration stage: failed
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get migration_stage_failed;
+
+  /// Migration completed message
+  ///
+  /// In en, this message translates to:
+  /// **'Migration completed'**
+  String get migration_completed;
+
+  /// Migration failed message
+  ///
+  /// In en, this message translates to:
+  /// **'Migration failed'**
+  String get migration_failed;
+
+  /// Migration confirmation title
+  ///
+  /// In en, this message translates to:
+  /// **'Start migration?'**
+  String get migration_confirmTitle;
+
+  /// Migration confirmation body
+  ///
+  /// In en, this message translates to:
+  /// **'The selected apps will be installed on the target server, then source data will be backed up and restored. Existing target apps are never overwritten.'**
+  String get migration_confirmBody;
+
+  /// Migration advanced mode switch
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced mode'**
+  String get migration_advanced;
+
+  /// Migration advanced mode explanation
+  ///
+  /// In en, this message translates to:
+  /// **'Allows cross-version migration, target port conflicts, automatic installation of a missing target database service, automatic backup of an existing target database before overwriting it, and replacement of a conflicting target app (its database is kept for backup and restore).'**
+  String get migration_advancedHint;
+
+  /// Migration advanced mode confirmation
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced mode may change the target port, install a missing target database service, overwrite an existing target database, and uninstall a conflicting target app while keeping its database for backup and restore. OneDash will back up the target database first. Continue?'**
+  String get migration_advancedConfirmBody;
+
+  /// Migration consistency mode switch
+  ///
+  /// In en, this message translates to:
+  /// **'Consistency mode'**
+  String get migration_consistency;
+
+  /// Migration consistency mode explanation
+  ///
+  /// In en, this message translates to:
+  /// **'Stops the source app while its backup is created, then starts it again. This briefly interrupts the source service.'**
+  String get migration_consistencyHint;
+
+  /// Migration consistency mode confirmation
+  ///
+  /// In en, this message translates to:
+  /// **'Consistency mode will stop the selected source apps during backup and start them again afterward. Continue?'**
+  String get migration_consistencyConfirmBody;
+
+  /// Cancel migration
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get migration_cancel;
+
+  /// Migration issues label
+  ///
+  /// In en, this message translates to:
+  /// **'Issues'**
+  String get migration_issues;
+
+  /// Migration ready label
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get migration_ready;
+
+  /// Migration blocked label
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked'**
+  String get migration_blocked;
+
+  /// Target server required message
+  ///
+  /// In en, this message translates to:
+  /// **'Select a target server first'**
+  String get migration_targetRequired;
+
+  /// No runnable app selected
+  ///
+  /// In en, this message translates to:
+  /// **'Select at least one runnable app'**
+  String get migration_noSelection;
+
+  /// Target app missing
+  ///
+  /// In en, this message translates to:
+  /// **'Target app store has no {app}'**
+  String migration_issue_targetAppMissing(String app);
+
+  /// Target app version missing
+  ///
+  /// In en, this message translates to:
+  /// **'Target app store has no version {version}'**
+  String migration_issue_versionMismatch(String version);
+
+  /// Target app name conflict
+  ///
+  /// In en, this message translates to:
+  /// **'Target already has an app named {name}; advanced mode will uninstall it first and keep its database'**
+  String migration_issue_targetNameConflict(String name);
+
+  /// Source app config unavailable
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot read source app config'**
+  String get migration_issue_sourceInfoUnavailable;
+
+  /// Source app parameters unavailable
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot read source app parameters'**
+  String get migration_issue_sourceParamsUnavailable;
+
+  /// Target install config unavailable
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot read target install config'**
+  String get migration_issue_targetInstallConfigMissing;
+
+  /// Missing required install parameter
+  ///
+  /// In en, this message translates to:
+  /// **'Missing required parameter {name}'**
+  String migration_issue_missingRequiredParam(String name);
+
+  /// Target database service missing
+  ///
+  /// In en, this message translates to:
+  /// **'Target database service {name} is not installed; advanced mode can install it automatically'**
+  String migration_issue_targetDatabaseMissing(String name);
+
+  /// Target database service cannot be installed automatically
+  ///
+  /// In en, this message translates to:
+  /// **'Target database service {name} cannot be installed automatically'**
+  String migration_issue_targetDatabaseInstallUnavailable(String name);
+
+  /// Target database already exists
+  ///
+  /// In en, this message translates to:
+  /// **'Target database {name} already exists; advanced mode backs it up before overwriting'**
+  String migration_issue_targetDatabaseConflict(String name);
+
+  /// Target database verification failed
+  ///
+  /// In en, this message translates to:
+  /// **'Could not verify target database {name}; migration is blocked for safety'**
+  String migration_issue_targetDatabaseCheckFailed(String name);
+
+  /// Target Redis missing
+  ///
+  /// In en, this message translates to:
+  /// **'Target Redis service is not installed'**
+  String get migration_issue_targetRedisMissing;
+
+  /// Database server app unsupported
+  ///
+  /// In en, this message translates to:
+  /// **'Database server apps cannot be migrated as apps'**
+  String get migration_issue_databaseServerUnsupported;
+
+  /// External database config unsupported
+  ///
+  /// In en, this message translates to:
+  /// **'Database config {name} is not linked to this app; external databases are not migrated'**
+  String migration_issue_externalDatabaseUnsupported(String name);
+
+  /// Linked database name missing
+  ///
+  /// In en, this message translates to:
+  /// **'The source app reports a linked database but its database name is missing'**
+  String get migration_issue_sourceDatabaseNameMissing;
+
+  /// Host network unsupported
+  ///
+  /// In en, this message translates to:
+  /// **'Host network mode is not supported by Phase 1 migration'**
+  String get migration_issue_hostNetworkUnsupported;
+
+  /// GPU unsupported
+  ///
+  /// In en, this message translates to:
+  /// **'GPU apps are not supported by Phase 1 migration'**
+  String get migration_issue_gpuUnsupported;
+
+  /// Custom compose unsupported
+  ///
+  /// In en, this message translates to:
+  /// **'Customized Compose files are not supported by Phase 1 migration'**
+  String get migration_issue_customComposeUnsupported;
+
+  /// External volumes warning
+  ///
+  /// In en, this message translates to:
+  /// **'External volumes are not included in the backup'**
+  String get migration_issue_externalVolumesMayBeSkipped;
+
+  /// Redis data warning
+  ///
+  /// In en, this message translates to:
+  /// **'Redis data is not included in the app backup'**
+  String get migration_issue_redisDataNotBackedUp;
+
+  /// Target port conflict
+  ///
+  /// In en, this message translates to:
+  /// **'Port {port} is already in use on the target'**
+  String migration_issue_portConflict(String port);
+
+  /// Unknown migration issue
+  ///
+  /// In en, this message translates to:
+  /// **'Migration precheck issue'**
+  String get migration_issue_unknown;
+
+  /// Website migration entry on the More page
+  ///
+  /// In en, this message translates to:
+  /// **'Website migration'**
+  String get more_websiteMigration;
+
+  /// Website migration subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Move websites and their files between panels'**
+  String get more_websiteMigrationSubtitle;
+
+  /// Container migration entry on the More page
+  ///
+  /// In en, this message translates to:
+  /// **'Container migration'**
+  String get more_containerMigration;
+
+  /// Container migration subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Move standalone containers between panels'**
+  String get more_containerMigrationSubtitle;
+
+  /// Website migration page title
+  ///
+  /// In en, this message translates to:
+  /// **'Website migration'**
+  String get migration_websiteTitle;
+
+  /// Website migration page subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Move websites and their files between panels'**
+  String get migration_websiteSubtitle;
+
+  /// Container migration page title
+  ///
+  /// In en, this message translates to:
+  /// **'Container migration'**
+  String get migration_containerTitle;
+
+  /// Container migration page subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Move standalone containers between panels'**
+  String get migration_containerSubtitle;
+
+  /// Scan websites button
+  ///
+  /// In en, this message translates to:
+  /// **'Scan websites'**
+  String get migration_scanWebsites;
+
+  /// Scanning websites label
+  ///
+  /// In en, this message translates to:
+  /// **'Scanning websites...'**
+  String get migration_scanningWebsites;
+
+  /// Scan containers button
+  ///
+  /// In en, this message translates to:
+  /// **'Scan containers'**
+  String get migration_scanContainers;
+
+  /// Scanning containers label
+  ///
+  /// In en, this message translates to:
+  /// **'Scanning containers...'**
+  String get migration_scanningContainers;
+
+  /// Empty website migration plan
+  ///
+  /// In en, this message translates to:
+  /// **'No websites found'**
+  String get migration_noWebsites;
+
+  /// Empty container migration plan
+  ///
+  /// In en, this message translates to:
+  /// **'No standalone containers found'**
+  String get migration_noContainers;
+
+  /// Source website alias missing
+  ///
+  /// In en, this message translates to:
+  /// **'The source website alias is empty'**
+  String get migration_issue_sourceAliasMissing;
+
+  /// Source website detail unavailable
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot read the source website config'**
+  String get migration_issue_sourceDetailUnavailable;
+
+  /// Target runtime missing
+  ///
+  /// In en, this message translates to:
+  /// **'Target runtime {name} is not installed'**
+  String migration_issue_targetRuntimeMissing(String name);
+
+  /// Source website runtime unknown
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot determine the source website runtime'**
+  String get migration_issue_sourceRuntimeUnknown;
+
+  /// Source website app unknown
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot determine the source website app'**
+  String get migration_issue_sourceAppUnknown;
+
+  /// Target website group missing
+  ///
+  /// In en, this message translates to:
+  /// **'The target website group is unavailable'**
+  String get migration_issue_targetGroupMissing;
+
+  /// Website type unsupported
+  ///
+  /// In en, this message translates to:
+  /// **'Website type {type} is not supported'**
+  String migration_issue_websiteTypeUnsupported(String type);
+
+  /// Deployment website unsupported
+  ///
+  /// In en, this message translates to:
+  /// **'Deployment websites are not supported yet because app IDs are not remapped'**
+  String get migration_issue_websiteDeploymentUnsupported;
+
+  /// Runtime website unsupported
+  ///
+  /// In en, this message translates to:
+  /// **'Runtime websites are not supported yet because runtime IDs are not remapped'**
+  String get migration_issue_websiteRuntimeUnsupported;
+
+  /// Website database unsupported
+  ///
+  /// In en, this message translates to:
+  /// **'Websites with a linked database are not supported yet because database IDs are not remapped'**
+  String get migration_issue_websiteDatabaseUnsupported;
+
+  /// Website SSL unsupported
+  ///
+  /// In en, this message translates to:
+  /// **'HTTPS websites are not supported yet because SSL certificates are not transferred'**
+  String get migration_issue_websiteSslUnsupported;
+
+  /// Source container name missing
+  ///
+  /// In en, this message translates to:
+  /// **'The source container name is empty'**
+  String get migration_issue_sourceNameMissing;
+
+  /// App container unsupported
+  ///
+  /// In en, this message translates to:
+  /// **'Containers created by apps cannot be migrated as containers'**
+  String get migration_issue_sourceAppContainerUnsupported;
+
+  /// Compose container unsupported
+  ///
+  /// In en, this message translates to:
+  /// **'Containers created by Compose cannot be migrated as containers'**
+  String get migration_issue_sourceComposeContainerUnsupported;
+
+  /// Target website name conflict
+  ///
+  /// In en, this message translates to:
+  /// **'Target already has a website named {name}; advanced mode deletes it first'**
+  String migration_issue_targetWebsiteNameConflict(String name);
+
+  /// Target container name conflict
+  ///
+  /// In en, this message translates to:
+  /// **'Target already has a container named {name}; advanced mode replaces it'**
+  String migration_issue_targetContainerNameConflict(String name);
+
+  /// Target app container conflict
+  ///
+  /// In en, this message translates to:
+  /// **'Target container {name} belongs to an app and cannot be replaced'**
+  String migration_issue_targetAppContainerConflict(String name);
+
+  /// Target compose container conflict
+  ///
+  /// In en, this message translates to:
+  /// **'Target container {name} belongs to a Compose project and cannot be replaced'**
+  String migration_issue_targetComposeContainerConflict(String name);
+
+  /// Website advanced mode hint
+  ///
+  /// In en, this message translates to:
+  /// **'Allows deleting a conflicting target website before restoring it.'**
+  String get migration_websiteAdvancedHint;
+
+  /// Container advanced mode hint
+  ///
+  /// In en, this message translates to:
+  /// **'Allows replacing a conflicting target container.'**
+  String get migration_containerAdvancedHint;
+
+  /// Website advanced mode confirmation
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced mode may delete an existing target website with the same alias before restoring. Continue?'**
+  String get migration_websiteAdvancedConfirmBody;
+
+  /// Container advanced mode confirmation
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced mode may replace an existing target container with the same name. Continue?'**
+  String get migration_containerAdvancedConfirmBody;
+
+  /// Website consistency hint
+  ///
+  /// In en, this message translates to:
+  /// **'Stops the source website during backup, then starts it again. This briefly interrupts the source service.'**
+  String get migration_websiteConsistencyHint;
+
+  /// Container consistency hint
+  ///
+  /// In en, this message translates to:
+  /// **'Stops the source container during backup, then starts it again. This briefly interrupts the source service.'**
+  String get migration_containerConsistencyHint;
+
+  /// Website consistency confirmation
+  ///
+  /// In en, this message translates to:
+  /// **'Consistency mode will stop the selected source websites during backup and start them again afterward. Continue?'**
+  String get migration_websiteConsistencyConfirmBody;
+
+  /// Container consistency confirmation
+  ///
+  /// In en, this message translates to:
+  /// **'Consistency mode will stop the selected source containers during backup and start them again afterward. Continue?'**
+  String get migration_containerConsistencyConfirmBody;
+
+  /// Website migration confirmation
+  ///
+  /// In en, this message translates to:
+  /// **'Selected websites will be created on the target, then backed up and restored.'**
+  String get migration_websiteConfirmBody;
+
+  /// Container migration confirmation
+  ///
+  /// In en, this message translates to:
+  /// **'Selected containers will be backed up and restored on the target.'**
+  String get migration_containerConfirmBody;
+
+  /// Website no selection
+  ///
+  /// In en, this message translates to:
+  /// **'Select at least one runnable website'**
+  String get migration_websiteNoSelection;
+
+  /// Container no selection
+  ///
+  /// In en, this message translates to:
+  /// **'Select at least one runnable container'**
+  String get migration_containerNoSelection;
 }
 
 class _AppLocalizationsDelegate

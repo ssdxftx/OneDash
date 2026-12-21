@@ -20,6 +20,12 @@ class AppInstalledDto {
     required this.container,
     required this.serviceName,
     this.sortOrder = 0,
+    this.linkDB = false,
+    this.resourceKeys = const [],
+    this.env = const {},
+    this.isEdit = false,
+    this.webUI = '',
+    this.dockerCompose = '',
   });
 
   final int id;
@@ -42,6 +48,12 @@ class AppInstalledDto {
   final String container;
   final String serviceName;
   final int sortOrder;
+  final bool linkDB;
+  final List<String> resourceKeys;
+  final Map<String, String> env;
+  final bool isEdit;
+  final String webUI;
+  final String dockerCompose;
 
   String get displayName => appName.isNotEmpty ? appName : name;
 
@@ -67,6 +79,12 @@ class AppInstalledDto {
       container: container,
       serviceName: serviceName,
       sortOrder: sortOrder,
+      linkDB: linkDB,
+      resourceKeys: resourceKeys,
+      env: env,
+      isEdit: isEdit,
+      webUI: webUI,
+      dockerCompose: dockerCompose,
     );
   }
 
@@ -100,6 +118,21 @@ class AppInstalledDto {
       container: json['container'] as String? ?? '',
       serviceName: serviceName,
       sortOrder: json['sortOrder'] as int? ?? 0,
+      linkDB: json['linkDB'] == true || json['linkDB'] == 'true',
+      resourceKeys:
+          (json['resourceKeys'] as List?)
+              ?.map((item) => item.toString())
+              .toList(growable: false) ??
+          const [],
+      env: _parseStringMap(json['env']),
+      isEdit: json['isEdit'] as bool? ?? false,
+      webUI: json['webUI'] as String? ?? '',
+      dockerCompose: json['dockerCompose'] as String? ?? '',
     );
+  }
+
+  static Map<String, String> _parseStringMap(Object? value) {
+    if (value is! Map) return const {};
+    return value.map((key, item) => MapEntry(key.toString(), item.toString()));
   }
 }

@@ -9362,4 +9362,401 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get websites_dnsNoRecords => '没有 DNS 解析记录';
+
+  @override
+  String get more_migration => '应用迁移';
+
+  @override
+  String get more_migrationSubtitle => '在面板之间迁移应用和关联数据';
+
+  @override
+  String get overview_migrate => '迁移应用';
+
+  @override
+  String get migration_title => '应用迁移';
+
+  @override
+  String get migration_subtitle => '在面板之间迁移应用和关联数据';
+
+  @override
+  String get migration_sourceServer => '源面板';
+
+  @override
+  String get migration_targetServer => '目标面板';
+
+  @override
+  String get migration_targetHint => '选择目标面板';
+
+  @override
+  String get migration_scan => '扫描应用';
+
+  @override
+  String get migration_rescan => '重新扫描';
+
+  @override
+  String get migration_scanning => '正在扫描应用...';
+
+  @override
+  String get migration_selectAll => '全选可迁移';
+
+  @override
+  String migration_selectedCount(int count) {
+    return '已选择 $count 个';
+  }
+
+  @override
+  String get migration_run => '开始迁移';
+
+  @override
+  String get migration_running => '正在迁移...';
+
+  @override
+  String get migration_noApps => '没有找到已安装应用';
+
+  @override
+  String get migration_noTarget => '请选择目标面板后扫描';
+
+  @override
+  String migration_planSummary(int ready, int blocked) {
+    return '$ready 个可迁移，$blocked 个受阻';
+  }
+
+  @override
+  String get migration_appPath => '应用文件';
+
+  @override
+  String get migration_databases => '关联数据库';
+
+  @override
+  String get migration_redis => 'Redis';
+
+  @override
+  String get migration_externalVolumes => '外部卷';
+
+  @override
+  String get migration_stage_installingTarget => '正在安装目标应用';
+
+  @override
+  String get migration_stage_installingTargetDatabase => '正在安装目标数据库服务';
+
+  @override
+  String get migration_stage_backingUp => '正在备份源应用';
+
+  @override
+  String get migration_stage_backingUpTargetDatabase => '正在备份目标数据库';
+
+  @override
+  String get migration_stage_downloading => '正在下载备份';
+
+  @override
+  String get migration_stage_uploading => '正在上传备份到目标';
+
+  @override
+  String get migration_stage_recovering => '正在恢复目标应用';
+
+  @override
+  String get migration_stage_verifying => '正在校验目标应用';
+
+  @override
+  String get migration_stage_cleaning => '正在清理';
+
+  @override
+  String get migration_stage_done => '已完成';
+
+  @override
+  String get migration_stage_failed => '失败';
+
+  @override
+  String get migration_completed => '迁移完成';
+
+  @override
+  String get migration_failed => '迁移失败';
+
+  @override
+  String get migration_confirmTitle => '开始迁移？';
+
+  @override
+  String get migration_confirmBody =>
+      '选中的应用会先在目标面板安装，然后备份源数据并恢复。不会覆盖目标面板已有的应用。';
+
+  @override
+  String get migration_advanced => '高级模式';
+
+  @override
+  String get migration_advancedHint =>
+      '允许跨版本迁移、处理目标端口冲突、自动安装缺失的目标数据库服务、在覆盖同名目标数据库前自动备份目标数据库，并替换目标同名应用（保留其数据库用于备份和恢复）。';
+
+  @override
+  String get migration_advancedConfirmBody =>
+      '高级模式可能调整目标端口、自动安装缺失的目标数据库服务、覆盖目标面板已有的数据库，并卸载目标同名应用（保留其数据库用于备份和恢复）。OneDash 会先备份目标数据库。是否继续？';
+
+  @override
+  String get migration_consistency => '一致性模式';
+
+  @override
+  String get migration_consistencyHint => '备份期间停止源应用，备份完成后立即重新启动。源服务会短暂中断。';
+
+  @override
+  String get migration_consistencyConfirmBody =>
+      '一致性模式会在备份期间停止所选源应用，并在备份后重新启动。是否继续？';
+
+  @override
+  String get migration_cancel => '取消';
+
+  @override
+  String get migration_issues => '问题';
+
+  @override
+  String get migration_ready => '可迁移';
+
+  @override
+  String get migration_blocked => '受阻';
+
+  @override
+  String get migration_targetRequired => '请先选择目标面板';
+
+  @override
+  String get migration_noSelection => '请至少选择一个可迁移应用';
+
+  @override
+  String migration_issue_targetAppMissing(String app) {
+    return '目标应用商店没有 $app';
+  }
+
+  @override
+  String migration_issue_versionMismatch(String version) {
+    return '目标应用商店没有版本 $version';
+  }
+
+  @override
+  String migration_issue_targetNameConflict(String name) {
+    return '目标面板已有同名应用 $name，高级模式会先卸载它并保留数据库';
+  }
+
+  @override
+  String get migration_issue_sourceInfoUnavailable => '无法读取源应用配置';
+
+  @override
+  String get migration_issue_sourceParamsUnavailable => '无法读取源应用参数';
+
+  @override
+  String get migration_issue_targetInstallConfigMissing => '无法读取目标安装配置';
+
+  @override
+  String migration_issue_missingRequiredParam(String name) {
+    return '缺少必填参数 $name';
+  }
+
+  @override
+  String migration_issue_targetDatabaseMissing(String name) {
+    return '目标面板未安装数据库服务 $name，高级模式可自动安装';
+  }
+
+  @override
+  String migration_issue_targetDatabaseInstallUnavailable(String name) {
+    return '无法自动安装目标数据库服务 $name';
+  }
+
+  @override
+  String migration_issue_targetDatabaseConflict(String name) {
+    return '目标数据库 $name 已存在，高级模式会先备份再覆盖';
+  }
+
+  @override
+  String migration_issue_targetDatabaseCheckFailed(String name) {
+    return '无法检查目标数据库 $name，为安全起见已阻断迁移';
+  }
+
+  @override
+  String get migration_issue_targetRedisMissing => '目标面板未安装 Redis 服务';
+
+  @override
+  String get migration_issue_databaseServerUnsupported => '数据库服务应用不能作为普通应用迁移';
+
+  @override
+  String migration_issue_externalDatabaseUnsupported(String name) {
+    return '数据库配置 $name 未关联到该应用，外部数据库不会迁移';
+  }
+
+  @override
+  String get migration_issue_sourceDatabaseNameMissing =>
+      '源应用声明了已链接数据库，但缺少数据库名';
+
+  @override
+  String get migration_issue_hostNetworkUnsupported => '第一阶段迁移不支持 host 网络模式';
+
+  @override
+  String get migration_issue_gpuUnsupported => '第一阶段迁移不支持 GPU 应用';
+
+  @override
+  String get migration_issue_customComposeUnsupported =>
+      '第一阶段迁移不支持自定义 Compose 文件';
+
+  @override
+  String get migration_issue_externalVolumesMayBeSkipped => '备份不包含外部卷';
+
+  @override
+  String get migration_issue_redisDataNotBackedUp => '应用备份不包含 Redis 数据';
+
+  @override
+  String migration_issue_portConflict(String port) {
+    return '目标面板端口 $port 已被占用';
+  }
+
+  @override
+  String get migration_issue_unknown => '迁移预检问题';
+
+  @override
+  String get more_websiteMigration => '网站迁移';
+
+  @override
+  String get more_websiteMigrationSubtitle => '在两个面板之间迁移网站及其文件';
+
+  @override
+  String get more_containerMigration => '容器迁移';
+
+  @override
+  String get more_containerMigrationSubtitle => '在两个面板之间迁移独立容器';
+
+  @override
+  String get migration_websiteTitle => '网站迁移';
+
+  @override
+  String get migration_websiteSubtitle => '在两个面板之间迁移网站及其文件';
+
+  @override
+  String get migration_containerTitle => '容器迁移';
+
+  @override
+  String get migration_containerSubtitle => '在两个面板之间迁移独立容器';
+
+  @override
+  String get migration_scanWebsites => '扫描网站';
+
+  @override
+  String get migration_scanningWebsites => '正在扫描网站...';
+
+  @override
+  String get migration_scanContainers => '扫描容器';
+
+  @override
+  String get migration_scanningContainers => '正在扫描容器...';
+
+  @override
+  String get migration_noWebsites => '未发现网站';
+
+  @override
+  String get migration_noContainers => '未发现独立容器';
+
+  @override
+  String get migration_issue_sourceAliasMissing => '源网站别名为空';
+
+  @override
+  String get migration_issue_sourceDetailUnavailable => '无法读取源网站配置';
+
+  @override
+  String migration_issue_targetRuntimeMissing(String name) {
+    return '目标面板未安装运行时 $name';
+  }
+
+  @override
+  String get migration_issue_sourceRuntimeUnknown => '无法确定源网站运行时';
+
+  @override
+  String get migration_issue_sourceAppUnknown => '无法确定源网站应用';
+
+  @override
+  String get migration_issue_targetGroupMissing => '目标面板网站分组不可用';
+
+  @override
+  String migration_issue_websiteTypeUnsupported(String type) {
+    return '不支持网站类型 $type';
+  }
+
+  @override
+  String get migration_issue_websiteDeploymentUnsupported =>
+      '暂不支持部署网站，因为应用 ID 尚未重映射';
+
+  @override
+  String get migration_issue_websiteRuntimeUnsupported =>
+      '暂不支持运行时网站，因为运行时 ID 尚未重映射';
+
+  @override
+  String get migration_issue_websiteDatabaseUnsupported =>
+      '暂不支持带关联数据库的网站，因为数据库 ID 尚未重映射';
+
+  @override
+  String get migration_issue_websiteSslUnsupported =>
+      '暂不支持 HTTPS 网站，因为 SSL 证书尚未迁移';
+
+  @override
+  String get migration_issue_sourceNameMissing => '源容器名称为空';
+
+  @override
+  String get migration_issue_sourceAppContainerUnsupported => '应用创建的容器不能作为容器迁移';
+
+  @override
+  String get migration_issue_sourceComposeContainerUnsupported =>
+      'Compose 创建的容器不能作为容器迁移';
+
+  @override
+  String migration_issue_targetWebsiteNameConflict(String name) {
+    return '目标面板已存在网站 $name；高级模式会先删除它';
+  }
+
+  @override
+  String migration_issue_targetContainerNameConflict(String name) {
+    return '目标面板已存在容器 $name；高级模式会替换它';
+  }
+
+  @override
+  String migration_issue_targetAppContainerConflict(String name) {
+    return '目标容器 $name 属于应用，不能替换';
+  }
+
+  @override
+  String migration_issue_targetComposeContainerConflict(String name) {
+    return '目标容器 $name 属于 Compose 项目，不能替换';
+  }
+
+  @override
+  String get migration_websiteAdvancedHint => '允许在恢复前删除目标面板中同名的网站。';
+
+  @override
+  String get migration_containerAdvancedHint => '允许替换目标面板中同名的容器。';
+
+  @override
+  String get migration_websiteAdvancedConfirmBody =>
+      '高级模式可能会在恢复前删除目标面板中同名的网站。继续？';
+
+  @override
+  String get migration_containerAdvancedConfirmBody =>
+      '高级模式可能会替换目标面板中同名的容器。继续？';
+
+  @override
+  String get migration_websiteConsistencyHint => '备份期间停止源网站，完成后重新启动。会短暂中断源服务。';
+
+  @override
+  String get migration_containerConsistencyHint =>
+      '备份期间停止源容器，完成后重新启动。会短暂中断源服务。';
+
+  @override
+  String get migration_websiteConsistencyConfirmBody =>
+      '一致性模式会在备份期间停止选中的源网站，完成后重新启动。继续？';
+
+  @override
+  String get migration_containerConsistencyConfirmBody =>
+      '一致性模式会在备份期间停止选中的源容器，完成后重新启动。继续？';
+
+  @override
+  String get migration_websiteConfirmBody => '选中的网站会在目标面板创建，然后执行备份和恢复。';
+
+  @override
+  String get migration_containerConfirmBody => '选中的容器会在目标面板执行备份和恢复。';
+
+  @override
+  String get migration_websiteNoSelection => '请至少选择一个可迁移的网站';
+
+  @override
+  String get migration_containerNoSelection => '请至少选择一个可迁移的容器';
 }

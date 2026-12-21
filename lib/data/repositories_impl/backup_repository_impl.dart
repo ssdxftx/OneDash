@@ -50,18 +50,22 @@ class BackupRepositoryImpl implements BackupRepository {
   }) => _backupApi.updateRecordDescription(id: id, description: description);
 
   @override
-  Future<void> backupApp({
+  Future<BackupRecordDto?> backupApp({
     required String name,
     required String detailName,
     required String secret,
     required String taskID,
     required String description,
+    bool isImmediate = false,
+    Duration? timeout,
   }) => _backupApi.backupApp(
     name: name,
     detailName: detailName,
     secret: secret,
     taskID: taskID,
     description: description,
+    isImmediate: isImmediate,
+    timeout: timeout,
   );
 
   @override
@@ -89,7 +93,7 @@ class BackupRepositoryImpl implements BackupRepository {
     required String file,
     required String secret,
     required String taskID,
-    required int backupRecordID,
+    int backupRecordID = 0,
   }) => _backupApi.recoverApp(
     downloadAccountID: downloadAccountID,
     name: name,
@@ -168,10 +172,12 @@ class BackupRepositoryImpl implements BackupRepository {
     required int downloadAccountID,
     required String fileDir,
     required String fileName,
+    Duration? timeout,
   }) => _backupApi.downloadRecord(
     downloadAccountID: downloadAccountID,
     fileDir: fileDir,
     fileName: fileName,
+    timeout: timeout,
   );
 
   @override

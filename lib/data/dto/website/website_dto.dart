@@ -24,6 +24,12 @@ class WebsiteDto {
     this.favorite = false,
     this.sortOrder = 0,
     this.sslDomainMismatch = false,
+    this.alias = '',
+    this.appInstallId = 0,
+    this.runtimeId = 0,
+    this.appName = '',
+    this.webSiteGroupId = 0,
+    this.ipv6 = false,
   });
 
   final int id;
@@ -49,6 +55,12 @@ class WebsiteDto {
   final bool favorite;
   final int sortOrder;
   final bool sslDomainMismatch;
+  final String alias;
+  final int appInstallId;
+  final int runtimeId;
+  final String appName;
+  final int webSiteGroupId;
+  final bool ipv6;
 
   factory WebsiteDto.fromJson(Map<String, dynamic> json) {
     return WebsiteDto(
@@ -75,6 +87,12 @@ class WebsiteDto {
       favorite: json['favorite'] as bool? ?? false,
       sortOrder: json['sortOrder'] as int? ?? 0,
       sslDomainMismatch: json['sslDomainMismatch'] as bool? ?? false,
+      alias: json['alias'] as String? ?? '',
+      appInstallId: (json['appInstallId'] as num?)?.toInt() ?? 0,
+      runtimeId: (json['runtimeId'] as num?)?.toInt() ?? 0,
+      appName: json['appName'] as String? ?? '',
+      webSiteGroupId: (json['webSiteGroupId'] as num?)?.toInt() ?? 0,
+      ipv6: json['IPV6'] as bool? ?? false,
     );
   }
 }

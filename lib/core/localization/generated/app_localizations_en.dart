@@ -9564,4 +9564,432 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get websites_dnsNoRecords => 'No DNS records found';
+
+  @override
+  String get more_migration => 'App migration';
+
+  @override
+  String get more_migrationSubtitle =>
+      'Move apps and linked data between panels';
+
+  @override
+  String get overview_migrate => 'Migrate apps';
+
+  @override
+  String get migration_title => 'App migration';
+
+  @override
+  String get migration_subtitle => 'Move apps and linked data between panels';
+
+  @override
+  String get migration_sourceServer => 'Source server';
+
+  @override
+  String get migration_targetServer => 'Target server';
+
+  @override
+  String get migration_targetHint => 'Select a target server';
+
+  @override
+  String get migration_scan => 'Scan apps';
+
+  @override
+  String get migration_rescan => 'Rescan';
+
+  @override
+  String get migration_scanning => 'Scanning apps...';
+
+  @override
+  String get migration_selectAll => 'Select all runnable';
+
+  @override
+  String migration_selectedCount(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String get migration_run => 'Start migration';
+
+  @override
+  String get migration_running => 'Migrating...';
+
+  @override
+  String get migration_noApps => 'No installed apps found';
+
+  @override
+  String get migration_noTarget => 'Select a target server to scan';
+
+  @override
+  String migration_planSummary(int ready, int blocked) {
+    return '$ready ready, $blocked blocked';
+  }
+
+  @override
+  String get migration_appPath => 'App files';
+
+  @override
+  String get migration_databases => 'Linked databases';
+
+  @override
+  String get migration_redis => 'Redis';
+
+  @override
+  String get migration_externalVolumes => 'External volumes';
+
+  @override
+  String get migration_stage_installingTarget => 'Installing target app';
+
+  @override
+  String get migration_stage_installingTargetDatabase =>
+      'Installing target database service';
+
+  @override
+  String get migration_stage_backingUp => 'Backing up source app';
+
+  @override
+  String get migration_stage_backingUpTargetDatabase =>
+      'Backing up target database';
+
+  @override
+  String get migration_stage_downloading => 'Downloading backup';
+
+  @override
+  String get migration_stage_uploading => 'Uploading backup to target';
+
+  @override
+  String get migration_stage_recovering => 'Restoring target app';
+
+  @override
+  String get migration_stage_verifying => 'Verifying target app';
+
+  @override
+  String get migration_stage_cleaning => 'Cleaning up';
+
+  @override
+  String get migration_stage_done => 'Done';
+
+  @override
+  String get migration_stage_failed => 'Failed';
+
+  @override
+  String get migration_completed => 'Migration completed';
+
+  @override
+  String get migration_failed => 'Migration failed';
+
+  @override
+  String get migration_confirmTitle => 'Start migration?';
+
+  @override
+  String get migration_confirmBody =>
+      'The selected apps will be installed on the target server, then source data will be backed up and restored. Existing target apps are never overwritten.';
+
+  @override
+  String get migration_advanced => 'Advanced mode';
+
+  @override
+  String get migration_advancedHint =>
+      'Allows cross-version migration, target port conflicts, automatic installation of a missing target database service, automatic backup of an existing target database before overwriting it, and replacement of a conflicting target app (its database is kept for backup and restore).';
+
+  @override
+  String get migration_advancedConfirmBody =>
+      'Advanced mode may change the target port, install a missing target database service, overwrite an existing target database, and uninstall a conflicting target app while keeping its database for backup and restore. OneDash will back up the target database first. Continue?';
+
+  @override
+  String get migration_consistency => 'Consistency mode';
+
+  @override
+  String get migration_consistencyHint =>
+      'Stops the source app while its backup is created, then starts it again. This briefly interrupts the source service.';
+
+  @override
+  String get migration_consistencyConfirmBody =>
+      'Consistency mode will stop the selected source apps during backup and start them again afterward. Continue?';
+
+  @override
+  String get migration_cancel => 'Cancel';
+
+  @override
+  String get migration_issues => 'Issues';
+
+  @override
+  String get migration_ready => 'Ready';
+
+  @override
+  String get migration_blocked => 'Blocked';
+
+  @override
+  String get migration_targetRequired => 'Select a target server first';
+
+  @override
+  String get migration_noSelection => 'Select at least one runnable app';
+
+  @override
+  String migration_issue_targetAppMissing(String app) {
+    return 'Target app store has no $app';
+  }
+
+  @override
+  String migration_issue_versionMismatch(String version) {
+    return 'Target app store has no version $version';
+  }
+
+  @override
+  String migration_issue_targetNameConflict(String name) {
+    return 'Target already has an app named $name; advanced mode will uninstall it first and keep its database';
+  }
+
+  @override
+  String get migration_issue_sourceInfoUnavailable =>
+      'Cannot read source app config';
+
+  @override
+  String get migration_issue_sourceParamsUnavailable =>
+      'Cannot read source app parameters';
+
+  @override
+  String get migration_issue_targetInstallConfigMissing =>
+      'Cannot read target install config';
+
+  @override
+  String migration_issue_missingRequiredParam(String name) {
+    return 'Missing required parameter $name';
+  }
+
+  @override
+  String migration_issue_targetDatabaseMissing(String name) {
+    return 'Target database service $name is not installed; advanced mode can install it automatically';
+  }
+
+  @override
+  String migration_issue_targetDatabaseInstallUnavailable(String name) {
+    return 'Target database service $name cannot be installed automatically';
+  }
+
+  @override
+  String migration_issue_targetDatabaseConflict(String name) {
+    return 'Target database $name already exists; advanced mode backs it up before overwriting';
+  }
+
+  @override
+  String migration_issue_targetDatabaseCheckFailed(String name) {
+    return 'Could not verify target database $name; migration is blocked for safety';
+  }
+
+  @override
+  String get migration_issue_targetRedisMissing =>
+      'Target Redis service is not installed';
+
+  @override
+  String get migration_issue_databaseServerUnsupported =>
+      'Database server apps cannot be migrated as apps';
+
+  @override
+  String migration_issue_externalDatabaseUnsupported(String name) {
+    return 'Database config $name is not linked to this app; external databases are not migrated';
+  }
+
+  @override
+  String get migration_issue_sourceDatabaseNameMissing =>
+      'The source app reports a linked database but its database name is missing';
+
+  @override
+  String get migration_issue_hostNetworkUnsupported =>
+      'Host network mode is not supported by Phase 1 migration';
+
+  @override
+  String get migration_issue_gpuUnsupported =>
+      'GPU apps are not supported by Phase 1 migration';
+
+  @override
+  String get migration_issue_customComposeUnsupported =>
+      'Customized Compose files are not supported by Phase 1 migration';
+
+  @override
+  String get migration_issue_externalVolumesMayBeSkipped =>
+      'External volumes are not included in the backup';
+
+  @override
+  String get migration_issue_redisDataNotBackedUp =>
+      'Redis data is not included in the app backup';
+
+  @override
+  String migration_issue_portConflict(String port) {
+    return 'Port $port is already in use on the target';
+  }
+
+  @override
+  String get migration_issue_unknown => 'Migration precheck issue';
+
+  @override
+  String get more_websiteMigration => 'Website migration';
+
+  @override
+  String get more_websiteMigrationSubtitle =>
+      'Move websites and their files between panels';
+
+  @override
+  String get more_containerMigration => 'Container migration';
+
+  @override
+  String get more_containerMigrationSubtitle =>
+      'Move standalone containers between panels';
+
+  @override
+  String get migration_websiteTitle => 'Website migration';
+
+  @override
+  String get migration_websiteSubtitle =>
+      'Move websites and their files between panels';
+
+  @override
+  String get migration_containerTitle => 'Container migration';
+
+  @override
+  String get migration_containerSubtitle =>
+      'Move standalone containers between panels';
+
+  @override
+  String get migration_scanWebsites => 'Scan websites';
+
+  @override
+  String get migration_scanningWebsites => 'Scanning websites...';
+
+  @override
+  String get migration_scanContainers => 'Scan containers';
+
+  @override
+  String get migration_scanningContainers => 'Scanning containers...';
+
+  @override
+  String get migration_noWebsites => 'No websites found';
+
+  @override
+  String get migration_noContainers => 'No standalone containers found';
+
+  @override
+  String get migration_issue_sourceAliasMissing =>
+      'The source website alias is empty';
+
+  @override
+  String get migration_issue_sourceDetailUnavailable =>
+      'Cannot read the source website config';
+
+  @override
+  String migration_issue_targetRuntimeMissing(String name) {
+    return 'Target runtime $name is not installed';
+  }
+
+  @override
+  String get migration_issue_sourceRuntimeUnknown =>
+      'Cannot determine the source website runtime';
+
+  @override
+  String get migration_issue_sourceAppUnknown =>
+      'Cannot determine the source website app';
+
+  @override
+  String get migration_issue_targetGroupMissing =>
+      'The target website group is unavailable';
+
+  @override
+  String migration_issue_websiteTypeUnsupported(String type) {
+    return 'Website type $type is not supported';
+  }
+
+  @override
+  String get migration_issue_websiteDeploymentUnsupported =>
+      'Deployment websites are not supported yet because app IDs are not remapped';
+
+  @override
+  String get migration_issue_websiteRuntimeUnsupported =>
+      'Runtime websites are not supported yet because runtime IDs are not remapped';
+
+  @override
+  String get migration_issue_websiteDatabaseUnsupported =>
+      'Websites with a linked database are not supported yet because database IDs are not remapped';
+
+  @override
+  String get migration_issue_websiteSslUnsupported =>
+      'HTTPS websites are not supported yet because SSL certificates are not transferred';
+
+  @override
+  String get migration_issue_sourceNameMissing =>
+      'The source container name is empty';
+
+  @override
+  String get migration_issue_sourceAppContainerUnsupported =>
+      'Containers created by apps cannot be migrated as containers';
+
+  @override
+  String get migration_issue_sourceComposeContainerUnsupported =>
+      'Containers created by Compose cannot be migrated as containers';
+
+  @override
+  String migration_issue_targetWebsiteNameConflict(String name) {
+    return 'Target already has a website named $name; advanced mode deletes it first';
+  }
+
+  @override
+  String migration_issue_targetContainerNameConflict(String name) {
+    return 'Target already has a container named $name; advanced mode replaces it';
+  }
+
+  @override
+  String migration_issue_targetAppContainerConflict(String name) {
+    return 'Target container $name belongs to an app and cannot be replaced';
+  }
+
+  @override
+  String migration_issue_targetComposeContainerConflict(String name) {
+    return 'Target container $name belongs to a Compose project and cannot be replaced';
+  }
+
+  @override
+  String get migration_websiteAdvancedHint =>
+      'Allows deleting a conflicting target website before restoring it.';
+
+  @override
+  String get migration_containerAdvancedHint =>
+      'Allows replacing a conflicting target container.';
+
+  @override
+  String get migration_websiteAdvancedConfirmBody =>
+      'Advanced mode may delete an existing target website with the same alias before restoring. Continue?';
+
+  @override
+  String get migration_containerAdvancedConfirmBody =>
+      'Advanced mode may replace an existing target container with the same name. Continue?';
+
+  @override
+  String get migration_websiteConsistencyHint =>
+      'Stops the source website during backup, then starts it again. This briefly interrupts the source service.';
+
+  @override
+  String get migration_containerConsistencyHint =>
+      'Stops the source container during backup, then starts it again. This briefly interrupts the source service.';
+
+  @override
+  String get migration_websiteConsistencyConfirmBody =>
+      'Consistency mode will stop the selected source websites during backup and start them again afterward. Continue?';
+
+  @override
+  String get migration_containerConsistencyConfirmBody =>
+      'Consistency mode will stop the selected source containers during backup and start them again afterward. Continue?';
+
+  @override
+  String get migration_websiteConfirmBody =>
+      'Selected websites will be created on the target, then backed up and restored.';
+
+  @override
+  String get migration_containerConfirmBody =>
+      'Selected containers will be backed up and restored on the target.';
+
+  @override
+  String get migration_websiteNoSelection =>
+      'Select at least one runnable website';
+
+  @override
+  String get migration_containerNoSelection =>
+      'Select at least one runnable container';
 }

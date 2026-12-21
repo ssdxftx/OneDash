@@ -12,6 +12,13 @@ class BackupRecordDto {
     required this.message,
     required this.description,
     required this.size,
+    this.from = '',
+    this.cronjobID = 0,
+    this.sourceAccountIDs = '',
+    this.type = '',
+    this.name = '',
+    this.detailName = '',
+    this.args = const [],
   });
 
   final int id;
@@ -26,6 +33,13 @@ class BackupRecordDto {
   final String message;
   final String description;
   final int size;
+  final String from;
+  final int cronjobID;
+  final String sourceAccountIDs;
+  final String type;
+  final String name;
+  final String detailName;
+  final List<String> args;
 
   String get filePath {
     final dir = fileDir.replaceAll(RegExp(r'/+$'), '');
@@ -47,6 +61,13 @@ class BackupRecordDto {
       message: message,
       description: description,
       size: size ?? this.size,
+      from: from,
+      cronjobID: cronjobID,
+      sourceAccountIDs: sourceAccountIDs,
+      type: type,
+      name: name,
+      detailName: detailName,
+      args: args,
     );
   }
 
@@ -64,6 +85,17 @@ class BackupRecordDto {
       message: json['message'] as String? ?? '',
       description: json['description'] as String? ?? '',
       size: 0,
+      from: json['from'] as String? ?? '',
+      cronjobID: (json['cronjobID'] as num?)?.toInt() ?? 0,
+      sourceAccountIDs: json['sourceAccountIDs'] as String? ?? '',
+      type: json['type'] as String? ?? '',
+      name: json['name'] as String? ?? '',
+      detailName: json['detailName'] as String? ?? '',
+      args:
+          (json['args'] as List?)
+              ?.map((item) => item.toString())
+              .toList(growable: false) ??
+          const [],
     );
   }
 }

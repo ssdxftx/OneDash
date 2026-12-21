@@ -2353,7 +2353,9 @@ void main() {
       '/api/v2/websites/dns/record',
     ]);
     expect(adapter.bodies[0], {'id': 3, 'favorite': true});
-    expect(adapter.bodies[1], {'ids': [3, 1]});
+    expect(adapter.bodies[1], {
+      'ids': [3, 1],
+    });
     expect(adapter.bodies[2], {'accountId': 9});
     expect(adapter.bodies[3], {
       'accountId': 9,
@@ -2437,27 +2439,30 @@ void main() {
     expect(adapter.bodies[1]['destination'], '10.0.0.0/8');
   });
 
-  test('internal terminal session wrappers use the control-plane API', () async {
-    final api = HostApi(client);
-    adapter.responseData = <String, dynamic>{'apiKeyLeaseVersion': 1};
-    final capabilities = await api.getTerminalCapabilities();
-    await api.revokeTerminalSessions(
-      scope: 'auth_session',
-      userId: 'user-1',
-      authSessionId: 'session-1',
-    );
-    expect(capabilities.apiKeyLeaseVersion, 1);
-    expect(adapter.paths, [
-      '/api/v2/internal/terminal/capabilities',
-      '/api/v2/internal/terminal/sessions/revoke',
-    ]);
-    expect(adapter.bodies[0], isEmpty);
-    expect(adapter.bodies[1], {
-      'scope': 'auth_session',
-      'userId': 'user-1',
-      'authSessionId': 'session-1',
-    });
-  });
+  test(
+    'internal terminal session wrappers use the control-plane API',
+    () async {
+      final api = HostApi(client);
+      adapter.responseData = <String, dynamic>{'apiKeyLeaseVersion': 1};
+      final capabilities = await api.getTerminalCapabilities();
+      await api.revokeTerminalSessions(
+        scope: 'auth_session',
+        userId: 'user-1',
+        authSessionId: 'session-1',
+      );
+      expect(capabilities.apiKeyLeaseVersion, 1);
+      expect(adapter.paths, [
+        '/api/v2/internal/terminal/capabilities',
+        '/api/v2/internal/terminal/sessions/revoke',
+      ]);
+      expect(adapter.bodies[0], isEmpty);
+      expect(adapter.bodies[1], {
+        'scope': 'auth_session',
+        'userId': 'user-1',
+        'authSessionId': 'session-1',
+      });
+    },
+  );
 
   test('AI, cronjob and share resolve use v2.6.1 contracts', () async {
     final ai = AiApi(client);
@@ -2477,5 +2482,32 @@ void main() {
     ]);
     expect(adapter.bodies[1], {'id': 5, 'description': 'local model'});
     expect(adapter.bodies[3], {'path': '/srv/link'});
+  });
+
+  test('app migration backup requests an immediate backup record', () async {
+    adapter.responseData = <String, dynamic>{
+      'id': 11,
+      'status': 'Success',
+      'fileDir': 'app/wordpress',
+      'fileName': 'wordpress.tar.gz',
+      'downloadAccountID': 1,
+      'type': 'app',
+      'name': 'wordpress',
+      'detailName': 'wordpress',
+    };
+    final record = await BackupApi(client).backupApp(
+      name: 'wordpress',
+      detailName: 'wordpress',
+      secret: '',
+      taskID: 'task-1',
+      description: 'migration',
+      isImmediate: true,
+      timeout: const Duration(minutes: 10),
+    );
+    expect(record?.status, 'Success');
+    expect(adapter.paths.single, '/api/v2/backups/backup');
+    expect(adapter.bodies.single['type'], 'app');
+    expect(adapter.bodies.single['isImmediate'], isTrue);
+    expect(adapter.requests.single.queryParameters['operateNode'], 'local');
   });
 }

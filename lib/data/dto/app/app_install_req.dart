@@ -20,6 +20,11 @@ class AppInstallReq {
     this.restartPolicy = 'always',
     this.pushNode = false,
     this.nodes = const [],
+    this.services = const {},
+    this.appKey = '',
+    this.hostMode = false,
+    this.webUI = '',
+    this.type = '',
   });
 
   final int appDetailId;
@@ -42,6 +47,11 @@ class AppInstallReq {
   final String restartPolicy;
   final bool pushNode;
   final List<dynamic> nodes;
+  final Map<String, String> services;
+  final String appKey;
+  final bool hostMode;
+  final String webUI;
+  final String type;
 
   Map<String, dynamic> toJson() {
     return {
@@ -65,6 +75,11 @@ class AppInstallReq {
       'restartPolicy': restartPolicy,
       'pushNode': pushNode,
       'nodes': nodes,
+      'services': services,
+      'appKey': appKey,
+      'hostMode': hostMode,
+      'webUI': webUI,
+      'type': type,
     };
   }
 }

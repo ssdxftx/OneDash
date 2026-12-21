@@ -10,6 +10,11 @@ class AppInstalledParamsDto {
     required this.memoryUnit,
     required this.editCompose,
     this.specifyIP,
+    this.hostMode = false,
+    this.webUI = '',
+    this.type = '',
+    this.advanced = false,
+    this.gpuConfig = false,
   });
 
   final List<AppInstalledFieldDto> params;
@@ -22,6 +27,11 @@ class AppInstalledParamsDto {
   final String memoryUnit;
   final bool editCompose;
   final String? specifyIP;
+  final bool hostMode;
+  final String webUI;
+  final String type;
+  final bool advanced;
+  final bool gpuConfig;
 
   factory AppInstalledParamsDto.fromJson(Map<String, dynamic> json) {
     final rawParams = json['params'] as List?;
@@ -42,6 +52,11 @@ class AppInstalledParamsDto {
       memoryUnit: json['memoryUnit'] as String? ?? 'MB',
       editCompose: json['editCompose'] as bool? ?? false,
       specifyIP: json['specifyIP'] as String?,
+      hostMode: json['hostMode'] as bool? ?? false,
+      webUI: json['webUI'] as String? ?? '',
+      type: json['type'] as String? ?? '',
+      advanced: json['advanced'] as bool? ?? false,
+      gpuConfig: json['gpuConfig'] as bool? ?? false,
     );
   }
 }
@@ -96,6 +111,8 @@ class AppInstalledParamsUpdateReq {
     required this.dockerCompose,
     this.webUI = '',
     this.specifyIP,
+    this.hostMode = false,
+    this.type = '',
   });
 
   final int installId;
@@ -111,6 +128,8 @@ class AppInstalledParamsUpdateReq {
   final String dockerCompose;
   final String webUI;
   final String? specifyIP;
+  final bool hostMode;
+  final String type;
 
   Map<String, dynamic> toJson() {
     return {
@@ -126,6 +145,8 @@ class AppInstalledParamsUpdateReq {
       'editCompose': editCompose,
       'dockerCompose': dockerCompose,
       'webUI': webUI,
+      'hostMode': hostMode,
+      'type': type,
       if (specifyIP != null) 'specifyIP': specifyIP,
     };
   }

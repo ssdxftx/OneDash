@@ -182,6 +182,7 @@ class DioClient {
     required FormData formData,
     void Function(int sent, int total)? onSendProgress,
     CancelToken? cancelToken,
+    Options? options,
   }) {
     return _run(
       () => _dio.post<T>(
@@ -189,6 +190,7 @@ class DioClient {
         data: formData,
         onSendProgress: onSendProgress,
         cancelToken: cancelToken,
+        options: options,
       ),
     );
   }
@@ -200,6 +202,7 @@ class DioClient {
     Map<String, dynamic>? query,
     void Function(int received, int total)? onReceiveProgress,
     CancelToken? cancelToken,
+    Options? options,
   }) {
     return _run(
       () => _dio.download(
@@ -208,6 +211,7 @@ class DioClient {
         queryParameters: query,
         cancelToken: cancelToken,
         onReceiveProgress: onReceiveProgress,
+        options: options,
       ),
     );
   }

@@ -107,6 +107,13 @@ class _OverviewPageState extends ConsumerState<OverviewPage>
                             .refresh(),
                       ),
                       AppBarAction(
+                        icon: TablerIcons.arrows_exchange,
+                        tooltip: l10n.overview_migrate,
+                        onPressed: () => context.push(
+                          '/s/${widget.serverId}/more/migration',
+                        ),
+                      ),
+                      AppBarAction(
                         icon: TablerIcons.adjustments,
                         tooltip: l10n.dashboard_monitorOptions,
                         onPressed: () async {

@@ -21,12 +21,14 @@ abstract interface class BackupRepository {
     required String description,
   });
 
-  Future<void> backupApp({
+  Future<BackupRecordDto?> backupApp({
     required String name,
     required String detailName,
     required String secret,
     required String taskID,
     required String description,
+    bool isImmediate = false,
+    Duration? timeout,
   });
 
   Future<void> backupContainer({
@@ -45,7 +47,7 @@ abstract interface class BackupRepository {
     required String file,
     required String secret,
     required String taskID,
-    required int backupRecordID,
+    int backupRecordID = 0,
   });
 
   Future<void> recoverContainer({
@@ -85,6 +87,7 @@ abstract interface class BackupRepository {
     required int downloadAccountID,
     required String fileDir,
     required String fileName,
+    Duration? timeout,
   });
 
   Future<void> uploadForRecover({
