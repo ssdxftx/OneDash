@@ -40,10 +40,12 @@ class _WebsiteMigrationPageState extends ConsumerState<WebsiteMigrationPage> {
   bool _scanning = false;
   bool _running = false;
   bool _advanced = false;
+  bool _allowSslDowngrade = false;
   bool _stopSource = false;
 
   WebsiteMigrationOptions get _options => WebsiteMigrationOptions(
     allowNameConflict: _advanced,
+    allowSslDowngrade: _allowSslDowngrade,
     stopSourceForBackup: _stopSource,
   );
 
@@ -110,6 +112,7 @@ class _WebsiteMigrationPageState extends ConsumerState<WebsiteMigrationPage> {
     final message = [
       l10n.migration_websiteConfirmBody,
       if (_advanced) l10n.migration_websiteAdvancedConfirmBody,
+      if (_allowSslDowngrade) l10n.migration_websiteSslDowngradeConfirmBody,
       if (_stopSource) l10n.migration_websiteConsistencyConfirmBody,
     ].join('\n\n');
     final confirmed = await showConfirmSheet(
@@ -307,6 +310,37 @@ class _WebsiteMigrationPageState extends ConsumerState<WebsiteMigrationPage> {
                   onChanged: _scanning || _running
                       ? null
                       : (value) => setState(() => _stopSource = value),
+                ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(l10n.migration_websiteSslDowngrade),
+                  subtitle: Text(l10n.migration_websiteSslDowngradeHint),
+                  value: _allowSslDowngrade,
+                  onChanged: _scanning || _running
+                      ? null
+                      : (value) => setState(() {
+                          _allowSslDowngrade = value;
+                          if (plans == null) return;
+                          final nextOptions = _options;
+                          _selected.removeWhere((key) {
+                            final plan = plans
+                                .where((item) => _alias(item) == key)
+                                .firstOrNull;
+                            return plan == null ||
+                                !plan.canRunWith(nextOptions);
+                          });
+                          if (value) {
+                            _selected.addAll(
+                              plans
+                                  .where(
+                                    (plan) =>
+                                        plan.canRunWith(nextOptions) &&
+                                        !plan.canRun,
+                                  )
+                                  .map(_alias),
+                            );
+                          }
+                        }),
                 ),
               ],
             ),
@@ -603,6 +637,8 @@ String _websiteIssueLabel(AppLocalizations l10n, MigrationIssue issue) {
       l10n.migration_issue_websiteRuntimeUnsupported,
     'website_database_unsupported' =>
       l10n.migration_issue_websiteDatabaseUnsupported,
+    'target_database_record_missing' =>
+      l10n.migration_issue_targetDatabaseRecordMissing(issue.subject),
     'website_ssl_unsupported' => l10n.migration_issue_websiteSslUnsupported,
     _ => l10n.migration_issue_unknown,
   };

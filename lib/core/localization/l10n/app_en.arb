@@ -13166,11 +13166,20 @@
   "@migration_issue_websiteRuntimeUnsupported": {
     "description": "Runtime website unsupported"
   },
-  "migration_issue_websiteDatabaseUnsupported": "Websites with a linked database are not supported yet because database IDs are not remapped",
+  "migration_issue_websiteDatabaseUnsupported": "The linked source database record could not be resolved",
   "@migration_issue_websiteDatabaseUnsupported": {
     "description": "Website database unsupported"
   },
-  "migration_issue_websiteSslUnsupported": "HTTPS websites are not supported yet because SSL certificates are not transferred",
+  "migration_issue_targetDatabaseRecordMissing": "Target database {name} is missing; create it on the target panel first",
+  "@migration_issue_targetDatabaseRecordMissing": {
+    "description": "Target database record missing",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "migration_issue_websiteSslUnsupported": "HTTPS website requires SSL downgrade because certificates are not transferred",
   "@migration_issue_websiteSslUnsupported": {
     "description": "Website SSL unsupported"
   },
@@ -13250,6 +13259,18 @@
   "@migration_websiteConsistencyConfirmBody": {
     "description": "Website consistency confirmation"
   },
+  "migration_websiteSslDowngrade": "Migrate HTTPS websites as HTTP",
+  "@migration_websiteSslDowngrade": {
+    "description": "Website SSL downgrade switch"
+  },
+  "migration_websiteSslDowngradeHint": "SSL certificates are not transferred. The target website will be created without HTTPS and use HTTP.",
+  "@migration_websiteSslDowngradeHint": {
+    "description": "Website SSL downgrade hint"
+  },
+  "migration_websiteSslDowngradeConfirmBody": "HTTPS websites will be migrated as HTTP and their certificates will not be copied. Continue?",
+  "@migration_websiteSslDowngradeConfirmBody": {
+    "description": "Website SSL downgrade confirmation"
+  },
   "migration_containerConsistencyConfirmBody": "Consistency mode will stop the selected source containers during backup and start them again afterward. Continue?",
   "@migration_containerConsistencyConfirmBody": {
     "description": "Container consistency confirmation"
@@ -13269,5 +13290,215 @@
   "migration_containerNoSelection": "Select at least one runnable container",
   "@migration_containerNoSelection": {
     "description": "Container no selection"
+  },
+  "more_composeMigration": "Compose migration",
+  "@more_composeMigration": {
+    "description": "More page entry for Compose migration"
+  },
+  "more_composeMigrationSubtitle": "Move Compose projects between panels",
+  "@more_composeMigrationSubtitle": {
+    "description": "More page Compose migration subtitle"
+  },
+  "migration_composeTitle": "Compose migration",
+  "@migration_composeTitle": {
+    "description": "Compose migration page title"
+  },
+  "migration_composeSubtitle": "Move Compose projects and their containers between panels",
+  "@migration_composeSubtitle": {
+    "description": "Compose migration page subtitle"
+  },
+  "migration_scanCompose": "Scan Compose projects",
+  "@migration_scanCompose": {
+    "description": "Scan Compose projects button"
+  },
+  "migration_scanningCompose": "Scanning Compose projects…",
+  "@migration_scanningCompose": {
+    "description": "Scan Compose projects in progress"
+  },
+  "migration_noComposes": "No Compose projects found",
+  "@migration_noComposes": {
+    "description": "No Compose projects found"
+  },
+  "migration_composeConfirmBody": "Selected Compose projects will be backed up and restored on the target.",
+  "@migration_composeConfirmBody": {
+    "description": "Compose migration confirmation body"
+  },
+  "migration_composeNoSelection": "Select at least one runnable Compose project",
+  "@migration_composeNoSelection": {
+    "description": "Compose no selection"
+  },
+  "migration_composeAdvancedHint": "Allows replacing a Compose project with the same name on the target.",
+  "@migration_composeAdvancedHint": {
+    "description": "Compose advanced mode hint"
+  },
+  "migration_composeAdvancedConfirmBody": "Advanced mode may replace an existing target Compose project with the same name. Continue?",
+  "@migration_composeAdvancedConfirmBody": {
+    "description": "Compose advanced mode confirmation"
+  },
+  "migration_composeConsistencyHint": "Stops the source Compose project during backup, then starts it again.",
+  "@migration_composeConsistencyHint": {
+    "description": "Compose consistency mode hint"
+  },
+  "migration_composeConsistencyConfirmBody": "Consistency mode will stop the selected source Compose projects during backup and start them again afterward. Continue?",
+  "@migration_composeConsistencyConfirmBody": {
+    "description": "Compose consistency mode confirmation"
+  },
+  "migration_issue_sourceComposeNameMissing": "The source Compose name is empty",
+  "@migration_issue_sourceComposeNameMissing": {
+    "description": "Compose issue: source name missing"
+  },
+  "migration_issue_sourceComposePathMissing": "The source Compose path is missing",
+  "@migration_issue_sourceComposePathMissing": {
+    "description": "Compose issue: source path missing"
+  },
+  "migration_issue_targetComposeNameConflict": "Target already has a Compose project named {name}; advanced mode replaces it",
+  "@migration_issue_targetComposeNameConflict": {
+    "description": "Compose issue: target name conflict",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "migration_issue_targetContainerConflict": "Target container {name} already exists and cannot be replaced safely",
+  "@migration_issue_targetContainerConflict": {
+    "description": "Compose issue: target container conflict",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "migration_issue_targetComposePathMismatch": "Target Compose project uses a different path ({path}); advanced replacement is disabled",
+  "@migration_issue_targetComposePathMismatch": {
+    "description": "Compose issue: target path mismatch blocks advanced replacement",
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "migration_stage_creatingTargetDatabase": "Creating target database",
+  "@migration_stage_creatingTargetDatabase": {
+    "description": "Migration stage: create target database"
+  },
+  "migration_databaseTitle": "Database migration",
+  "@migration_databaseTitle": {
+    "description": "Database migration page title"
+  },
+  "migration_databaseSubtitle": "Move standalone databases between panels",
+  "@migration_databaseSubtitle": {
+    "description": "Database migration page subtitle"
+  },
+  "migration_scanDatabases": "Scan databases",
+  "@migration_scanDatabases": {
+    "description": "Scan databases button"
+  },
+  "migration_scanningDatabases": "Scanning databases...",
+  "@migration_scanningDatabases": {
+    "description": "Scanning databases progress"
+  },
+  "migration_noDatabases": "No databases found",
+  "@migration_noDatabases": {
+    "description": "Empty database migration plan"
+  },
+  "migration_databaseConfirmBody": "Selected databases will be backed up and restored on the target.",
+  "@migration_databaseConfirmBody": {
+    "description": "Database migration confirmation"
+  },
+  "migration_databaseNoSelection": "Select at least one runnable database",
+  "@migration_databaseNoSelection": {
+    "description": "Database migration selection required"
+  },
+  "migration_databaseAdvancedHint": "Allows overwriting or creating target databases.",
+  "@migration_databaseAdvancedHint": {
+    "description": "Database migration advanced mode hint"
+  },
+  "migration_databaseAdvancedConfirmBody": "Advanced mode may overwrite an existing target database or create a missing one. Continue?",
+  "@migration_databaseAdvancedConfirmBody": {
+    "description": "Database migration advanced mode confirmation"
+  },
+  "migration_databaseOverwrite": "Overwrite existing target database",
+  "@migration_databaseOverwrite": {
+    "description": "Database migration overwrite switch"
+  },
+  "migration_databaseOverwriteHint": "The target database is backed up before it is overwritten.",
+  "@migration_databaseOverwriteHint": {
+    "description": "Database migration overwrite hint"
+  },
+  "migration_databaseCreate": "Create missing target database",
+  "@migration_databaseCreate": {
+    "description": "Database migration create switch"
+  },
+  "migration_databaseCreateHint": "A new target database and credentials are created when missing.",
+  "@migration_databaseCreateHint": {
+    "description": "Database migration create hint"
+  },
+  "migration_databaseOverwriteConfirmBody": "Existing target databases will be backed up and overwritten. Continue?",
+  "@migration_databaseOverwriteConfirmBody": {
+    "description": "Database migration overwrite confirmation"
+  },
+  "migration_databaseCreateConfirmBody": "Missing target databases will be created with generated credentials. Continue?",
+  "@migration_databaseCreateConfirmBody": {
+    "description": "Database migration create confirmation"
+  },
+  "migration_issue_targetDatabaseInstanceMissing": "Target database service {name} is not installed",
+  "@migration_issue_targetDatabaseInstanceMissing": {
+    "description": "Database issue: target instance missing",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "migration_issue_targetDatabaseRecordMissingAdvanced": "Target database {name} is missing; advanced mode can create it",
+  "@migration_issue_targetDatabaseRecordMissingAdvanced": {
+    "description": "Database issue: target database missing, create in advanced mode",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "migration_issue_targetDatabaseCredentialsGenerated": "Target database credentials will be generated because the source credentials are unavailable",
+  "@migration_issue_targetDatabaseCredentialsGenerated": {
+    "description": "Database warning: generated credentials"
+  },
+  "migration_issue_redisUploadUnsupported": "Redis cannot use 1Panel recover-by-upload; restore it through a backup record",
+  "@migration_issue_redisUploadUnsupported": {
+    "description": "Database issue: Redis recover-by-upload unsupported"
+  },
+  "migration_issue_databaseTypeUnsupported": "Database type {type} is not supported",
+  "@migration_issue_databaseTypeUnsupported": {
+    "description": "Database issue: unsupported type",
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "more_databaseMigration": "Database migration",
+  "@more_databaseMigration": {
+    "description": "Database migration entry on the More page"
+  },
+  "more_databaseMigrationSubtitle": "Move standalone databases between panels",
+  "@more_databaseMigrationSubtitle": {
+    "description": "Database migration subtitle"
+  },
+  "backups_tabCompose": "Compose",
+  "@backups_tabCompose": {
+    "description": "Backup tab and type label for Docker Compose projects"
+  },
+  "backups_composeNameHint": "Compose project name",
+  "@backups_composeNameHint": {
+    "description": "Compose backup name hint"
+  },
+  "backups_restoreWebsiteHint": "The target website with the same alias must already exist.",
+  "@backups_restoreWebsiteHint": {
+    "description": "Website restore prerequisite hint"
+  },
+  "backups_restoreComposeHint": "The target Compose project with the same name will be replaced.",
+  "@backups_restoreComposeHint": {
+    "description": "Compose restore hint"
   }
 }

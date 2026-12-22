@@ -86,6 +86,21 @@ class BackupRepositoryImpl implements BackupRepository {
   );
 
   @override
+  Future<void> backupCompose({
+    required String name,
+    required String secret,
+    required String taskID,
+    required String description,
+    required bool stopBefore,
+  }) => _backupApi.backupCompose(
+    name: name,
+    secret: secret,
+    taskID: taskID,
+    description: description,
+    stopBefore: stopBefore,
+  );
+
+  @override
   Future<void> recoverApp({
     required int downloadAccountID,
     required String name,

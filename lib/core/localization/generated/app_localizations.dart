@@ -18770,13 +18770,19 @@ abstract class AppLocalizations {
   /// Website database unsupported
   ///
   /// In en, this message translates to:
-  /// **'Websites with a linked database are not supported yet because database IDs are not remapped'**
+  /// **'The linked source database record could not be resolved'**
   String get migration_issue_websiteDatabaseUnsupported;
+
+  /// Target database record missing
+  ///
+  /// In en, this message translates to:
+  /// **'Target database {name} is missing; create it on the target panel first'**
+  String migration_issue_targetDatabaseRecordMissing(String name);
 
   /// Website SSL unsupported
   ///
   /// In en, this message translates to:
-  /// **'HTTPS websites are not supported yet because SSL certificates are not transferred'**
+  /// **'HTTPS website requires SSL downgrade because certificates are not transferred'**
   String get migration_issue_websiteSslUnsupported;
 
   /// Source container name missing
@@ -18863,6 +18869,24 @@ abstract class AppLocalizations {
   /// **'Consistency mode will stop the selected source websites during backup and start them again afterward. Continue?'**
   String get migration_websiteConsistencyConfirmBody;
 
+  /// Website SSL downgrade switch
+  ///
+  /// In en, this message translates to:
+  /// **'Migrate HTTPS websites as HTTP'**
+  String get migration_websiteSslDowngrade;
+
+  /// Website SSL downgrade hint
+  ///
+  /// In en, this message translates to:
+  /// **'SSL certificates are not transferred. The target website will be created without HTTPS and use HTTP.'**
+  String get migration_websiteSslDowngradeHint;
+
+  /// Website SSL downgrade confirmation
+  ///
+  /// In en, this message translates to:
+  /// **'HTTPS websites will be migrated as HTTP and their certificates will not be copied. Continue?'**
+  String get migration_websiteSslDowngradeConfirmBody;
+
   /// Container consistency confirmation
   ///
   /// In en, this message translates to:
@@ -18892,6 +18916,276 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Select at least one runnable container'**
   String get migration_containerNoSelection;
+
+  /// More page entry for Compose migration
+  ///
+  /// In en, this message translates to:
+  /// **'Compose migration'**
+  String get more_composeMigration;
+
+  /// More page Compose migration subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Move Compose projects between panels'**
+  String get more_composeMigrationSubtitle;
+
+  /// Compose migration page title
+  ///
+  /// In en, this message translates to:
+  /// **'Compose migration'**
+  String get migration_composeTitle;
+
+  /// Compose migration page subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Move Compose projects and their containers between panels'**
+  String get migration_composeSubtitle;
+
+  /// Scan Compose projects button
+  ///
+  /// In en, this message translates to:
+  /// **'Scan Compose projects'**
+  String get migration_scanCompose;
+
+  /// Scan Compose projects in progress
+  ///
+  /// In en, this message translates to:
+  /// **'Scanning Compose projects…'**
+  String get migration_scanningCompose;
+
+  /// No Compose projects found
+  ///
+  /// In en, this message translates to:
+  /// **'No Compose projects found'**
+  String get migration_noComposes;
+
+  /// Compose migration confirmation body
+  ///
+  /// In en, this message translates to:
+  /// **'Selected Compose projects will be backed up and restored on the target.'**
+  String get migration_composeConfirmBody;
+
+  /// Compose no selection
+  ///
+  /// In en, this message translates to:
+  /// **'Select at least one runnable Compose project'**
+  String get migration_composeNoSelection;
+
+  /// Compose advanced mode hint
+  ///
+  /// In en, this message translates to:
+  /// **'Allows replacing a Compose project with the same name on the target.'**
+  String get migration_composeAdvancedHint;
+
+  /// Compose advanced mode confirmation
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced mode may replace an existing target Compose project with the same name. Continue?'**
+  String get migration_composeAdvancedConfirmBody;
+
+  /// Compose consistency mode hint
+  ///
+  /// In en, this message translates to:
+  /// **'Stops the source Compose project during backup, then starts it again.'**
+  String get migration_composeConsistencyHint;
+
+  /// Compose consistency mode confirmation
+  ///
+  /// In en, this message translates to:
+  /// **'Consistency mode will stop the selected source Compose projects during backup and start them again afterward. Continue?'**
+  String get migration_composeConsistencyConfirmBody;
+
+  /// Compose issue: source name missing
+  ///
+  /// In en, this message translates to:
+  /// **'The source Compose name is empty'**
+  String get migration_issue_sourceComposeNameMissing;
+
+  /// Compose issue: source path missing
+  ///
+  /// In en, this message translates to:
+  /// **'The source Compose path is missing'**
+  String get migration_issue_sourceComposePathMissing;
+
+  /// Compose issue: target name conflict
+  ///
+  /// In en, this message translates to:
+  /// **'Target already has a Compose project named {name}; advanced mode replaces it'**
+  String migration_issue_targetComposeNameConflict(String name);
+
+  /// Compose issue: target container conflict
+  ///
+  /// In en, this message translates to:
+  /// **'Target container {name} already exists and cannot be replaced safely'**
+  String migration_issue_targetContainerConflict(String name);
+
+  /// Compose issue: target path mismatch blocks advanced replacement
+  ///
+  /// In en, this message translates to:
+  /// **'Target Compose project uses a different path ({path}); advanced replacement is disabled'**
+  String migration_issue_targetComposePathMismatch(String path);
+
+  /// Migration stage: create target database
+  ///
+  /// In en, this message translates to:
+  /// **'Creating target database'**
+  String get migration_stage_creatingTargetDatabase;
+
+  /// Database migration page title
+  ///
+  /// In en, this message translates to:
+  /// **'Database migration'**
+  String get migration_databaseTitle;
+
+  /// Database migration page subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Move standalone databases between panels'**
+  String get migration_databaseSubtitle;
+
+  /// Scan databases button
+  ///
+  /// In en, this message translates to:
+  /// **'Scan databases'**
+  String get migration_scanDatabases;
+
+  /// Scanning databases progress
+  ///
+  /// In en, this message translates to:
+  /// **'Scanning databases...'**
+  String get migration_scanningDatabases;
+
+  /// Empty database migration plan
+  ///
+  /// In en, this message translates to:
+  /// **'No databases found'**
+  String get migration_noDatabases;
+
+  /// Database migration confirmation
+  ///
+  /// In en, this message translates to:
+  /// **'Selected databases will be backed up and restored on the target.'**
+  String get migration_databaseConfirmBody;
+
+  /// Database migration selection required
+  ///
+  /// In en, this message translates to:
+  /// **'Select at least one runnable database'**
+  String get migration_databaseNoSelection;
+
+  /// Database migration advanced mode hint
+  ///
+  /// In en, this message translates to:
+  /// **'Allows overwriting or creating target databases.'**
+  String get migration_databaseAdvancedHint;
+
+  /// Database migration advanced mode confirmation
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced mode may overwrite an existing target database or create a missing one. Continue?'**
+  String get migration_databaseAdvancedConfirmBody;
+
+  /// Database migration overwrite switch
+  ///
+  /// In en, this message translates to:
+  /// **'Overwrite existing target database'**
+  String get migration_databaseOverwrite;
+
+  /// Database migration overwrite hint
+  ///
+  /// In en, this message translates to:
+  /// **'The target database is backed up before it is overwritten.'**
+  String get migration_databaseOverwriteHint;
+
+  /// Database migration create switch
+  ///
+  /// In en, this message translates to:
+  /// **'Create missing target database'**
+  String get migration_databaseCreate;
+
+  /// Database migration create hint
+  ///
+  /// In en, this message translates to:
+  /// **'A new target database and credentials are created when missing.'**
+  String get migration_databaseCreateHint;
+
+  /// Database migration overwrite confirmation
+  ///
+  /// In en, this message translates to:
+  /// **'Existing target databases will be backed up and overwritten. Continue?'**
+  String get migration_databaseOverwriteConfirmBody;
+
+  /// Database migration create confirmation
+  ///
+  /// In en, this message translates to:
+  /// **'Missing target databases will be created with generated credentials. Continue?'**
+  String get migration_databaseCreateConfirmBody;
+
+  /// Database issue: target instance missing
+  ///
+  /// In en, this message translates to:
+  /// **'Target database service {name} is not installed'**
+  String migration_issue_targetDatabaseInstanceMissing(String name);
+
+  /// Database issue: target database missing, create in advanced mode
+  ///
+  /// In en, this message translates to:
+  /// **'Target database {name} is missing; advanced mode can create it'**
+  String migration_issue_targetDatabaseRecordMissingAdvanced(String name);
+
+  /// Database warning: generated credentials
+  ///
+  /// In en, this message translates to:
+  /// **'Target database credentials will be generated because the source credentials are unavailable'**
+  String get migration_issue_targetDatabaseCredentialsGenerated;
+
+  /// Database issue: Redis recover-by-upload unsupported
+  ///
+  /// In en, this message translates to:
+  /// **'Redis cannot use 1Panel recover-by-upload; restore it through a backup record'**
+  String get migration_issue_redisUploadUnsupported;
+
+  /// Database issue: unsupported type
+  ///
+  /// In en, this message translates to:
+  /// **'Database type {type} is not supported'**
+  String migration_issue_databaseTypeUnsupported(String type);
+
+  /// Database migration entry on the More page
+  ///
+  /// In en, this message translates to:
+  /// **'Database migration'**
+  String get more_databaseMigration;
+
+  /// Database migration subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Move standalone databases between panels'**
+  String get more_databaseMigrationSubtitle;
+
+  /// Backup tab and type label for Docker Compose projects
+  ///
+  /// In en, this message translates to:
+  /// **'Compose'**
+  String get backups_tabCompose;
+
+  /// Compose backup name hint
+  ///
+  /// In en, this message translates to:
+  /// **'Compose project name'**
+  String get backups_composeNameHint;
+
+  /// Website restore prerequisite hint
+  ///
+  /// In en, this message translates to:
+  /// **'The target website with the same alias must already exist.'**
+  String get backups_restoreWebsiteHint;
+
+  /// Compose restore hint
+  ///
+  /// In en, this message translates to:
+  /// **'The target Compose project with the same name will be replaced.'**
+  String get backups_restoreComposeHint;
 }
 
 class _AppLocalizationsDelegate

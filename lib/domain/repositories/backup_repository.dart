@@ -40,6 +40,14 @@ abstract interface class BackupRepository {
     required bool stopBefore,
   });
 
+  Future<void> backupCompose({
+    required String name,
+    required String secret,
+    required String taskID,
+    required String description,
+    required bool stopBefore,
+  });
+
   Future<void> recoverApp({
     required int downloadAccountID,
     required String name,

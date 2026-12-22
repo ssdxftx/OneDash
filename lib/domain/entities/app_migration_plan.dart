@@ -128,6 +128,7 @@ class MigrationPlan {
 enum MigrationStage {
   installingTarget,
   installingTargetDatabase,
+  creatingTargetDatabase,
   backingUp,
   backingUpTargetDatabase,
   downloading,

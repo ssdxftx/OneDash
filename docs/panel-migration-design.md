@@ -1,6 +1,6 @@
 # 1Panel 跨面板迁移系统设计（OneDash 客户端）
 
-> 状态：设计已确认；Phase 1 已实现（应用商店应用 + 已链接数据库，客户端中转）。
+> 状态：设计已确认；Phase 1 已实现（应用商店应用 + 已链接数据库，客户端中转）；Phase 2 已部分实现（网站、独立容器与 Compose 迁移）。
 > 目标：在 A、B 两个 1Panel 面板之间迁移“应用商店应用 + 应用数据”，尽量复用 1Panel 官方能力，OneDash 只做编排和传输。
 
 ## 1. 结论
@@ -107,7 +107,7 @@ OneDash Client
 | 应用 + Redis | 应用备份不含 Redis | 标记“不迁移 Redis”，用户确认；持久数据场景阻断 |
 | 应用 + 外部 named volume / host path | 应用备份不含 | 检测后阻断或人工处理 |
 | 数据库服务应用（MySQL/PostgreSQL/Redis/MongoDB） | 应用备份不含数据库自身数据 | 第二阶段，用数据库备份/恢复适配器 |
-| 网站/容器/Compose | 独立备份/恢复 API | 第二阶段 |
+| 网站/容器/Compose | 独立备份/恢复 API | 第二阶段，已实现网站（部分）、独立容器、Compose |
 | host network / GPU / 自定义 compose | 部分支持 | 检测并阻断，第二阶段再支持 |
 
 ## 5. 智能规划
@@ -388,10 +388,11 @@ Pending
 
 - Redis 数据迁移（Redis 备份/恢复适配器）；
 - 数据库服务型应用（MySQL/PostgreSQL/MongoDB 整库备份/恢复）；
+- 独立数据库迁移（MySQL/MariaDB/PostgreSQL/MongoDB）：目标实例需存在；目标数据库已存在默认阻断，高级模式先备份目标库再覆盖；可确认创建缺失的目标数据库；Redis 因官方 recover-by-upload 无分支仍阻断；
 - 共享备份账号 + 临时 cronjob 快速模式（暂不实现，按需再评估）；
 - 恢复后目标域名/WebUI 覆盖；
 - 多应用并行；
-- 网站/容器/Compose 适配器。当前实现覆盖静态且无关联数据库/SSL 的网站，以及独立容器；部署网站、运行时网站、带关联数据库的网站和 HTTPS 网站因 1Panel 恢复逻辑依赖源面板的 AppInstallID/RuntimeID/DbID/WebsiteSSLID，检测到后先阻断，待后续做 ID 与证书重映射；Compose 暂不做。
+- 网站/容器/Compose 适配器。当前实现覆盖静态、部署、运行时网站（目标需已存在同名应用/运行时）以及独立容器；带关联数据库的网站要求目标已存在同名数据库记录，否则阻断；HTTPS 网站只支持显式 SSL 降级（不迁移证书）。网站备份归档会重写 `website.json` 中的 `appInstallId`、`runtimeID`、`dbID`，SSL 降级时写入 `webSiteSSLId=0` 并关闭域名 SSL；恢复完成后再调用目标网站的 HTTPS 接口关闭 SSL，清除恢复进来的 Nginx SSL 配置。Compose 支持独立 Compose 项目迁移：目标同名项目默认阻断，高级模式允许替换；目标容器冲突阻断；可选择备份期间停止源项目；恢复使用 1Panel 官方 compose 备份归档。需要注意，1Panel `ComposeRecover` 按备份 `compose_meta.json` 中的 `ComposePath` 恢复并删除该目标路径，高级模式仅在源/目标路径一致或确认该路径安全时使用。数据库服务型应用、Redis、共享备份账号仍待后续实现；独立数据库的目标库自动创建已支持（需用户确认）。
 
 ### Phase 3
 

@@ -6,6 +6,8 @@ String migrationStageLabel(AppLocalizations l10n, MigrationStage stage) {
     MigrationStage.installingTarget => l10n.migration_stage_installingTarget,
     MigrationStage.installingTargetDatabase =>
       l10n.migration_stage_installingTargetDatabase,
+    MigrationStage.creatingTargetDatabase =>
+      l10n.migration_stage_creatingTargetDatabase,
     MigrationStage.backingUp => l10n.migration_stage_backingUp,
     MigrationStage.backingUpTargetDatabase =>
       l10n.migration_stage_backingUpTargetDatabase,

@@ -7,6 +7,7 @@ import '../../domain/entities/app_migration_plan.dart';
 import '../../domain/entities/data_migration_plan.dart';
 import '../api/app_api.dart';
 import '../api/backup_api.dart';
+import '../api/database_api.dart';
 import '../api/group_api.dart';
 import '../api/runtime_api.dart';
 import '../api/task_waiter.dart';
@@ -14,6 +15,7 @@ import '../api/website_api.dart';
 import '../dto/app/app_installed_dto.dart';
 import '../dto/app/app_installed_search_req.dart';
 import '../dto/backup/backup_record_dto.dart';
+import '../dto/database/database_instance_dto.dart';
 import '../dto/runtime/runtime_dto.dart';
 import '../dto/website/website_create_req.dart';
 import '../dto/website/website_detail_dto.dart';
@@ -21,6 +23,7 @@ import '../dto/website/website_domain_req.dart';
 import '../dto/website/website_dto.dart';
 import '../dto/website/website_group_dto.dart';
 import '../dto/website/website_search_req.dart';
+import 'migration_archive.dart';
 import 'migration_transfer.dart';
 
 class WebsiteMigrationException implements Exception {
@@ -45,6 +48,8 @@ class WebsiteMigrationService {
        _targetRuntimeApi = RuntimeApi(targetClient),
        _sourceBackupApi = BackupApi(sourceClient),
        _targetBackupApi = BackupApi(targetClient),
+       _sourceDatabaseApi = DatabaseApi(sourceClient),
+       _targetDatabaseApi = DatabaseApi(targetClient),
        _targetWaiter = TaskWaiter(
          targetClient,
          interval: const Duration(seconds: 2),
@@ -64,6 +69,8 @@ class WebsiteMigrationService {
   final RuntimeApi _targetRuntimeApi;
   final BackupApi _sourceBackupApi;
   final BackupApi _targetBackupApi;
+  final DatabaseApi _sourceDatabaseApi;
+  final DatabaseApi _targetDatabaseApi;
   final TaskWaiter _targetWaiter;
   final MigrationTransfer _transfer;
 
@@ -155,6 +162,16 @@ class WebsiteMigrationService {
         const MigrationProgress(stage: MigrationStage.downloading),
       );
       await _transfer.downloadRecord(record: record, localFile: localFile);
+      final disableSsl =
+          options.allowSslDowngrade &&
+          plan.issues.any((issue) => issue.code == 'website_ssl_unsupported');
+      await MigrationArchive.rewriteWebsite(
+        file: localFile,
+        appInstallId: plan.targetAppInstallId ?? 0,
+        runtimeId: plan.targetRuntimeId ?? 0,
+        disableSsl: disableSsl,
+        databaseId: plan.targetDatabaseId ?? 0,
+      );
 
       onProgress?.call(
         const MigrationProgress(stage: MigrationStage.uploading),
@@ -190,6 +207,26 @@ class WebsiteMigrationService {
         recoverTaskId,
         subject: 'Recover website $alias',
       );
+      if (disableSsl) {
+        await _targetWebsiteApi.updateWebsiteHttps(targetWebsiteId, {
+          'websiteId': targetWebsiteId,
+          'enable': false,
+          'websiteSSLId': 0,
+          'type': 'existed',
+          'importType': 'paste',
+          'privateKey': '',
+          'certificate': '',
+          'privateKeyPath': '',
+          'certificatePath': '',
+          'httpConfig': 'HTTPAlso',
+          'SSLProtocol': ['TLSv1.3', 'TLSv1.2'],
+          'algorithm': '',
+          'hsts': false,
+          'hstsIncludeSubDomains': false,
+          'http3': false,
+          'httpsPorts': [443],
+        });
+      }
 
       onProgress?.call(
         const MigrationProgress(stage: MigrationStage.verifying),
@@ -342,32 +379,44 @@ class WebsiteMigrationService {
 
     final dbID = detail?.website.dbID ?? source.dbID;
     final dbType = detail?.website.dbType ?? source.dbType;
-    if (type == 'deployment') {
-      issues.add(
-        const MigrationIssue(
-          code: 'website_deployment_unsupported',
-          severity: MigrationSeverity.blocking,
-          subject: 'deployment',
-        ),
-      );
-    }
-    if (type == 'runtime') {
-      issues.add(
-        const MigrationIssue(
-          code: 'website_runtime_unsupported',
-          severity: MigrationSeverity.blocking,
-          subject: 'runtime',
-        ),
-      );
-    }
+    int? targetDatabaseId;
     if (dbID > 0) {
-      issues.add(
-        MigrationIssue(
-          code: 'website_database_unsupported',
-          severity: MigrationSeverity.blocking,
-          subject: dbType,
-        ),
-      );
+      DatabaseSearchItemDto? sourceDatabase;
+      try {
+        sourceDatabase = await _findSourceDatabase(dbID, dbType);
+      } catch (_) {
+        sourceDatabase = null;
+      }
+      if (sourceDatabase == null) {
+        issues.add(
+          MigrationIssue(
+            code: 'website_database_unsupported',
+            severity: MigrationSeverity.blocking,
+            subject: dbType,
+          ),
+        );
+      } else {
+        DatabaseSearchItemDto? targetDatabase;
+        try {
+          targetDatabase = await _findTargetDatabase(
+            sourceDatabase.name,
+            dbType,
+          );
+        } catch (_) {
+          targetDatabase = null;
+        }
+        if (targetDatabase == null) {
+          issues.add(
+            MigrationIssue(
+              code: 'target_database_record_missing',
+              severity: MigrationSeverity.blocking,
+              subject: sourceDatabase.name,
+            ),
+          );
+        } else {
+          targetDatabaseId = targetDatabase.id;
+        }
+      }
     }
     final sslId = detail?.webSiteSSLId ?? 0;
     final hasSslDomain = detail?.domains.any((domain) => domain.ssl) ?? false;
@@ -378,19 +427,6 @@ class WebsiteMigrationService {
           severity: MigrationSeverity.blocking,
         ),
       );
-    }
-    if (dbID > 0 && dbType.isNotEmpty) {
-      if (!targetApps.any(
-        (app) => app.appKey == dbType || app.name == dbType,
-      )) {
-        issues.add(
-          MigrationIssue(
-            code: 'target_database_missing',
-            severity: MigrationSeverity.blocking,
-            subject: dbType,
-          ),
-        );
-      }
     }
 
     final sourceGroupId = detail?.webSiteGroupId ?? source.webSiteGroupId;
@@ -435,6 +471,7 @@ class WebsiteMigrationService {
       sourceDetail: detail,
       targetAppInstallId: targetAppInstallId,
       targetRuntimeId: targetRuntimeId,
+      targetDatabaseId: targetDatabaseId,
       targetGroupId: targetGroup?.id,
       domains: domains,
       issues: issues,
@@ -547,6 +584,67 @@ class WebsiteMigrationService {
       page++;
     }
     return result;
+  }
+
+  Future<DatabaseSearchItemDto?> _findSourceDatabase(
+    int databaseId,
+    String databaseType,
+  ) {
+    return _findDatabase(
+      _sourceDatabaseApi,
+      databaseType: databaseType,
+      databaseId: databaseId,
+    );
+  }
+
+  Future<DatabaseSearchItemDto?> _findTargetDatabase(
+    String name,
+    String databaseType,
+  ) {
+    return _findDatabase(
+      _targetDatabaseApi,
+      databaseType: databaseType,
+      databaseName: name,
+    );
+  }
+
+  Future<DatabaseSearchItemDto?> _findDatabase(
+    DatabaseApi api, {
+    required String databaseType,
+    int? databaseId,
+    String? databaseName,
+  }) async {
+    final type = databaseType.toLowerCase();
+    final isPostgres = type == 'postgresql' || type == 'postgresql-cluster';
+    final instanceTypes = isPostgres
+        ? 'postgresql,postgresql-cluster'
+        : 'mysql,mariadb';
+    final instances = await api.listInstances(instanceTypes);
+    for (final instance in instances) {
+      var page = 1;
+      while (true) {
+        final current = isPostgres
+            ? await api.searchPgDatabases(
+                database: instance.name,
+                page: page,
+                pageSize: 200,
+              )
+            : await api.searchDatabases(
+                database: instance.name,
+                page: page,
+                pageSize: 200,
+              );
+        for (final item in current.items) {
+          if (databaseId != null && item.id == databaseId) return item;
+          if (databaseName != null && item.name == databaseName) return item;
+        }
+        if (current.items.length < 200 || page * 200 >= current.total) {
+          break;
+        }
+        page++;
+      }
+    }
+    return null;
   }
 
   static String _alias(WebsiteDto website) {

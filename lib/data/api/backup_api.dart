@@ -125,6 +125,29 @@ class BackupApi {
     );
   }
 
+  Future<void> backupCompose({
+    required String name,
+    required String secret,
+    required String taskID,
+    required String description,
+    required bool stopBefore,
+  }) async {
+    await _client.post<Map<String, dynamic>>(
+      '/api/v2/backups/backup',
+      query: const {'operateNode': 'local'},
+      data: {
+        'type': 'compose',
+        'name': name,
+        'detailName': '',
+        'secret': secret,
+        'taskID': taskID,
+        'description': description,
+        'args': <Object>[],
+        'stopBefore': stopBefore,
+      },
+    );
+  }
+
   Future<void> recoverApp({
     required int downloadAccountID,
     required String name,

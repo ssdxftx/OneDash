@@ -33,10 +33,21 @@ import '../../../common/formatters/value_labels.dart';
 const _databaseBackupTypes = [
   'mysql',
   'mariadb',
+  'mysql-cluster',
   'postgresql',
+  'postgresql-cluster',
   'mongodb',
   'redis',
+  'redis-cluster',
 ];
+
+bool _isRestorableRecordType(String type) {
+  return type == 'app' ||
+      type == 'container' ||
+      type == 'website' ||
+      type == 'compose' ||
+      _databaseBackupTypes.contains(type);
+}
 
 final _backupRecordsProvider = AsyncNotifierProvider.autoDispose
     .family<BackupRecordsController, PageResult<BackupRecordDto>, String>(
@@ -161,6 +172,7 @@ class BackupsPage extends ConsumerWidget {
                 'website',
                 'directory',
                 'container',
+                'compose',
               ]) {
                 ref.invalidate(_backupRecordsProvider(type));
               }
@@ -215,6 +227,7 @@ class BackupsPage extends ConsumerWidget {
           l10n.backups_tabWebsites,
           l10n.backups_tabDirectories,
           l10n.containers_title,
+          l10n.backups_tabCompose,
         ],
         children: const [
           _BackupTab(type: 'app'),
@@ -222,6 +235,7 @@ class BackupsPage extends ConsumerWidget {
           _BackupTab(type: 'website'),
           _BackupTab(type: 'directory'),
           _BackupTab(type: 'container'),
+          _BackupTab(type: 'compose'),
         ],
       ),
     );
@@ -262,12 +276,20 @@ Future<void> _restoreFromFile(BuildContext context, WidgetRef ref) async {
             decoration: InputDecoration(labelText: l10n.backups_type),
             items: [
               const DropdownMenuItem(value: 'mysql', child: Text('MySQL')),
+              const DropdownMenuItem(value: 'mariadb', child: Text('MariaDB')),
+              const DropdownMenuItem(
+                value: 'mysql-cluster',
+                child: Text('MySQL Cluster'),
+              ),
               const DropdownMenuItem(
                 value: 'postgresql',
                 child: Text('PostgreSQL'),
               ),
+              const DropdownMenuItem(
+                value: 'postgresql-cluster',
+                child: Text('PostgreSQL Cluster'),
+              ),
               const DropdownMenuItem(value: 'mongodb', child: Text('MongoDB')),
-              const DropdownMenuItem(value: 'redis', child: Text('Redis')),
               DropdownMenuItem(value: 'app', child: Text(l10n.backups_tabApps)),
               DropdownMenuItem(
                 value: 'website',
@@ -276,6 +298,10 @@ Future<void> _restoreFromFile(BuildContext context, WidgetRef ref) async {
               DropdownMenuItem(
                 value: 'container',
                 child: Text(l10n.containers_title),
+              ),
+              DropdownMenuItem(
+                value: 'compose',
+                child: Text(l10n.backups_tabCompose),
               ),
             ],
             onChanged: (value) {
@@ -336,6 +362,7 @@ Future<void> _showSizes(BuildContext context, WidgetRef ref) async {
       'website',
       'directory',
       'container',
+      'compose',
       ..._databaseBackupTypes,
     ];
     final results = await Future.wait([
@@ -407,12 +434,25 @@ Future<void> _create(BuildContext context, WidgetRef ref) async {
             items: [
               DropdownMenuItem(value: 'app', child: Text(l10n.backups_tabApps)),
               const DropdownMenuItem(value: 'mysql', child: Text('MySQL')),
+              const DropdownMenuItem(value: 'mariadb', child: Text('MariaDB')),
+              const DropdownMenuItem(
+                value: 'mysql-cluster',
+                child: Text('MySQL Cluster'),
+              ),
               const DropdownMenuItem(
                 value: 'postgresql',
                 child: Text('PostgreSQL'),
               ),
+              const DropdownMenuItem(
+                value: 'postgresql-cluster',
+                child: Text('PostgreSQL Cluster'),
+              ),
               const DropdownMenuItem(value: 'mongodb', child: Text('MongoDB')),
               const DropdownMenuItem(value: 'redis', child: Text('Redis')),
+              const DropdownMenuItem(
+                value: 'redis-cluster',
+                child: Text('Redis Cluster'),
+              ),
               DropdownMenuItem(
                 value: 'website',
                 child: Text(l10n.backups_tabWebsites),
@@ -420,6 +460,10 @@ Future<void> _create(BuildContext context, WidgetRef ref) async {
               DropdownMenuItem(
                 value: 'container',
                 child: Text(l10n.containers_title),
+              ),
+              DropdownMenuItem(
+                value: 'compose',
+                child: Text(l10n.backups_tabCompose),
               ),
             ],
             onChanged: (value) {
@@ -443,9 +487,14 @@ Future<void> _create(BuildContext context, WidgetRef ref) async {
                 : 'database-name',
           ),
           if (type == 'mysql' ||
+              type == 'mariadb' ||
+              type == 'mysql-cluster' ||
               type == 'postgresql' ||
+              type == 'postgresql-cluster' ||
               type == 'mongodb' ||
-              type == 'redis') ...[
+              type == 'redis' ||
+              type == 'redis-cluster' ||
+              type == 'compose') ...[
             const SizedBox(height: AppTokens.s12),
             AppTextField(
               controller: secret,
@@ -458,7 +507,7 @@ Future<void> _create(BuildContext context, WidgetRef ref) async {
             controller: description,
             label: l10n.backups_description,
           ),
-          if (type == 'container')
+          if (type == 'container' || type == 'compose')
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               title: Text(l10n.backups_stopBefore),
@@ -496,9 +545,13 @@ Future<void> _create(BuildContext context, WidgetRef ref) async {
             description: note,
           );
         case 'mysql':
+        case 'mariadb':
+        case 'mysql-cluster':
         case 'postgresql':
+        case 'postgresql-cluster':
         case 'mongodb':
         case 'redis':
+        case 'redis-cluster':
           await repository.backupDatabase(
             type: type,
             name: resource,
@@ -520,6 +573,14 @@ Future<void> _create(BuildContext context, WidgetRef ref) async {
           await repository.backupContainer(
             name: resource,
             detailName: detailName,
+            secret: dbSecret,
+            taskID: taskID,
+            description: note,
+            stopBefore: stopBefore,
+          );
+        case 'compose':
+          await repository.backupCompose(
+            name: resource,
             secret: dbSecret,
             taskID: taskID,
             description: note,
@@ -704,6 +765,7 @@ class _BackupTab extends ConsumerWidget {
     BackupRecordDto record,
   ) async {
     final l10n = AppLocalizations.of(context);
+    final recordType = (record.type.isEmpty ? type : record.type).toLowerCase();
     await showAppSheet<void>(
       context: context,
       builder: (sheetContext) => Column(
@@ -744,7 +806,7 @@ class _BackupTab extends ConsumerWidget {
                   }
                 },
               ),
-              if (type == 'app' || type == 'database')
+              if (_isRestorableRecordType(recordType))
                 SplitListTile(
                   leading: const Icon(TablerIcons.restore),
                   title: l10n.backups_restoreThis,
@@ -853,12 +915,15 @@ class _BackupTab extends ConsumerWidget {
     BackupRecordDto record,
   ) async {
     final l10n = AppLocalizations.of(context);
-    final nameController = TextEditingController();
-    final detailController = TextEditingController();
+    final recordType = (record.type.isEmpty ? type : record.type).toLowerCase();
+    final isApp = recordType == 'app';
+    final isContainer = recordType == 'container';
+    final isWebsite = recordType == 'website';
+    final isCompose = recordType == 'compose';
+    final isDatabase = _databaseBackupTypes.contains(recordType);
+    final nameController = TextEditingController(text: record.name);
+    final detailController = TextEditingController(text: record.detailName);
     final secretController = TextEditingController();
-    final dbTypeController = TextEditingController(text: 'mysql');
-    final isApp = type == 'app';
-    final isContainer = type == 'container';
     final confirmed = await pushFormPage<bool>(
       context,
       Builder(
@@ -869,6 +934,24 @@ class _BackupTab extends ConsumerWidget {
           danger: true,
           onSave: () async => Navigator.of(pageContext).pop(true),
           children: [
+            if (isWebsite) ...[
+              Text(
+                l10n.backups_restoreWebsiteHint,
+                style: AppTextStyles.bodyS.copyWith(
+                  color: pageContext.scheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: AppTokens.s12),
+            ],
+            if (isCompose) ...[
+              Text(
+                l10n.backups_restoreComposeHint,
+                style: AppTextStyles.bodyS.copyWith(
+                  color: pageContext.scheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: AppTokens.s12),
+            ],
             AppTextField(
               controller: nameController,
               label: l10n.backups_resourceName,
@@ -876,22 +959,20 @@ class _BackupTab extends ConsumerWidget {
                   ? l10n.backups_appNameHint
                   : isContainer
                   ? l10n.backups_containerHint
-                  : l10n.backups_databaseInstanceHint,
-            ),
-            const SizedBox(height: AppTokens.s12),
-            AppTextField(
-              controller: detailController,
-              label: l10n.backups_detailName,
-              hint: isApp
-                  ? l10n.backups_appDetailHint
+                  : isWebsite
+                  ? 'site-alias'
+                  : isCompose
+                  ? l10n.backups_composeNameHint
                   : l10n.backups_databaseNameHint,
             ),
-            if (!isApp) ...[
+            if (isApp || isDatabase) ...[
               const SizedBox(height: AppTokens.s12),
               AppTextField(
-                controller: dbTypeController,
-                label: l10n.backups_databaseType,
-                hint: 'mysql / postgresql',
+                controller: detailController,
+                label: l10n.backups_detailName,
+                hint: isApp
+                    ? l10n.backups_appDetailHint
+                    : l10n.backups_databaseInstanceHint,
               ),
             ],
             const SizedBox(height: AppTokens.s12),
@@ -908,29 +989,35 @@ class _BackupTab extends ConsumerWidget {
       nameController.dispose();
       detailController.dispose();
       secretController.dispose();
-      dbTypeController.dispose();
       return;
     }
     final name = nameController.text.trim();
     final detail = detailController.text.trim();
     final secret = secretController.text.trim();
-    final dbType = dbTypeController.text.trim();
     nameController.dispose();
     detailController.dispose();
     secretController.dispose();
-    dbTypeController.dispose();
     if (!context.mounted) return;
-    if (name.isEmpty || detail.isEmpty || secret.isEmpty) {
+    if (name.isEmpty ||
+        secret.isEmpty ||
+        ((isApp || isDatabase) && detail.isEmpty)) {
       AppToast.error(context, l10n.backups_restoreParamsRequired);
       return;
     }
+    final effectiveDetail = isApp || isDatabase
+        ? detail
+        : isWebsite
+        ? name
+        : detail.isEmpty
+        ? name
+        : detail;
     try {
       final repository = await ref.read(backupRepositoryProvider.future);
       if (isContainer) {
         await repository.recoverContainer(
           downloadAccountID: record.downloadAccountID,
           name: name,
-          detailName: detail,
+          detailName: effectiveDetail,
           file: record.filePath,
           secret: secret,
           taskID: const Uuid().v4(),
@@ -941,7 +1028,7 @@ class _BackupTab extends ConsumerWidget {
         await repository.recoverApp(
           downloadAccountID: record.downloadAccountID,
           name: name,
-          detailName: detail,
+          detailName: effectiveDetail,
           file: record.filePath,
           secret: secret,
           taskID: const Uuid().v4(),
@@ -950,9 +1037,9 @@ class _BackupTab extends ConsumerWidget {
       } else {
         await repository.recoverDatabase(
           downloadAccountID: record.downloadAccountID,
-          type: dbType,
+          type: recordType,
           name: name,
-          detailName: detail,
+          detailName: effectiveDetail,
           file: record.filePath,
           secret: secret,
           taskID: const Uuid().v4(),

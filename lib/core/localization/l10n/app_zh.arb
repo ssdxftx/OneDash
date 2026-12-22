@@ -5668,11 +5668,20 @@
   "@migration_issue_websiteRuntimeUnsupported": {
     "description": "运行时网站不支持"
   },
-  "migration_issue_websiteDatabaseUnsupported": "暂不支持带关联数据库的网站，因为数据库 ID 尚未重映射",
+  "migration_issue_websiteDatabaseUnsupported": "无法解析源面板中关联的数据库记录",
   "@migration_issue_websiteDatabaseUnsupported": {
     "description": "网站数据库不支持"
   },
-  "migration_issue_websiteSslUnsupported": "暂不支持 HTTPS 网站，因为 SSL 证书尚未迁移",
+  "migration_issue_targetDatabaseRecordMissing": "目标面板缺少数据库 {name}，请先在目标面板创建",
+  "@migration_issue_targetDatabaseRecordMissing": {
+    "description": "目标缺少数据库记录",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "migration_issue_websiteSslUnsupported": "HTTPS 网站需要降级为 HTTP，因为 SSL 证书不会迁移",
   "@migration_issue_websiteSslUnsupported": {
     "description": "网站 SSL 不支持"
   },
@@ -5752,6 +5761,18 @@
   "@migration_websiteConsistencyConfirmBody": {
     "description": "网站一致性确认"
   },
+  "migration_websiteSslDowngrade": "将 HTTPS 网站降级为 HTTP 迁移",
+  "@migration_websiteSslDowngrade": {
+    "description": "网站 SSL 降级开关"
+  },
+  "migration_websiteSslDowngradeHint": "SSL 证书不会迁移。目标网站将不启用 HTTPS，使用 HTTP。",
+  "@migration_websiteSslDowngradeHint": {
+    "description": "网站 SSL 降级提示"
+  },
+  "migration_websiteSslDowngradeConfirmBody": "HTTPS 网站会以 HTTP 方式迁移，证书不会复制。继续？",
+  "@migration_websiteSslDowngradeConfirmBody": {
+    "description": "网站 SSL 降级确认"
+  },
   "migration_containerConsistencyConfirmBody": "一致性模式会在备份期间停止选中的源容器，完成后重新启动。继续？",
   "@migration_containerConsistencyConfirmBody": {
     "description": "容器一致性确认"
@@ -5771,5 +5792,215 @@
   "migration_containerNoSelection": "请至少选择一个可迁移的容器",
   "@migration_containerNoSelection": {
     "description": "容器未选择"
+  },
+  "more_composeMigration": "Compose 迁移",
+  "@more_composeMigration": {
+    "description": "More page entry for Compose migration"
+  },
+  "more_composeMigrationSubtitle": "在两个面板之间迁移 Compose 项目",
+  "@more_composeMigrationSubtitle": {
+    "description": "More page Compose migration subtitle"
+  },
+  "migration_composeTitle": "Compose 迁移",
+  "@migration_composeTitle": {
+    "description": "Compose migration page title"
+  },
+  "migration_composeSubtitle": "迁移 Compose 项目及其容器",
+  "@migration_composeSubtitle": {
+    "description": "Compose migration page subtitle"
+  },
+  "migration_scanCompose": "扫描 Compose 项目",
+  "@migration_scanCompose": {
+    "description": "Scan Compose projects button"
+  },
+  "migration_scanningCompose": "正在扫描 Compose 项目…",
+  "@migration_scanningCompose": {
+    "description": "Scan Compose projects in progress"
+  },
+  "migration_noComposes": "未找到 Compose 项目",
+  "@migration_noComposes": {
+    "description": "No Compose projects found"
+  },
+  "migration_composeConfirmBody": "所选 Compose 项目将被备份并恢复到目标面板。",
+  "@migration_composeConfirmBody": {
+    "description": "Compose migration confirmation body"
+  },
+  "migration_composeNoSelection": "请至少选择一个可迁移的 Compose 项目",
+  "@migration_composeNoSelection": {
+    "description": "Compose no selection"
+  },
+  "migration_composeAdvancedHint": "高级模式允许替换目标面板上同名的 Compose 项目。",
+  "@migration_composeAdvancedHint": {
+    "description": "Compose advanced mode hint"
+  },
+  "migration_composeAdvancedConfirmBody": "高级模式可能替换目标面板上同名的 Compose 项目，是否继续？",
+  "@migration_composeAdvancedConfirmBody": {
+    "description": "Compose advanced mode confirmation"
+  },
+  "migration_composeConsistencyHint": "备份期间停止源 Compose 项目，备份完成后重新启动。",
+  "@migration_composeConsistencyHint": {
+    "description": "Compose consistency mode hint"
+  },
+  "migration_composeConsistencyConfirmBody": "一致性模式会在备份期间停止所选源 Compose 项目，并在完成后重新启动，是否继续？",
+  "@migration_composeConsistencyConfirmBody": {
+    "description": "Compose consistency mode confirmation"
+  },
+  "migration_issue_sourceComposeNameMissing": "源 Compose 名称为空",
+  "@migration_issue_sourceComposeNameMissing": {
+    "description": "Compose issue: source name missing"
+  },
+  "migration_issue_sourceComposePathMissing": "源 Compose 路径缺失",
+  "@migration_issue_sourceComposePathMissing": {
+    "description": "Compose issue: source path missing"
+  },
+  "migration_issue_targetComposeNameConflict": "目标已存在同名 Compose 项目 {name}，高级模式会替换它",
+  "@migration_issue_targetComposeNameConflict": {
+    "description": "Compose issue: target name conflict",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "migration_issue_targetContainerConflict": "目标容器 {name} 已存在，无法安全替换",
+  "@migration_issue_targetContainerConflict": {
+    "description": "Compose issue: target container conflict",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "migration_issue_targetComposePathMismatch": "目标 Compose 项目使用了不同路径 {path}，已禁止高级替换",
+  "@migration_issue_targetComposePathMismatch": {
+    "description": "Compose issue: target path mismatch blocks advanced replacement",
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "migration_stage_creatingTargetDatabase": "正在创建目标数据库",
+  "@migration_stage_creatingTargetDatabase": {
+    "description": "Migration stage: create target database"
+  },
+  "migration_databaseTitle": "数据库迁移",
+  "@migration_databaseTitle": {
+    "description": "Database migration page title"
+  },
+  "migration_databaseSubtitle": "在面板之间迁移独立数据库",
+  "@migration_databaseSubtitle": {
+    "description": "Database migration page subtitle"
+  },
+  "migration_scanDatabases": "扫描数据库",
+  "@migration_scanDatabases": {
+    "description": "Scan databases button"
+  },
+  "migration_scanningDatabases": "正在扫描数据库...",
+  "@migration_scanningDatabases": {
+    "description": "Scanning databases progress"
+  },
+  "migration_noDatabases": "未找到数据库",
+  "@migration_noDatabases": {
+    "description": "Empty database migration plan"
+  },
+  "migration_databaseConfirmBody": "所选数据库将在目标面板备份并恢复。",
+  "@migration_databaseConfirmBody": {
+    "description": "Database migration confirmation"
+  },
+  "migration_databaseNoSelection": "请选择至少一个可迁移的数据库",
+  "@migration_databaseNoSelection": {
+    "description": "Database migration selection required"
+  },
+  "migration_databaseAdvancedHint": "允许覆盖或创建目标数据库。",
+  "@migration_databaseAdvancedHint": {
+    "description": "Database migration advanced mode hint"
+  },
+  "migration_databaseAdvancedConfirmBody": "高级模式可能覆盖现有目标数据库或创建缺失的目标数据库，是否继续？",
+  "@migration_databaseAdvancedConfirmBody": {
+    "description": "Database migration advanced mode confirmation"
+  },
+  "migration_databaseOverwrite": "覆盖现有目标数据库",
+  "@migration_databaseOverwrite": {
+    "description": "Database migration overwrite switch"
+  },
+  "migration_databaseOverwriteHint": "覆盖前会先备份目标数据库。",
+  "@migration_databaseOverwriteHint": {
+    "description": "Database migration overwrite hint"
+  },
+  "migration_databaseCreate": "创建缺失的目标数据库",
+  "@migration_databaseCreate": {
+    "description": "Database migration create switch"
+  },
+  "migration_databaseCreateHint": "目标数据库缺失时会创建数据库和新的凭据。",
+  "@migration_databaseCreateHint": {
+    "description": "Database migration create hint"
+  },
+  "migration_databaseOverwriteConfirmBody": "现有目标数据库将先备份再覆盖，是否继续？",
+  "@migration_databaseOverwriteConfirmBody": {
+    "description": "Database migration overwrite confirmation"
+  },
+  "migration_databaseCreateConfirmBody": "缺失的目标数据库将使用生成的凭据创建，是否继续？",
+  "@migration_databaseCreateConfirmBody": {
+    "description": "Database migration create confirmation"
+  },
+  "migration_issue_targetDatabaseInstanceMissing": "目标面板未安装数据库服务 {name}",
+  "@migration_issue_targetDatabaseInstanceMissing": {
+    "description": "Database issue: target instance missing",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "migration_issue_targetDatabaseRecordMissingAdvanced": "目标数据库 {name} 缺失，高级模式可以创建它",
+  "@migration_issue_targetDatabaseRecordMissingAdvanced": {
+    "description": "Database issue: target database missing, create in advanced mode",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "migration_issue_targetDatabaseCredentialsGenerated": "源数据库凭据不可用，将生成新的目标数据库凭据",
+  "@migration_issue_targetDatabaseCredentialsGenerated": {
+    "description": "Database warning: generated credentials"
+  },
+  "migration_issue_redisUploadUnsupported": "Redis 无法使用 1Panel 的上传恢复接口，请通过备份记录恢复",
+  "@migration_issue_redisUploadUnsupported": {
+    "description": "Database issue: Redis recover-by-upload unsupported"
+  },
+  "migration_issue_databaseTypeUnsupported": "不支持数据库类型 {type}",
+  "@migration_issue_databaseTypeUnsupported": {
+    "description": "Database issue: unsupported type",
+    "placeholders": {
+      "type": {
+        "type": "String"
+      }
+    }
+  },
+  "more_databaseMigration": "数据库迁移",
+  "@more_databaseMigration": {
+    "description": "Database migration entry on the More page"
+  },
+  "more_databaseMigrationSubtitle": "在面板之间迁移独立数据库",
+  "@more_databaseMigrationSubtitle": {
+    "description": "Database migration subtitle"
+  },
+  "backups_tabCompose": "Compose",
+  "@backups_tabCompose": {
+    "description": "Backup tab and type label for Docker Compose projects"
+  },
+  "backups_composeNameHint": "Compose 项目名",
+  "@backups_composeNameHint": {
+    "description": "Compose backup name hint"
+  },
+  "backups_restoreWebsiteHint": "目标面板中必须已存在同别名的网站。",
+  "@backups_restoreWebsiteHint": {
+    "description": "Website restore prerequisite hint"
+  },
+  "backups_restoreComposeHint": "目标面板中同名的 Compose 项目将被替换。",
+  "@backups_restoreComposeHint": {
+    "description": "Compose restore hint"
   }
 }

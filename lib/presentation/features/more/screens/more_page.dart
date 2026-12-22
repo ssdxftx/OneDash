@@ -115,6 +115,24 @@ class MorePage extends ConsumerWidget {
                         ),
                         _tile(
                           context,
+                          icon: TablerIcons.stack_2,
+                          title: l10n.more_composeMigration,
+                          subtitle: l10n.more_composeMigrationSubtitle,
+                          onTap: () => context.push(
+                            '/s/$serverId/more/migration/compose',
+                          ),
+                        ),
+                        _tile(
+                          context,
+                          icon: TablerIcons.database,
+                          title: l10n.more_databaseMigration,
+                          subtitle: l10n.more_databaseMigrationSubtitle,
+                          onTap: () => context.push(
+                            '/s/$serverId/more/migration/databases',
+                          ),
+                        ),
+                        _tile(
+                          context,
                           icon: TablerIcons.database,
                           title: l10n.more_databases,
                           subtitle: counts == null

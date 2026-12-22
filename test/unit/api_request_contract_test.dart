@@ -2510,4 +2510,23 @@ void main() {
     expect(adapter.bodies.single['isImmediate'], isTrue);
     expect(adapter.requests.single.queryParameters['operateNode'], 'local');
   });
+
+  test(
+    'compose migration backup requests a compose backup with stopBefore',
+    () async {
+      await BackupApi(client).backupCompose(
+        name: 'web',
+        secret: '',
+        taskID: 'task-compose',
+        description: 'migration',
+        stopBefore: true,
+      );
+      expect(adapter.paths.single, '/api/v2/backups/backup');
+      expect(adapter.bodies.single['type'], 'compose');
+      expect(adapter.bodies.single['name'], 'web');
+      expect(adapter.bodies.single['detailName'], '');
+      expect(adapter.bodies.single['stopBefore'], isTrue);
+      expect(adapter.requests.single.queryParameters['operateNode'], 'local');
+    },
+  );
 }

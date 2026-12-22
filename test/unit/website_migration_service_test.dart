@@ -15,6 +15,8 @@ class _WebsiteAdapter implements HttpClientAdapter {
     this.targetWebsites = const [],
     this.targetApps = const [],
     this.targetRuntimes = const [],
+    this.sourceDatabases = const [],
+    this.targetDatabases = const [],
   });
 
   final String kind;
@@ -22,6 +24,8 @@ class _WebsiteAdapter implements HttpClientAdapter {
   final List<Map<String, Object?>> targetWebsites;
   final List<Map<String, Object?>> targetApps;
   final List<Map<String, Object?>> targetRuntimes;
+  final List<Map<String, Object?>> sourceDatabases;
+  final List<Map<String, Object?>> targetDatabases;
 
   @override
   Future<ResponseBody> fetch(
@@ -50,6 +54,21 @@ class _WebsiteAdapter implements HttpClientAdapter {
       data = {'total': targetApps.length, 'items': targetApps};
     } else if (path == '/api/v2/runtimes/search') {
       data = {'total': targetRuntimes.length, 'items': targetRuntimes};
+    } else if (path.startsWith('/api/v2/databases/db/list/')) {
+      data = [
+        {
+          'id': 1,
+          'type': 'mysql',
+          'from': 'local',
+          'database': 'mysql',
+          'version': '8.0',
+          'address': '127.0.0.1',
+        },
+      ];
+    } else if (path == '/api/v2/databases/search' ||
+        path == '/api/v2/databases/pg/search') {
+      final records = kind == 'source' ? sourceDatabases : targetDatabases;
+      data = {'total': records.length, 'items': records};
     } else {
       data = const <String, Object?>{};
     }
@@ -119,10 +138,16 @@ Future<WebsiteMigrationPlan> _scan({
   List<Map<String, Object?>> targetWebsites = const [],
   List<Map<String, Object?>> targetApps = const [],
   List<Map<String, Object?>> targetRuntimes = const [],
+  List<Map<String, Object?>> sourceDatabases = const [],
+  List<Map<String, Object?>> targetDatabases = const [],
 }) async {
   final service = WebsiteMigrationService(
     sourceClient: _client(
-      _WebsiteAdapter(kind: 'source', sourceWebsite: source),
+      _WebsiteAdapter(
+        kind: 'source',
+        sourceWebsite: source,
+        sourceDatabases: sourceDatabases,
+      ),
     ),
     targetClient: _client(
       _WebsiteAdapter(
@@ -130,6 +155,7 @@ Future<WebsiteMigrationPlan> _scan({
         targetWebsites: targetWebsites,
         targetApps: targetApps,
         targetRuntimes: targetRuntimes,
+        targetDatabases: targetDatabases,
       ),
     ),
     tempDir: Directory.systemTemp,
@@ -169,12 +195,22 @@ void main() {
       plan.issues.any((issue) => issue.code == 'target_app_missing'),
       isTrue,
     );
-    expect(
-      plan.issues.any(
-        (issue) => issue.code == 'website_deployment_unsupported',
-      ),
-      isTrue,
+  });
+
+  test('deployment website runs when the target app exists', () async {
+    final plan = await _scan(
+      source: _website(type: 'deployment', appName: 'wordpress'),
+      targetApps: [
+        {
+          'id': 10,
+          'name': 'wordpress',
+          'appKey': 'wordpress',
+          'appName': 'WordPress',
+          'status': 'Running',
+        },
+      ],
     );
+    expect(plan.canRun, isTrue);
   });
 
   test('runtime website requires the target runtime', () async {
@@ -186,24 +222,54 @@ void main() {
       plan.issues.any((issue) => issue.code == 'target_runtime_missing'),
       isTrue,
     );
-    expect(
-      plan.issues.any((issue) => issue.code == 'website_runtime_unsupported'),
-      isTrue,
+  });
+
+  test('runtime website runs when the target runtime exists', () async {
+    final plan = await _scan(
+      source: _website(type: 'runtime', runtimeName: 'node'),
+      targetRuntimes: [
+        {'id': 11, 'name': 'node', 'type': 'node', 'status': 'Running'},
+      ],
     );
+    expect(plan.canRun, isTrue);
   });
 
   test(
-    'website with a linked database requires the target database service',
+    'website with a linked database maps an existing target database',
     () async {
-      final plan = await _scan(source: _website(dbID: 1, dbType: 'mysql'));
-      expect(plan.canRun, isFalse);
-      expect(
-        plan.issues.any((issue) => issue.code == 'target_database_missing'),
-        isTrue,
+      final plan = await _scan(
+        source: _website(dbID: 1, dbType: 'mysql'),
+        sourceDatabases: [
+          {'id': 1, 'name': 'wp', 'mysqlName': 'mysql'},
+        ],
+        targetDatabases: [
+          {'id': 2, 'name': 'wp', 'mysqlName': 'mysql'},
+        ],
       );
+      expect(plan.canRun, isTrue);
+      expect(plan.targetDatabaseId, 2);
       expect(
         plan.issues.any(
           (issue) => issue.code == 'website_database_unsupported',
+        ),
+        isFalse,
+      );
+    },
+  );
+
+  test(
+    'website with a linked database blocks when target record is missing',
+    () async {
+      final plan = await _scan(
+        source: _website(dbID: 1, dbType: 'mysql'),
+        sourceDatabases: [
+          {'id': 1, 'name': 'wp', 'mysqlName': 'mysql'},
+        ],
+      );
+      expect(plan.canRun, isFalse);
+      expect(
+        plan.issues.any(
+          (issue) => issue.code == 'target_database_record_missing',
         ),
         isTrue,
       );
@@ -219,6 +285,10 @@ void main() {
         plan.issues.any((issue) => issue.code == 'website_ssl_unsupported'),
         isTrue,
       );
+      expect(
+        plan.canRunWith(const WebsiteMigrationOptions(allowSslDowngrade: true)),
+        isTrue,
+      );
     },
   );
 
@@ -227,6 +297,10 @@ void main() {
     expect(plan.canRun, isFalse);
     expect(
       plan.issues.any((issue) => issue.code == 'website_ssl_unsupported'),
+      isTrue,
+    );
+    expect(
+      plan.canRunWith(const WebsiteMigrationOptions(allowSslDowngrade: true)),
       isTrue,
     );
   });

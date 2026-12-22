@@ -9682,12 +9682,16 @@ class AppLocalizationsZh extends AppLocalizations {
       '暂不支持运行时网站，因为运行时 ID 尚未重映射';
 
   @override
-  String get migration_issue_websiteDatabaseUnsupported =>
-      '暂不支持带关联数据库的网站，因为数据库 ID 尚未重映射';
+  String get migration_issue_websiteDatabaseUnsupported => '无法解析源面板中关联的数据库记录';
+
+  @override
+  String migration_issue_targetDatabaseRecordMissing(String name) {
+    return '目标面板缺少数据库 $name，请先在目标面板创建';
+  }
 
   @override
   String get migration_issue_websiteSslUnsupported =>
-      '暂不支持 HTTPS 网站，因为 SSL 证书尚未迁移';
+      'HTTPS 网站需要降级为 HTTP，因为 SSL 证书不会迁移';
 
   @override
   String get migration_issue_sourceNameMissing => '源容器名称为空';
@@ -9745,6 +9749,17 @@ class AppLocalizationsZh extends AppLocalizations {
       '一致性模式会在备份期间停止选中的源网站，完成后重新启动。继续？';
 
   @override
+  String get migration_websiteSslDowngrade => '将 HTTPS 网站降级为 HTTP 迁移';
+
+  @override
+  String get migration_websiteSslDowngradeHint =>
+      'SSL 证书不会迁移。目标网站将不启用 HTTPS，使用 HTTP。';
+
+  @override
+  String get migration_websiteSslDowngradeConfirmBody =>
+      'HTTPS 网站会以 HTTP 方式迁移，证书不会复制。继续？';
+
+  @override
   String get migration_containerConsistencyConfirmBody =>
       '一致性模式会在备份期间停止选中的源容器，完成后重新启动。继续？';
 
@@ -9759,4 +9774,157 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get migration_containerNoSelection => '请至少选择一个可迁移的容器';
+
+  @override
+  String get more_composeMigration => 'Compose 迁移';
+
+  @override
+  String get more_composeMigrationSubtitle => '在两个面板之间迁移 Compose 项目';
+
+  @override
+  String get migration_composeTitle => 'Compose 迁移';
+
+  @override
+  String get migration_composeSubtitle => '迁移 Compose 项目及其容器';
+
+  @override
+  String get migration_scanCompose => '扫描 Compose 项目';
+
+  @override
+  String get migration_scanningCompose => '正在扫描 Compose 项目…';
+
+  @override
+  String get migration_noComposes => '未找到 Compose 项目';
+
+  @override
+  String get migration_composeConfirmBody => '所选 Compose 项目将被备份并恢复到目标面板。';
+
+  @override
+  String get migration_composeNoSelection => '请至少选择一个可迁移的 Compose 项目';
+
+  @override
+  String get migration_composeAdvancedHint => '高级模式允许替换目标面板上同名的 Compose 项目。';
+
+  @override
+  String get migration_composeAdvancedConfirmBody =>
+      '高级模式可能替换目标面板上同名的 Compose 项目，是否继续？';
+
+  @override
+  String get migration_composeConsistencyHint =>
+      '备份期间停止源 Compose 项目，备份完成后重新启动。';
+
+  @override
+  String get migration_composeConsistencyConfirmBody =>
+      '一致性模式会在备份期间停止所选源 Compose 项目，并在完成后重新启动，是否继续？';
+
+  @override
+  String get migration_issue_sourceComposeNameMissing => '源 Compose 名称为空';
+
+  @override
+  String get migration_issue_sourceComposePathMissing => '源 Compose 路径缺失';
+
+  @override
+  String migration_issue_targetComposeNameConflict(String name) {
+    return '目标已存在同名 Compose 项目 $name，高级模式会替换它';
+  }
+
+  @override
+  String migration_issue_targetContainerConflict(String name) {
+    return '目标容器 $name 已存在，无法安全替换';
+  }
+
+  @override
+  String migration_issue_targetComposePathMismatch(String path) {
+    return '目标 Compose 项目使用了不同路径 $path，已禁止高级替换';
+  }
+
+  @override
+  String get migration_stage_creatingTargetDatabase => '正在创建目标数据库';
+
+  @override
+  String get migration_databaseTitle => '数据库迁移';
+
+  @override
+  String get migration_databaseSubtitle => '在面板之间迁移独立数据库';
+
+  @override
+  String get migration_scanDatabases => '扫描数据库';
+
+  @override
+  String get migration_scanningDatabases => '正在扫描数据库...';
+
+  @override
+  String get migration_noDatabases => '未找到数据库';
+
+  @override
+  String get migration_databaseConfirmBody => '所选数据库将在目标面板备份并恢复。';
+
+  @override
+  String get migration_databaseNoSelection => '请选择至少一个可迁移的数据库';
+
+  @override
+  String get migration_databaseAdvancedHint => '允许覆盖或创建目标数据库。';
+
+  @override
+  String get migration_databaseAdvancedConfirmBody =>
+      '高级模式可能覆盖现有目标数据库或创建缺失的目标数据库，是否继续？';
+
+  @override
+  String get migration_databaseOverwrite => '覆盖现有目标数据库';
+
+  @override
+  String get migration_databaseOverwriteHint => '覆盖前会先备份目标数据库。';
+
+  @override
+  String get migration_databaseCreate => '创建缺失的目标数据库';
+
+  @override
+  String get migration_databaseCreateHint => '目标数据库缺失时会创建数据库和新的凭据。';
+
+  @override
+  String get migration_databaseOverwriteConfirmBody => '现有目标数据库将先备份再覆盖，是否继续？';
+
+  @override
+  String get migration_databaseCreateConfirmBody => '缺失的目标数据库将使用生成的凭据创建，是否继续？';
+
+  @override
+  String migration_issue_targetDatabaseInstanceMissing(String name) {
+    return '目标面板未安装数据库服务 $name';
+  }
+
+  @override
+  String migration_issue_targetDatabaseRecordMissingAdvanced(String name) {
+    return '目标数据库 $name 缺失，高级模式可以创建它';
+  }
+
+  @override
+  String get migration_issue_targetDatabaseCredentialsGenerated =>
+      '源数据库凭据不可用，将生成新的目标数据库凭据';
+
+  @override
+  String get migration_issue_redisUploadUnsupported =>
+      'Redis 无法使用 1Panel 的上传恢复接口，请通过备份记录恢复';
+
+  @override
+  String migration_issue_databaseTypeUnsupported(String type) {
+    return '不支持数据库类型 $type';
+  }
+
+  @override
+  String get more_databaseMigration => '数据库迁移';
+
+  @override
+  String get more_databaseMigrationSubtitle => '在面板之间迁移独立数据库';
+
+  @override
+  String get backups_tabCompose => 'Compose';
+
+  @override
+  String get backups_composeNameHint => 'Compose 项目名';
+
+  @override
+  String get backups_restoreWebsiteHint => '目标面板中必须已存在同别名的网站。';
+
+  @override
+  String get backups_restoreComposeHint => '目标面板中同名的 Compose 项目将被替换。';
 }

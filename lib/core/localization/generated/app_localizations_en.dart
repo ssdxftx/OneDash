@@ -9907,11 +9907,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get migration_issue_websiteDatabaseUnsupported =>
-      'Websites with a linked database are not supported yet because database IDs are not remapped';
+      'The linked source database record could not be resolved';
+
+  @override
+  String migration_issue_targetDatabaseRecordMissing(String name) {
+    return 'Target database $name is missing; create it on the target panel first';
+  }
 
   @override
   String get migration_issue_websiteSslUnsupported =>
-      'HTTPS websites are not supported yet because SSL certificates are not transferred';
+      'HTTPS website requires SSL downgrade because certificates are not transferred';
 
   @override
   String get migration_issue_sourceNameMissing =>
@@ -9974,6 +9979,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'Consistency mode will stop the selected source websites during backup and start them again afterward. Continue?';
 
   @override
+  String get migration_websiteSslDowngrade => 'Migrate HTTPS websites as HTTP';
+
+  @override
+  String get migration_websiteSslDowngradeHint =>
+      'SSL certificates are not transferred. The target website will be created without HTTPS and use HTTP.';
+
+  @override
+  String get migration_websiteSslDowngradeConfirmBody =>
+      'HTTPS websites will be migrated as HTTP and their certificates will not be copied. Continue?';
+
+  @override
   String get migration_containerConsistencyConfirmBody =>
       'Consistency mode will stop the selected source containers during backup and start them again afterward. Continue?';
 
@@ -9992,4 +10008,177 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get migration_containerNoSelection =>
       'Select at least one runnable container';
+
+  @override
+  String get more_composeMigration => 'Compose migration';
+
+  @override
+  String get more_composeMigrationSubtitle =>
+      'Move Compose projects between panels';
+
+  @override
+  String get migration_composeTitle => 'Compose migration';
+
+  @override
+  String get migration_composeSubtitle =>
+      'Move Compose projects and their containers between panels';
+
+  @override
+  String get migration_scanCompose => 'Scan Compose projects';
+
+  @override
+  String get migration_scanningCompose => 'Scanning Compose projects…';
+
+  @override
+  String get migration_noComposes => 'No Compose projects found';
+
+  @override
+  String get migration_composeConfirmBody =>
+      'Selected Compose projects will be backed up and restored on the target.';
+
+  @override
+  String get migration_composeNoSelection =>
+      'Select at least one runnable Compose project';
+
+  @override
+  String get migration_composeAdvancedHint =>
+      'Allows replacing a Compose project with the same name on the target.';
+
+  @override
+  String get migration_composeAdvancedConfirmBody =>
+      'Advanced mode may replace an existing target Compose project with the same name. Continue?';
+
+  @override
+  String get migration_composeConsistencyHint =>
+      'Stops the source Compose project during backup, then starts it again.';
+
+  @override
+  String get migration_composeConsistencyConfirmBody =>
+      'Consistency mode will stop the selected source Compose projects during backup and start them again afterward. Continue?';
+
+  @override
+  String get migration_issue_sourceComposeNameMissing =>
+      'The source Compose name is empty';
+
+  @override
+  String get migration_issue_sourceComposePathMissing =>
+      'The source Compose path is missing';
+
+  @override
+  String migration_issue_targetComposeNameConflict(String name) {
+    return 'Target already has a Compose project named $name; advanced mode replaces it';
+  }
+
+  @override
+  String migration_issue_targetContainerConflict(String name) {
+    return 'Target container $name already exists and cannot be replaced safely';
+  }
+
+  @override
+  String migration_issue_targetComposePathMismatch(String path) {
+    return 'Target Compose project uses a different path ($path); advanced replacement is disabled';
+  }
+
+  @override
+  String get migration_stage_creatingTargetDatabase =>
+      'Creating target database';
+
+  @override
+  String get migration_databaseTitle => 'Database migration';
+
+  @override
+  String get migration_databaseSubtitle =>
+      'Move standalone databases between panels';
+
+  @override
+  String get migration_scanDatabases => 'Scan databases';
+
+  @override
+  String get migration_scanningDatabases => 'Scanning databases...';
+
+  @override
+  String get migration_noDatabases => 'No databases found';
+
+  @override
+  String get migration_databaseConfirmBody =>
+      'Selected databases will be backed up and restored on the target.';
+
+  @override
+  String get migration_databaseNoSelection =>
+      'Select at least one runnable database';
+
+  @override
+  String get migration_databaseAdvancedHint =>
+      'Allows overwriting or creating target databases.';
+
+  @override
+  String get migration_databaseAdvancedConfirmBody =>
+      'Advanced mode may overwrite an existing target database or create a missing one. Continue?';
+
+  @override
+  String get migration_databaseOverwrite =>
+      'Overwrite existing target database';
+
+  @override
+  String get migration_databaseOverwriteHint =>
+      'The target database is backed up before it is overwritten.';
+
+  @override
+  String get migration_databaseCreate => 'Create missing target database';
+
+  @override
+  String get migration_databaseCreateHint =>
+      'A new target database and credentials are created when missing.';
+
+  @override
+  String get migration_databaseOverwriteConfirmBody =>
+      'Existing target databases will be backed up and overwritten. Continue?';
+
+  @override
+  String get migration_databaseCreateConfirmBody =>
+      'Missing target databases will be created with generated credentials. Continue?';
+
+  @override
+  String migration_issue_targetDatabaseInstanceMissing(String name) {
+    return 'Target database service $name is not installed';
+  }
+
+  @override
+  String migration_issue_targetDatabaseRecordMissingAdvanced(String name) {
+    return 'Target database $name is missing; advanced mode can create it';
+  }
+
+  @override
+  String get migration_issue_targetDatabaseCredentialsGenerated =>
+      'Target database credentials will be generated because the source credentials are unavailable';
+
+  @override
+  String get migration_issue_redisUploadUnsupported =>
+      'Redis cannot use 1Panel recover-by-upload; restore it through a backup record';
+
+  @override
+  String migration_issue_databaseTypeUnsupported(String type) {
+    return 'Database type $type is not supported';
+  }
+
+  @override
+  String get more_databaseMigration => 'Database migration';
+
+  @override
+  String get more_databaseMigrationSubtitle =>
+      'Move standalone databases between panels';
+
+  @override
+  String get backups_tabCompose => 'Compose';
+
+  @override
+  String get backups_composeNameHint => 'Compose project name';
+
+  @override
+  String get backups_restoreWebsiteHint =>
+      'The target website with the same alias must already exist.';
+
+  @override
+  String get backups_restoreComposeHint =>
+      'The target Compose project with the same name will be replaced.';
 }
