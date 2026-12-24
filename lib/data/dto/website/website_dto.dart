@@ -21,6 +21,9 @@ class WebsiteDto {
     this.algorithm = '',
     this.udp = false,
     this.servers = const [],
+    this.proxy = '',
+    this.proxyType = 'tcp',
+    this.parentWebsiteId = 0,
     this.favorite = false,
     this.sortOrder = 0,
     this.sslDomainMismatch = false,
@@ -52,6 +55,9 @@ class WebsiteDto {
   final String algorithm;
   final bool udp;
   final List<dynamic> servers;
+  final String proxy;
+  final String proxyType;
+  final int parentWebsiteId;
   final bool favorite;
   final int sortOrder;
   final bool sslDomainMismatch;
@@ -84,6 +90,9 @@ class WebsiteDto {
       algorithm: json['algorithm'] as String? ?? '',
       udp: json['udp'] as bool? ?? false,
       servers: json['servers'] as List? ?? const [],
+      proxy: json['proxy'] as String? ?? '',
+      proxyType: json['proxyType'] as String? ?? 'tcp',
+      parentWebsiteId: (json['parentWebsiteID'] as num?)?.toInt() ?? 0,
       favorite: json['favorite'] as bool? ?? false,
       sortOrder: json['sortOrder'] as int? ?? 0,
       sslDomainMismatch: json['sslDomainMismatch'] as bool? ?? false,

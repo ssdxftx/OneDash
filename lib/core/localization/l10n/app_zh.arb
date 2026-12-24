@@ -5227,6 +5227,14 @@
   "@more_migrationSubtitle": {
     "description": "应用迁移副标题"
   },
+  "migration_centerTitle": "迁移中心",
+  "@migration_centerTitle": {
+    "description": "迁移中心页面标题"
+  },
+  "migration_centerSubtitle": "在面板之间迁移应用、网站、容器和数据库",
+  "@migration_centerSubtitle": {
+    "description": "迁移中心页面副标题"
+  },
   "overview_migrate": "迁移应用",
   "@overview_migrate": {
     "description": "概览页应用栏的迁移入口"
@@ -5647,6 +5655,31 @@
   "@migration_issue_sourceAppUnknown": {
     "description": "源网站应用未知"
   },
+  "migration_issue_sourceParentWebsiteMissing": "子站缺少源面板中的父站点",
+  "@migration_issue_sourceParentWebsiteMissing": {
+    "description": "源子站父站点缺失"
+  },
+  "migration_issue_targetParentWebsiteMissing": "目标面板缺少父站点 {name}",
+  "@migration_issue_targetParentWebsiteMissing": {
+    "description": "目标子站父站点缺失",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "migration_issue_sourceProxyMissing": "反向代理网站缺少上游地址",
+  "@migration_issue_sourceProxyMissing": {
+    "description": "反向代理上游缺失"
+  },
+  "migration_issue_sourceStreamPortsMissing": "流网站缺少流端口",
+  "@migration_issue_sourceStreamPortsMissing": {
+    "description": "流端口缺失"
+  },
+  "migration_issue_sourceStreamNameMissing": "流网站缺少流名称",
+  "@migration_issue_sourceStreamNameMissing": {
+    "description": "流名称缺失"
+  },
   "migration_issue_targetGroupMissing": "目标面板网站分组不可用",
   "@migration_issue_targetGroupMissing": {
     "description": "目标网站分组缺失"
@@ -5733,7 +5766,7 @@
       }
     }
   },
-  "migration_websiteAdvancedHint": "允许在恢复前删除目标面板中同名的网站。",
+  "migration_websiteAdvancedHint": "允许在恢复前删除目标面板中同名的网站，并自动安装缺失的目标应用/运行时依赖。",
   "@migration_websiteAdvancedHint": {
     "description": "网站高级模式提示"
   },
@@ -5741,7 +5774,7 @@
   "@migration_containerAdvancedHint": {
     "description": "容器高级模式提示"
   },
-  "migration_websiteAdvancedConfirmBody": "高级模式可能会在恢复前删除目标面板中同名的网站。继续？",
+  "migration_websiteAdvancedConfirmBody": "高级模式可能会在恢复前删除目标面板中同名的网站，并自动安装缺失的目标应用/运行时依赖。继续？",
   "@migration_websiteAdvancedConfirmBody": {
     "description": "网站高级模式确认"
   },
@@ -5912,11 +5945,11 @@
   "@migration_databaseNoSelection": {
     "description": "Database migration selection required"
   },
-  "migration_databaseAdvancedHint": "允许覆盖或创建目标数据库。",
+  "migration_databaseAdvancedHint": "允许覆盖数据库、创建缺失数据库，并在目标数据库服务缺失时自动安装。",
   "@migration_databaseAdvancedHint": {
     "description": "Database migration advanced mode hint"
   },
-  "migration_databaseAdvancedConfirmBody": "高级模式可能覆盖现有目标数据库或创建缺失的目标数据库，是否继续？",
+  "migration_databaseAdvancedConfirmBody": "高级模式可能覆盖现有目标数据库、创建缺失数据库，或安装缺失的目标数据库服务，是否继续？",
   "@migration_databaseAdvancedConfirmBody": {
     "description": "Database migration advanced mode confirmation"
   },
@@ -5928,11 +5961,11 @@
   "@migration_databaseOverwriteHint": {
     "description": "Database migration overwrite hint"
   },
-  "migration_databaseCreate": "创建缺失的目标数据库",
+  "migration_databaseCreate": "创建缺失的目标数据库/服务",
   "@migration_databaseCreate": {
     "description": "Database migration create switch"
   },
-  "migration_databaseCreateHint": "目标数据库缺失时会创建数据库和新的凭据。",
+  "migration_databaseCreateHint": "目标数据库缺失时会创建数据库；目标数据库服务缺失时会先安装同类数据库应用。",
   "@migration_databaseCreateHint": {
     "description": "Database migration create hint"
   },
@@ -5940,7 +5973,7 @@
   "@migration_databaseOverwriteConfirmBody": {
     "description": "Database migration overwrite confirmation"
   },
-  "migration_databaseCreateConfirmBody": "缺失的目标数据库将使用生成的凭据创建，是否继续？",
+  "migration_databaseCreateConfirmBody": "缺失的目标数据库将使用生成的凭据创建，必要时会安装目标数据库服务，是否继续？",
   "@migration_databaseCreateConfirmBody": {
     "description": "Database migration create confirmation"
   },

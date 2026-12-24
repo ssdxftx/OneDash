@@ -9370,6 +9370,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get more_migrationSubtitle => '在面板之间迁移应用和关联数据';
 
   @override
+  String get migration_centerTitle => '迁移中心';
+
+  @override
+  String get migration_centerSubtitle => '在面板之间迁移应用、网站、容器和数据库';
+
+  @override
   String get overview_migrate => '迁移应用';
 
   @override
@@ -9666,6 +9672,23 @@ class AppLocalizationsZh extends AppLocalizations {
   String get migration_issue_sourceAppUnknown => '无法确定源网站应用';
 
   @override
+  String get migration_issue_sourceParentWebsiteMissing => '子站缺少源面板中的父站点';
+
+  @override
+  String migration_issue_targetParentWebsiteMissing(String name) {
+    return '目标面板缺少父站点 $name';
+  }
+
+  @override
+  String get migration_issue_sourceProxyMissing => '反向代理网站缺少上游地址';
+
+  @override
+  String get migration_issue_sourceStreamPortsMissing => '流网站缺少流端口';
+
+  @override
+  String get migration_issue_sourceStreamNameMissing => '流网站缺少流名称';
+
+  @override
   String get migration_issue_targetGroupMissing => '目标面板网站分组不可用';
 
   @override
@@ -9724,14 +9747,15 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get migration_websiteAdvancedHint => '允许在恢复前删除目标面板中同名的网站。';
+  String get migration_websiteAdvancedHint =>
+      '允许在恢复前删除目标面板中同名的网站，并自动安装缺失的目标应用/运行时依赖。';
 
   @override
   String get migration_containerAdvancedHint => '允许替换目标面板中同名的容器。';
 
   @override
   String get migration_websiteAdvancedConfirmBody =>
-      '高级模式可能会在恢复前删除目标面板中同名的网站。继续？';
+      '高级模式可能会在恢复前删除目标面板中同名的网站，并自动安装缺失的目标应用/运行时依赖。继续？';
 
   @override
   String get migration_containerAdvancedConfirmBody =>
@@ -9863,11 +9887,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get migration_databaseNoSelection => '请选择至少一个可迁移的数据库';
 
   @override
-  String get migration_databaseAdvancedHint => '允许覆盖或创建目标数据库。';
+  String get migration_databaseAdvancedHint =>
+      '允许覆盖数据库、创建缺失数据库，并在目标数据库服务缺失时自动安装。';
 
   @override
   String get migration_databaseAdvancedConfirmBody =>
-      '高级模式可能覆盖现有目标数据库或创建缺失的目标数据库，是否继续？';
+      '高级模式可能覆盖现有目标数据库、创建缺失数据库，或安装缺失的目标数据库服务，是否继续？';
 
   @override
   String get migration_databaseOverwrite => '覆盖现有目标数据库';
@@ -9876,16 +9901,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get migration_databaseOverwriteHint => '覆盖前会先备份目标数据库。';
 
   @override
-  String get migration_databaseCreate => '创建缺失的目标数据库';
+  String get migration_databaseCreate => '创建缺失的目标数据库/服务';
 
   @override
-  String get migration_databaseCreateHint => '目标数据库缺失时会创建数据库和新的凭据。';
+  String get migration_databaseCreateHint =>
+      '目标数据库缺失时会创建数据库；目标数据库服务缺失时会先安装同类数据库应用。';
 
   @override
   String get migration_databaseOverwriteConfirmBody => '现有目标数据库将先备份再覆盖，是否继续？';
 
   @override
-  String get migration_databaseCreateConfirmBody => '缺失的目标数据库将使用生成的凭据创建，是否继续？';
+  String get migration_databaseCreateConfirmBody =>
+      '缺失的目标数据库将使用生成的凭据创建，必要时会安装目标数据库服务，是否继续？';
 
   @override
   String migration_issue_targetDatabaseInstanceMissing(String name) {

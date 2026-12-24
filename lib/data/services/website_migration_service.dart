@@ -12,7 +12,10 @@ import '../api/group_api.dart';
 import '../api/runtime_api.dart';
 import '../api/task_waiter.dart';
 import '../api/website_api.dart';
+import '../dto/app/app_install_config_dto.dart';
+import '../dto/app/app_install_req.dart';
 import '../dto/app/app_installed_dto.dart';
+import '../dto/app/app_installed_info_dto.dart';
 import '../dto/app/app_installed_search_req.dart';
 import '../dto/backup/backup_record_dto.dart';
 import '../dto/database/database_instance_dto.dart';
@@ -20,6 +23,7 @@ import '../dto/runtime/runtime_dto.dart';
 import '../dto/website/website_create_req.dart';
 import '../dto/website/website_detail_dto.dart';
 import '../dto/website/website_domain_req.dart';
+import '../dto/website/ssl_manage_dtos.dart';
 import '../dto/website/website_dto.dart';
 import '../dto/website/website_group_dto.dart';
 import '../dto/website/website_search_req.dart';
@@ -44,7 +48,9 @@ class WebsiteMigrationService {
        _targetWebsiteApi = WebsiteApi(targetClient),
        _sourceGroupApi = GroupApi(sourceClient),
        _targetGroupApi = GroupApi(targetClient),
+       _sourceAppApi = AppApi(sourceClient),
        _targetAppApi = AppApi(targetClient),
+       _sourceRuntimeApi = RuntimeApi(sourceClient),
        _targetRuntimeApi = RuntimeApi(targetClient),
        _sourceBackupApi = BackupApi(sourceClient),
        _targetBackupApi = BackupApi(targetClient),
@@ -65,7 +71,9 @@ class WebsiteMigrationService {
   final WebsiteApi _targetWebsiteApi;
   final GroupApi _sourceGroupApi;
   final GroupApi _targetGroupApi;
+  final AppApi _sourceAppApi;
   final AppApi _targetAppApi;
+  final RuntimeApi _sourceRuntimeApi;
   final RuntimeApi _targetRuntimeApi;
   final BackupApi _sourceBackupApi;
   final BackupApi _targetBackupApi;
@@ -88,6 +96,7 @@ class WebsiteMigrationService {
       plans.add(
         await _planWebsite(
           source,
+          sourceWebsites,
           targetWebsites,
           sourceGroups,
           targetGroups,
@@ -125,6 +134,8 @@ class WebsiteMigrationService {
     final recordFileName =
         '$runId-${MigrationTransfer.safeFileName(alias)}.tar.gz';
     final localFile = await _transfer.localFile(recordFileName);
+    var targetAppInstallId = plan.targetAppInstallId;
+    var targetRuntimeId = plan.targetRuntimeId;
 
     try {
       final stopSource =
@@ -162,15 +173,57 @@ class WebsiteMigrationService {
         const MigrationProgress(stage: MigrationStage.downloading),
       );
       await _transfer.downloadRecord(record: record, localFile: localFile);
+      final type = source.type.toLowerCase();
+      if (type == 'deployment' &&
+          targetAppInstallId == null &&
+          options.allowCreateTargetDependencies) {
+        onProgress?.call(
+          const MigrationProgress(stage: MigrationStage.installingTarget),
+        );
+        targetAppInstallId = await _installTargetApp(plan);
+      }
+      if (type == 'runtime' &&
+          targetRuntimeId == null &&
+          options.allowCreateTargetDependencies) {
+        onProgress?.call(
+          const MigrationProgress(stage: MigrationStage.installingTarget),
+        );
+        targetRuntimeId = await _installTargetRuntime(plan);
+      }
       final disableSsl =
           options.allowSslDowngrade &&
           plan.issues.any((issue) => issue.code == 'website_ssl_unsupported');
+      final sourceSslId = plan.sourceDetail?.webSiteSSLId ?? 0;
+      var targetSslId = plan.targetSslId;
+      if (!disableSsl && sourceSslId > 0) {
+        final sourceSsl = await _sourceWebsiteApi.getSsl(sourceSslId);
+        if (targetSslId == null) {
+          await _targetWebsiteApi.uploadSsl(
+            type: 'paste',
+            certificate: sourceSsl.pem,
+            privateKey: sourceSsl.privateKey,
+            description: sourceSsl.description,
+          );
+          final sslDomain = sourceSsl.primaryDomain.trim().isEmpty
+              ? alias
+              : sourceSsl.primaryDomain.trim();
+          final uploaded = await _findTargetSsl(sslDomain);
+          if (uploaded == null) {
+            throw WebsiteMigrationException(
+              'Target SSL certificate $sslDomain could not be found after upload.',
+            );
+          }
+          targetSslId = uploaded.id;
+        }
+      }
       await MigrationArchive.rewriteWebsite(
         file: localFile,
-        appInstallId: plan.targetAppInstallId ?? 0,
-        runtimeId: plan.targetRuntimeId ?? 0,
+        appInstallId: targetAppInstallId ?? 0,
+        runtimeId: targetRuntimeId ?? 0,
         disableSsl: disableSsl,
         databaseId: plan.targetDatabaseId ?? 0,
+        parentWebsiteId: plan.targetParentWebsiteId ?? 0,
+        websiteSslId: targetSslId ?? 0,
       );
 
       onProgress?.call(
@@ -192,7 +245,12 @@ class WebsiteMigrationService {
         plan,
         alias,
         createTaskId,
+        appInstallId: targetAppInstallId,
+        runtimeId: targetRuntimeId,
       );
+      if (!disableSsl && targetSslId != null) {
+        await _enableWebsiteHttps(targetWebsiteId, targetSslId);
+      }
       await _targetBackupApi.recoverByUpload(
         downloadAccountID: 1,
         type: 'website',
@@ -226,6 +284,8 @@ class WebsiteMigrationService {
           'http3': false,
           'httpsPorts': [443],
         });
+      } else if (targetSslId != null) {
+        await _enableWebsiteHttps(targetWebsiteId, targetSslId);
       }
 
       onProgress?.call(
@@ -268,6 +328,7 @@ class WebsiteMigrationService {
 
   Future<WebsiteMigrationPlan> _planWebsite(
     WebsiteDto source,
+    List<WebsiteDto> sourceWebsites,
     List<WebsiteDto> targetWebsites,
     List<WebsiteGroupDto> sourceGroups,
     List<WebsiteGroupDto> targetGroups,
@@ -309,7 +370,14 @@ class WebsiteMigrationService {
     }
 
     final type = source.type.toLowerCase();
-    if (!const {'static', 'deployment', 'runtime'}.contains(type)) {
+    if (!const {
+      'static',
+      'deployment',
+      'runtime',
+      'proxy',
+      'stream',
+      'subsite',
+    }.contains(type)) {
       issues.add(
         MigrationIssue(
           code: 'website_type_unsupported',
@@ -317,6 +385,69 @@ class WebsiteMigrationService {
           subject: source.type,
         ),
       );
+    }
+
+    int? targetParentWebsiteId;
+    if (type == 'subsite') {
+      final parentId =
+          detail?.website.parentWebsiteId ?? source.parentWebsiteId;
+      final sourceParent = sourceWebsites
+          .where((website) => website.id == parentId)
+          .firstOrNull;
+      if (parentId <= 0 || sourceParent == null) {
+        issues.add(
+          const MigrationIssue(
+            code: 'source_parent_website_missing',
+            severity: MigrationSeverity.blocking,
+          ),
+        );
+      } else {
+        final parentAlias = _alias(sourceParent);
+        final targetParent = targetWebsites
+            .where((website) => _alias(website) == parentAlias)
+            .firstOrNull;
+        if (targetParent == null) {
+          issues.add(
+            MigrationIssue(
+              code: 'target_parent_website_missing',
+              severity: MigrationSeverity.blocking,
+              subject: parentAlias,
+            ),
+          );
+        } else {
+          targetParentWebsiteId = targetParent.id;
+        }
+      }
+    }
+
+    if (type == 'proxy' &&
+        (detail?.website.proxy ?? source.proxy).trim().isEmpty) {
+      issues.add(
+        const MigrationIssue(
+          code: 'source_proxy_missing',
+          severity: MigrationSeverity.blocking,
+        ),
+      );
+    }
+    if (type == 'stream') {
+      if ((detail?.website.streamPorts ?? source.streamPorts).trim().isEmpty) {
+        issues.add(
+          const MigrationIssue(
+            code: 'source_stream_ports_missing',
+            severity: MigrationSeverity.blocking,
+          ),
+        );
+      }
+      if ((detail?.website.primaryDomain ?? source.primaryDomain)
+          .trim()
+          .isEmpty) {
+        issues.add(
+          const MigrationIssue(
+            code: 'source_stream_name_missing',
+            severity: MigrationSeverity.blocking,
+          ),
+        );
+      }
     }
 
     int? targetAppInstallId;
@@ -418,9 +549,33 @@ class WebsiteMigrationService {
         }
       }
     }
+    int? targetSslId;
     final sslId = detail?.webSiteSSLId ?? 0;
     final hasSslDomain = detail?.domains.any((domain) => domain.ssl) ?? false;
-    if (sslId > 0 || hasSslDomain || source.protocol.toLowerCase() == 'https') {
+    final usesHttps = source.protocol.toLowerCase() == 'https';
+    if (sslId > 0) {
+      try {
+        final sourceSsl = await _sourceWebsiteApi.getSsl(sslId);
+        if (sourceSsl.pem.trim().isEmpty ||
+            sourceSsl.privateKey.trim().isEmpty) {
+          throw const WebsiteMigrationException(
+            'The source SSL certificate has no private material.',
+          );
+        }
+        final sslDomain = sourceSsl.primaryDomain.trim().isEmpty
+            ? alias
+            : sourceSsl.primaryDomain.trim();
+        final targetSsl = await _findTargetSsl(sslDomain);
+        targetSslId = targetSsl?.id;
+      } catch (_) {
+        issues.add(
+          const MigrationIssue(
+            code: 'website_ssl_unsupported',
+            severity: MigrationSeverity.blocking,
+          ),
+        );
+      }
+    } else if (hasSslDomain || usesHttps) {
       issues.add(
         const MigrationIssue(
           code: 'website_ssl_unsupported',
@@ -449,20 +604,22 @@ class WebsiteMigrationService {
     }
 
     final domains = <WebsiteDomainReq>[];
-    for (final domain in detail?.domains ?? const <WebsiteDomainDto>[]) {
-      if (domain.domain.isEmpty) continue;
-      domains.add(
-        WebsiteDomainReq(
-          domain: domain.domain,
-          port: domain.port <= 0 ? 80 : domain.port,
-          ssl: false,
-        ),
-      );
-    }
-    if (domains.isEmpty && source.primaryDomain.isNotEmpty) {
-      domains.add(
-        WebsiteDomainReq(domain: source.primaryDomain, port: 80, ssl: false),
-      );
+    if (type != 'stream') {
+      for (final domain in detail?.domains ?? const <WebsiteDomainDto>[]) {
+        if (domain.domain.isEmpty) continue;
+        domains.add(
+          WebsiteDomainReq(
+            domain: domain.domain,
+            port: domain.port <= 0 ? 80 : domain.port,
+            ssl: false,
+          ),
+        );
+      }
+      if (domains.isEmpty && source.primaryDomain.isNotEmpty) {
+        domains.add(
+          WebsiteDomainReq(domain: source.primaryDomain, port: 80, ssl: false),
+        );
+      }
     }
 
     return WebsiteMigrationPlan(
@@ -472,7 +629,9 @@ class WebsiteMigrationService {
       targetAppInstallId: targetAppInstallId,
       targetRuntimeId: targetRuntimeId,
       targetDatabaseId: targetDatabaseId,
+      targetSslId: targetSslId,
       targetGroupId: targetGroup?.id,
+      targetParentWebsiteId: targetParentWebsiteId,
       domains: domains,
       issues: issues,
     );
@@ -481,8 +640,10 @@ class WebsiteMigrationService {
   Future<int> _ensureTargetWebsite(
     WebsiteMigrationPlan plan,
     String alias,
-    String taskID,
-  ) async {
+    String taskID, {
+    int? appInstallId,
+    int? runtimeId,
+  }) async {
     final existing = await _findTargetWebsite(alias);
     if (existing != null) return existing.id;
     final groupId = plan.targetGroupId;
@@ -491,20 +652,33 @@ class WebsiteMigrationService {
         'The target website group is unavailable.',
       );
     }
+    final source = plan.sourceDetail?.website ?? plan.source;
     await _targetWebsiteApi.createWebsite(
       WebsiteCreateReq(
         alias: alias,
-        type: plan.source.type,
+        type: source.type,
         domains: plan.domains,
         webSiteGroupID: groupId,
-        remark: plan.source.remark,
+        remark: source.remark,
         appType: 'installed',
-        appInstallID: plan.targetAppInstallId ?? 0,
-        runtimeID: plan.targetRuntimeId ?? 0,
-        siteDir: plan.source.siteDir,
+        appInstallID: appInstallId ?? plan.targetAppInstallId ?? 0,
+        runtimeID: runtimeId ?? plan.targetRuntimeId ?? 0,
+        siteDir: source.siteDir,
         taskID: taskID,
-        ipv6: plan.source.ipv6,
-        name: alias,
+        ipv6: source.ipv6,
+        name: source.type.toLowerCase() == 'stream'
+            ? source.primaryDomain
+            : alias,
+        proxy: source.proxy,
+        proxyType: source.proxyType,
+        parentWebsiteID: plan.targetParentWebsiteId ?? 0,
+        streamPorts: source.streamPorts,
+        udp: source.udp,
+        algorithm: source.algorithm,
+        servers: source.servers
+            .whereType<Map>()
+            .map(Map<String, dynamic>.from)
+            .toList(growable: false),
       ),
     );
     final created = await _findTargetWebsite(alias, attempts: 20);
@@ -514,6 +688,174 @@ class WebsiteMigrationService {
       );
     }
     return created.id;
+  }
+
+  Future<int> _installTargetApp(WebsiteMigrationPlan plan) async {
+    final sourceAppId =
+        plan.sourceDetail?.website.appInstallId ?? plan.source.appInstallId;
+    if (sourceAppId <= 0) {
+      throw const WebsiteMigrationException(
+        'The source deployment app could not be resolved.',
+      );
+    }
+    final sourceInfo = await _sourceAppApi.getInstalledInfo(sourceAppId);
+    final sourceParams = await _sourceAppApi.getInstalledParams(sourceAppId);
+    final appKey = sourceInfo.appKey.isNotEmpty
+        ? sourceInfo.appKey
+        : plan.source.appName;
+    if (appKey.isEmpty) {
+      throw const WebsiteMigrationException(
+        'The source deployment app key could not be resolved.',
+      );
+    }
+    final targetDetail = await _targetAppApi.getAppDetail(appKey);
+    if (targetDetail.versions.isEmpty) {
+      throw WebsiteMigrationException(
+        'No installable version is available for app $appKey.',
+      );
+    }
+    final version = targetDetail.versions.contains(sourceInfo.version)
+        ? sourceInfo.version
+        : targetDetail.versions.first;
+    final config = await _targetAppApi.getAppInstallConfig(
+      targetDetail.id,
+      version,
+    );
+    final taskId = _uuid.v4();
+    await _targetAppApi.installApp(
+      AppInstallReq(
+        appDetailId: targetDetail.id,
+        params: _buildTargetAppParams(config, sourceInfo),
+        name: sourceInfo.name,
+        version: version,
+        taskID: taskId,
+        advanced: sourceParams.advanced,
+        cpuQuota: sourceParams.cpuQuota.toInt(),
+        memoryLimit: sourceParams.memoryLimit.toInt(),
+        memoryUnit: sourceParams.memoryUnit,
+        containerName: sourceParams.containerName,
+        allowPort: sourceParams.allowPort,
+        editCompose: sourceParams.editCompose,
+        dockerCompose: sourceParams.dockerCompose,
+        appID: targetDetail.id.toString(),
+        gpuConfig: sourceParams.gpuConfig,
+        specifyIP: sourceParams.specifyIP ?? '',
+        restartPolicy: sourceParams.restartPolicy,
+        hostMode: sourceParams.hostMode,
+        webUI: sourceParams.webUI,
+        type: targetDetail.type,
+        appKey: targetDetail.key,
+      ),
+    );
+    await _targetWaiter.waitFor(
+      taskId,
+      subject: 'Install target app ${sourceInfo.name}',
+    );
+    final targetApp = await _findTargetInstalledApp(sourceInfo.name);
+    if (targetApp == null) {
+      throw WebsiteMigrationException(
+        'Target app ${sourceInfo.name} was not found after installation.',
+      );
+    }
+    return targetApp.id;
+  }
+
+  Map<String, dynamic> _buildTargetAppParams(
+    AppInstallConfigDto config,
+    AppInstalledInfoDto sourceInfo,
+  ) {
+    final params = <String, dynamic>{};
+    for (final field in config.params.formFields) {
+      final key = field.envKey;
+      if (key.isEmpty) continue;
+      final sourceValue = sourceInfo.env[key];
+      if (sourceValue != null && sourceValue.isNotEmpty) {
+        params[key] = sourceValue;
+        continue;
+      }
+      final defaultValue = field.defaultValue;
+      if (defaultValue != null && defaultValue.toString().isNotEmpty) {
+        params[key] = defaultValue;
+        continue;
+      }
+      if (!field.required) continue;
+      if (field.values?.isNotEmpty == true) {
+        params[key] = field.values!.first.value;
+      } else if (key.toUpperCase().contains('PASSWORD')) {
+        params[key] = _uuid.v4().replaceAll('-', '');
+      } else if (key.toUpperCase().contains('PORT')) {
+        params[key] = sourceInfo.httpPort;
+      }
+    }
+    return params;
+  }
+
+  Future<AppInstalledDto?> _findTargetInstalledApp(String name) async {
+    for (var attempt = 0; attempt < 60; attempt++) {
+      final apps = await _fetchInstalledApps(_targetAppApi);
+      final match = apps.where((app) => app.name == name).firstOrNull;
+      if (match != null) return match;
+      await Future<void>.delayed(const Duration(seconds: 2));
+    }
+    return null;
+  }
+
+  Future<int> _installTargetRuntime(WebsiteMigrationPlan plan) async {
+    final sourceRuntimeId =
+        plan.sourceDetail?.website.runtimeId ?? plan.source.runtimeId;
+    if (sourceRuntimeId <= 0) {
+      throw const WebsiteMigrationException(
+        'The source runtime could not be resolved.',
+      );
+    }
+    final sourceRuntime = await _sourceRuntimeApi.getRuntime(sourceRuntimeId);
+    if (sourceRuntime.appDetailID <= 0) {
+      throw const WebsiteMigrationException(
+        'The source runtime app could not be resolved.',
+      );
+    }
+    final sourceAppDetail = await _sourceAppApi.getAppDetailById(
+      sourceRuntime.appDetailID,
+    );
+    final targetDetail = await _targetAppApi.getAppDetail(sourceAppDetail.key);
+    if (targetDetail.versions.isEmpty) {
+      throw WebsiteMigrationException(
+        'No installable version is available for runtime app ${sourceAppDetail.key}.',
+      );
+    }
+    final version = targetDetail.versions.contains(sourceRuntime.version)
+        ? sourceRuntime.version
+        : targetDetail.versions.first;
+    await _targetRuntimeApi.createRuntime(
+      RuntimeCreateReq(
+        name: sourceRuntime.name,
+        appDetailID: targetDetail.id,
+        image: sourceRuntime.image,
+        params: sourceRuntime.params ?? const {},
+        type: sourceRuntime.type,
+        resource: sourceRuntime.resource,
+        appID: targetDetail.id,
+        version: version,
+        source: sourceRuntime.source,
+        codeDir: sourceRuntime.codeDir,
+        port: int.tryParse(sourceRuntime.port),
+        environments: sourceRuntime.environments,
+        volumes: sourceRuntime.volumes,
+        extraHosts: sourceRuntime.extraHosts,
+        remark: sourceRuntime.remark,
+      ),
+    );
+    for (var attempt = 0; attempt < 60; attempt++) {
+      final runtimes = await _fetchRuntimes(_targetRuntimeApi);
+      final match = runtimes
+          .where((runtime) => runtime.name == sourceRuntime.name)
+          .firstOrNull;
+      if (match != null) return match.id;
+      await Future<void>.delayed(const Duration(seconds: 2));
+    }
+    throw WebsiteMigrationException(
+      'Target runtime ${sourceRuntime.name} was not found after creation.',
+    );
   }
 
   Future<void> _deleteTargetWebsite(WebsiteDto target) async {
@@ -544,6 +886,41 @@ class WebsiteMigrationService {
       }
     }
     return null;
+  }
+
+  Future<SslManageDto?> _findTargetSsl(String primaryDomain) async {
+    final page = await _targetWebsiteApi.searchSsl({
+      'page': 1,
+      'pageSize': 100,
+      'primaryDomain': primaryDomain,
+    });
+    return page.items
+        .where(
+          (ssl) =>
+              ssl.primaryDomain.toLowerCase() == primaryDomain.toLowerCase(),
+        )
+        .firstOrNull;
+  }
+
+  Future<void> _enableWebsiteHttps(int websiteId, int sslId) async {
+    await _targetWebsiteApi.updateWebsiteHttps(websiteId, {
+      'websiteId': websiteId,
+      'enable': true,
+      'websiteSSLId': sslId,
+      'type': 'existed',
+      'importType': 'paste',
+      'privateKey': '',
+      'certificate': '',
+      'privateKeyPath': '',
+      'certificatePath': '',
+      'httpConfig': 'HTTPAlso',
+      'SSLProtocol': ['TLSv1.3', 'TLSv1.2'],
+      'algorithm': '',
+      'hsts': false,
+      'hstsIncludeSubDomains': false,
+      'http3': false,
+      'httpsPorts': [443],
+    });
   }
 
   Future<List<WebsiteDto>> _fetchWebsites(WebsiteApi api) async {

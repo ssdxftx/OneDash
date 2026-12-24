@@ -18215,6 +18215,18 @@ abstract class AppLocalizations {
   /// **'Move apps and linked data between panels'**
   String get more_migrationSubtitle;
 
+  /// Migration center page title
+  ///
+  /// In en, this message translates to:
+  /// **'Migration center'**
+  String get migration_centerTitle;
+
+  /// Migration center page subtitle
+  ///
+  /// In en, this message translates to:
+  /// **'Move apps, websites, containers and databases between panels'**
+  String get migration_centerSubtitle;
+
   /// Overview app bar action for app migration
   ///
   /// In en, this message translates to:
@@ -18743,6 +18755,36 @@ abstract class AppLocalizations {
   /// **'Cannot determine the source website app'**
   String get migration_issue_sourceAppUnknown;
 
+  /// Source subsite parent missing
+  ///
+  /// In en, this message translates to:
+  /// **'Subsite has no parent website on the source panel'**
+  String get migration_issue_sourceParentWebsiteMissing;
+
+  /// Target subsite parent missing
+  ///
+  /// In en, this message translates to:
+  /// **'Target panel has no parent website {name}'**
+  String migration_issue_targetParentWebsiteMissing(String name);
+
+  /// Proxy upstream missing
+  ///
+  /// In en, this message translates to:
+  /// **'Proxy website has no upstream address'**
+  String get migration_issue_sourceProxyMissing;
+
+  /// Stream ports missing
+  ///
+  /// In en, this message translates to:
+  /// **'Stream website has no stream ports'**
+  String get migration_issue_sourceStreamPortsMissing;
+
+  /// Stream name missing
+  ///
+  /// In en, this message translates to:
+  /// **'Stream website has no stream name'**
+  String get migration_issue_sourceStreamNameMissing;
+
   /// Target website group missing
   ///
   /// In en, this message translates to:
@@ -18830,7 +18872,7 @@ abstract class AppLocalizations {
   /// Website advanced mode hint
   ///
   /// In en, this message translates to:
-  /// **'Allows deleting a conflicting target website before restoring it.'**
+  /// **'Allows deleting a conflicting target website and automatically installing missing target app/runtime dependencies.'**
   String get migration_websiteAdvancedHint;
 
   /// Container advanced mode hint
@@ -18842,7 +18884,7 @@ abstract class AppLocalizations {
   /// Website advanced mode confirmation
   ///
   /// In en, this message translates to:
-  /// **'Advanced mode may delete an existing target website with the same alias before restoring. Continue?'**
+  /// **'Advanced mode may delete an existing target website with the same alias and install missing target app/runtime dependencies before restoring. Continue?'**
   String get migration_websiteAdvancedConfirmBody;
 
   /// Container advanced mode confirmation
@@ -19076,13 +19118,13 @@ abstract class AppLocalizations {
   /// Database migration advanced mode hint
   ///
   /// In en, this message translates to:
-  /// **'Allows overwriting or creating target databases.'**
+  /// **'Allows overwriting databases, creating missing databases, and installing missing target database services.'**
   String get migration_databaseAdvancedHint;
 
   /// Database migration advanced mode confirmation
   ///
   /// In en, this message translates to:
-  /// **'Advanced mode may overwrite an existing target database or create a missing one. Continue?'**
+  /// **'Advanced mode may overwrite an existing target database, create a missing database, or install a missing target database service. Continue?'**
   String get migration_databaseAdvancedConfirmBody;
 
   /// Database migration overwrite switch
@@ -19100,13 +19142,13 @@ abstract class AppLocalizations {
   /// Database migration create switch
   ///
   /// In en, this message translates to:
-  /// **'Create missing target database'**
+  /// **'Create missing target database/service'**
   String get migration_databaseCreate;
 
   /// Database migration create hint
   ///
   /// In en, this message translates to:
-  /// **'A new target database and credentials are created when missing.'**
+  /// **'Missing target databases are created; if the target database service is missing, the same database app is installed first.'**
   String get migration_databaseCreateHint;
 
   /// Database migration overwrite confirmation
@@ -19118,7 +19160,7 @@ abstract class AppLocalizations {
   /// Database migration create confirmation
   ///
   /// In en, this message translates to:
-  /// **'Missing target databases will be created with generated credentials. Continue?'**
+  /// **'Missing target databases will be created, and a missing target database service may be installed. Continue?'**
   String get migration_databaseCreateConfirmBody;
 
   /// Database issue: target instance missing

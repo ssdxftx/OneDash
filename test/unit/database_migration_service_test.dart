@@ -206,4 +206,33 @@ void main() {
     );
     expect(plan.canRun, isFalse);
   });
+
+  test(
+    'missing target instance can be auto-installed in advanced mode',
+    () async {
+      final plans = await _scan(
+        sourceInstances: [_instance(type: 'mysql')],
+        targetInstances: const [],
+        sourceDatabases: {
+          'mysql': [_database(name: 'wp')],
+        },
+      );
+      final plan = plans.single;
+      expect(
+        plan.issues.any(
+          (issue) => issue.code == 'target_database_instance_missing',
+        ),
+        isTrue,
+      );
+      expect(
+        plan.canRunWith(
+          const DatabaseMigrationOptions(
+            allowCreateTargetInstance: true,
+            allowCreateTargetDatabase: true,
+          ),
+        ),
+        isTrue,
+      );
+    },
+  );
 }

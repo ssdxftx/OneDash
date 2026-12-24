@@ -26,6 +26,8 @@ class MigrationArchive {
     required int runtimeId,
     required bool disableSsl,
     int databaseId = 0,
+    int websiteSslId = 0,
+    int parentWebsiteId = 0,
   }) async {
     final compressed = await file.readAsBytes();
     final tar = gzip.decode(compressed);
@@ -53,6 +55,12 @@ class MigrationArchive {
         payload['runtimeID'] = runtimeId;
         if (databaseId > 0) {
           payload['dbID'] = databaseId;
+        }
+        if (parentWebsiteId > 0) {
+          payload['parentWebsiteID'] = parentWebsiteId;
+        }
+        if (websiteSslId > 0 && !disableSsl) {
+          payload['webSiteSSLId'] = websiteSslId;
         }
         if (disableSsl) {
           payload['webSiteSSLId'] = 0;

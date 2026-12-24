@@ -46,6 +46,7 @@ class _DatabaseMigrationPageState extends ConsumerState<DatabaseMigrationPage> {
   DatabaseMigrationOptions get _options => DatabaseMigrationOptions(
     allowDatabaseOverwrite: _advanced && _overwrite,
     allowCreateTargetDatabase: _advanced && _create,
+    allowCreateTargetInstance: _advanced && _create,
   );
 
   Future<void> _scan() async {

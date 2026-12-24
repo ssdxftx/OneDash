@@ -5,9 +5,12 @@ import 'package:uuid/uuid.dart';
 import '../../core/network/dio_client.dart';
 import '../../domain/entities/app_migration_plan.dart';
 import '../../domain/entities/data_migration_plan.dart';
+import '../api/app_api.dart';
 import '../api/backup_api.dart';
 import '../api/database_api.dart';
 import '../api/task_waiter.dart';
+import '../dto/app/app_install_config_dto.dart';
+import '../dto/app/app_install_req.dart';
 import '../dto/backup/backup_record_search_req.dart';
 import '../dto/database/database_instance_dto.dart';
 import 'migration_transfer.dart';
@@ -33,6 +36,7 @@ class DatabaseMigrationService {
     required Directory tempDir,
   }) : _sourceDatabaseApi = DatabaseApi(sourceClient),
        _targetDatabaseApi = DatabaseApi(targetClient),
+       _targetAppApi = AppApi(targetClient),
        _sourceBackupApi = BackupApi(sourceClient),
        _targetBackupApi = BackupApi(targetClient),
        _targetWaiter = TaskWaiter(
@@ -48,6 +52,7 @@ class DatabaseMigrationService {
 
   final DatabaseApi _sourceDatabaseApi;
   final DatabaseApi _targetDatabaseApi;
+  final AppApi _targetAppApi;
   final BackupApi _sourceBackupApi;
   final BackupApi _targetBackupApi;
   final TaskWaiter _targetWaiter;
@@ -188,11 +193,25 @@ class DatabaseMigrationService {
       );
     }
     final source = plan.sourceDatabase;
-    final targetInstance = plan.targetInstance;
-    if (source == null || targetInstance == null) {
+    if (source == null) {
       throw const DatabaseMigrationException(
         'The database migration plan is incomplete.',
       );
+    }
+    var targetInstance = plan.targetInstance;
+    if (targetInstance == null) {
+      if (!options.allowCreateTargetInstance) {
+        throw const DatabaseMigrationException(
+          'The target database instance is missing.',
+        );
+      }
+      onProgress?.call(
+        const MigrationProgress(stage: MigrationStage.installingTargetDatabase),
+      );
+      targetInstance = await _installTargetInstance(plan.sourceInstance);
+    }
+    if (plan.targetDatabase == null && !options.allowCreateTargetDatabase) {
+      throw const DatabaseMigrationException('The target database is missing.');
     }
 
     final type = plan.sourceInstance.type;
@@ -469,6 +488,93 @@ class DatabaseMigrationService {
           'Database type $sourceType cannot be created.',
         );
     }
+  }
+
+  Future<DatabaseInstanceDto> _installTargetInstance(
+    DatabaseInstanceDto sourceInstance,
+  ) async {
+    final detail = await _targetAppApi.getAppDetail(sourceInstance.type);
+    if (detail.versions.isEmpty) {
+      throw DatabaseMigrationException(
+        'No installable version is available for ${sourceInstance.type}.',
+      );
+    }
+    final version = detail.versions.contains(sourceInstance.version)
+        ? sourceInstance.version
+        : detail.versions.first;
+    final config = await _targetAppApi.getAppInstallConfig(detail.id, version);
+    final taskId = const Uuid().v4();
+    await _targetAppApi.installApp(
+      AppInstallReq(
+        appDetailId: detail.id,
+        params: _defaultInstallParams(config, sourceInstance),
+        name: sourceInstance.database,
+        version: version,
+        taskID: taskId,
+        advanced: true,
+        appID: detail.key,
+        appKey: detail.key,
+        type: detail.type,
+      ),
+    );
+    await _targetWaiter.waitFor(
+      taskId,
+      subject: 'Install target database instance ${sourceInstance.database}',
+    );
+    for (var attempt = 0; attempt < 60; attempt++) {
+      final instances = await _fetchInstances(_targetDatabaseApi);
+      final match = instances
+          .where(
+            (instance) =>
+                instance.type == sourceInstance.type &&
+                instance.database == sourceInstance.database,
+          )
+          .firstOrNull;
+      if (match != null) return match;
+      await Future<void>.delayed(const Duration(seconds: 2));
+    }
+    throw DatabaseMigrationException(
+      'Target database instance ${sourceInstance.database} was not created.',
+    );
+  }
+
+  Map<String, dynamic> _defaultInstallParams(
+    AppInstallConfigDto config,
+    DatabaseInstanceDto sourceInstance,
+  ) {
+    final params = <String, dynamic>{};
+    for (final field in config.params.formFields) {
+      final key = field.envKey;
+      if (key.isEmpty) continue;
+      final defaultValue = field.defaultValue;
+      if (defaultValue != null && defaultValue.toString().isNotEmpty) {
+        params[key] = defaultValue;
+        continue;
+      }
+      if (!field.required) continue;
+      final firstValue = field.values?.isNotEmpty == true
+          ? field.values!.first.value
+          : '';
+      if (firstValue.isNotEmpty) {
+        params[key] = firstValue;
+      } else if (key.toUpperCase().contains('PASSWORD')) {
+        params[key] = const Uuid().v4().replaceAll('-', '');
+      } else if (key.toUpperCase().contains('PORT')) {
+        params[key] = sourceInstance.port > 0
+            ? sourceInstance.port
+            : _defaultPort(sourceInstance.type);
+      }
+    }
+    return params;
+  }
+
+  int _defaultPort(String type) {
+    return switch (type) {
+      'mysql' || 'mariadb' => 3306,
+      'postgresql' => 5432,
+      'mongodb' => 27017,
+      _ => 0,
+    };
   }
 
   String _generatedUsername(String databaseName) {

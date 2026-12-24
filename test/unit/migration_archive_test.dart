@@ -114,6 +114,48 @@ void main() {
     expect(website['webSiteSSLId'], 7);
     expect(website['protocol'], 'https');
   });
+
+  test('rewrites the website ssl id to the target certificate', () async {
+    final directory = await Directory.systemTemp.createTemp(
+      'onedash-migration-archive-',
+    );
+    addTearDown(() => directory.delete(recursive: true));
+    final file = File('${directory.path}/website.tar.gz');
+    await file.writeAsBytes(
+      gzip.encode(
+        _tar([
+          _entry(
+            'website.json',
+            utf8.encode(
+              jsonEncode({
+                'alias': 'example.com',
+                'type': 'static',
+                'appInstallId': 0,
+                'runtimeID': 0,
+                'webSiteSSLId': 7,
+                'protocol': 'https',
+              }),
+            ),
+          ),
+        ]),
+      ),
+    );
+
+    await MigrationArchive.rewriteWebsite(
+      file: file,
+      appInstallId: 0,
+      runtimeId: 0,
+      disableSsl: false,
+      websiteSslId: 9,
+    );
+
+    final entries = _readTar(gzip.decode(await file.readAsBytes()));
+    final website =
+        jsonDecode(utf8.decode(entries['website.json']!))
+            as Map<String, dynamic>;
+    expect(website['webSiteSSLId'], 9);
+    expect(website['protocol'], 'https');
+  });
 }
 
 List<int> _tar(List<_TarEntry> entries) {

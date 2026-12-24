@@ -12725,6 +12725,14 @@
   "@more_migrationSubtitle": {
     "description": "App migration subtitle"
   },
+  "migration_centerTitle": "Migration center",
+  "@migration_centerTitle": {
+    "description": "Migration center page title"
+  },
+  "migration_centerSubtitle": "Move apps, websites, containers and databases between panels",
+  "@migration_centerSubtitle": {
+    "description": "Migration center page subtitle"
+  },
   "overview_migrate": "Migrate apps",
   "@overview_migrate": {
     "description": "Overview app bar action for app migration"
@@ -13145,6 +13153,31 @@
   "@migration_issue_sourceAppUnknown": {
     "description": "Source website app unknown"
   },
+  "migration_issue_sourceParentWebsiteMissing": "Subsite has no parent website on the source panel",
+  "@migration_issue_sourceParentWebsiteMissing": {
+    "description": "Source subsite parent missing"
+  },
+  "migration_issue_targetParentWebsiteMissing": "Target panel has no parent website {name}",
+  "@migration_issue_targetParentWebsiteMissing": {
+    "description": "Target subsite parent missing",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "migration_issue_sourceProxyMissing": "Proxy website has no upstream address",
+  "@migration_issue_sourceProxyMissing": {
+    "description": "Proxy upstream missing"
+  },
+  "migration_issue_sourceStreamPortsMissing": "Stream website has no stream ports",
+  "@migration_issue_sourceStreamPortsMissing": {
+    "description": "Stream ports missing"
+  },
+  "migration_issue_sourceStreamNameMissing": "Stream website has no stream name",
+  "@migration_issue_sourceStreamNameMissing": {
+    "description": "Stream name missing"
+  },
   "migration_issue_targetGroupMissing": "The target website group is unavailable",
   "@migration_issue_targetGroupMissing": {
     "description": "Target website group missing"
@@ -13231,7 +13264,7 @@
       }
     }
   },
-  "migration_websiteAdvancedHint": "Allows deleting a conflicting target website before restoring it.",
+  "migration_websiteAdvancedHint": "Allows deleting a conflicting target website and automatically installing missing target app/runtime dependencies.",
   "@migration_websiteAdvancedHint": {
     "description": "Website advanced mode hint"
   },
@@ -13239,7 +13272,7 @@
   "@migration_containerAdvancedHint": {
     "description": "Container advanced mode hint"
   },
-  "migration_websiteAdvancedConfirmBody": "Advanced mode may delete an existing target website with the same alias before restoring. Continue?",
+  "migration_websiteAdvancedConfirmBody": "Advanced mode may delete an existing target website with the same alias and install missing target app/runtime dependencies before restoring. Continue?",
   "@migration_websiteAdvancedConfirmBody": {
     "description": "Website advanced mode confirmation"
   },
@@ -13410,11 +13443,11 @@
   "@migration_databaseNoSelection": {
     "description": "Database migration selection required"
   },
-  "migration_databaseAdvancedHint": "Allows overwriting or creating target databases.",
+  "migration_databaseAdvancedHint": "Allows overwriting databases, creating missing databases, and installing missing target database services.",
   "@migration_databaseAdvancedHint": {
     "description": "Database migration advanced mode hint"
   },
-  "migration_databaseAdvancedConfirmBody": "Advanced mode may overwrite an existing target database or create a missing one. Continue?",
+  "migration_databaseAdvancedConfirmBody": "Advanced mode may overwrite an existing target database, create a missing database, or install a missing target database service. Continue?",
   "@migration_databaseAdvancedConfirmBody": {
     "description": "Database migration advanced mode confirmation"
   },
@@ -13426,11 +13459,11 @@
   "@migration_databaseOverwriteHint": {
     "description": "Database migration overwrite hint"
   },
-  "migration_databaseCreate": "Create missing target database",
+  "migration_databaseCreate": "Create missing target database/service",
   "@migration_databaseCreate": {
     "description": "Database migration create switch"
   },
-  "migration_databaseCreateHint": "A new target database and credentials are created when missing.",
+  "migration_databaseCreateHint": "Missing target databases are created; if the target database service is missing, the same database app is installed first.",
   "@migration_databaseCreateHint": {
     "description": "Database migration create hint"
   },
@@ -13438,7 +13471,7 @@
   "@migration_databaseOverwriteConfirmBody": {
     "description": "Database migration overwrite confirmation"
   },
-  "migration_databaseCreateConfirmBody": "Missing target databases will be created with generated credentials. Continue?",
+  "migration_databaseCreateConfirmBody": "Missing target databases will be created, and a missing target database service may be installed. Continue?",
   "@migration_databaseCreateConfirmBody": {
     "description": "Database migration create confirmation"
   },

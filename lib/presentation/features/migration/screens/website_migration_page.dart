@@ -47,6 +47,7 @@ class _WebsiteMigrationPageState extends ConsumerState<WebsiteMigrationPage> {
     allowNameConflict: _advanced,
     allowSslDowngrade: _allowSslDowngrade,
     stopSourceForBackup: _stopSource,
+    allowCreateTargetDependencies: _advanced,
   );
 
   Future<void> _scan() async {
@@ -628,6 +629,15 @@ String _websiteIssueLabel(AppLocalizations l10n, MigrationIssue issue) {
     'source_app_unknown' => l10n.migration_issue_sourceAppUnknown,
     'source_runtime_unknown' => l10n.migration_issue_sourceRuntimeUnknown,
     'target_group_missing' => l10n.migration_issue_targetGroupMissing,
+    'source_parent_website_missing' =>
+      l10n.migration_issue_sourceParentWebsiteMissing,
+    'target_parent_website_missing' =>
+      l10n.migration_issue_targetParentWebsiteMissing(issue.subject),
+    'source_proxy_missing' => l10n.migration_issue_sourceProxyMissing,
+    'source_stream_ports_missing' =>
+      l10n.migration_issue_sourceStreamPortsMissing,
+    'source_stream_name_missing' =>
+      l10n.migration_issue_sourceStreamNameMissing,
     'website_type_unsupported' => l10n.migration_issue_websiteTypeUnsupported(
       issue.subject,
     ),

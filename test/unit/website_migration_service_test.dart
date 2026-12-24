@@ -17,6 +17,9 @@ class _WebsiteAdapter implements HttpClientAdapter {
     this.targetRuntimes = const [],
     this.sourceDatabases = const [],
     this.targetDatabases = const [],
+    this.sourceWebsites = const [],
+    this.sourceSsl,
+    this.targetSsls = const [],
   });
 
   final String kind;
@@ -26,6 +29,9 @@ class _WebsiteAdapter implements HttpClientAdapter {
   final List<Map<String, Object?>> targetRuntimes;
   final List<Map<String, Object?>> sourceDatabases;
   final List<Map<String, Object?>> targetDatabases;
+  final List<Map<String, Object?>> sourceWebsites;
+  final Map<String, Object?>? sourceSsl;
+  final List<Map<String, Object?>> targetSsls;
 
   @override
   Future<ResponseBody> fetch(
@@ -36,16 +42,26 @@ class _WebsiteAdapter implements HttpClientAdapter {
     final path = options.path;
     final Object? data;
     if (path == '/api/v2/websites/search') {
+      final sourceItems = sourceWebsites.isNotEmpty
+          ? sourceWebsites
+          : [if (sourceWebsite != null) sourceWebsite!];
       data = {
-        'total': kind == 'source'
-            ? (sourceWebsite == null ? 0 : 1)
-            : targetWebsites.length,
-        'items': kind == 'source'
-            ? [if (sourceWebsite != null) sourceWebsite!]
-            : targetWebsites,
+        'total': kind == 'source' ? sourceItems.length : targetWebsites.length,
+        'items': kind == 'source' ? sourceItems : targetWebsites,
       };
-    } else if (path == '/api/v2/websites/1') {
-      data = sourceWebsite ?? const <String, Object?>{};
+    } else if (path == '/api/v2/websites/ssl/search') {
+      data = {'total': targetSsls.length, 'items': targetSsls};
+    } else if (path.startsWith('/api/v2/websites/ssl/')) {
+      data = sourceSsl ?? const <String, Object?>{};
+    } else if (path.startsWith('/api/v2/websites/')) {
+      final id = int.tryParse(path.split('/').last);
+      final websites = sourceWebsites.isNotEmpty
+          ? sourceWebsites
+          : [if (sourceWebsite != null) sourceWebsite!];
+      data =
+          websites.where((website) => website['id'] == id).firstOrNull ??
+          sourceWebsite ??
+          const <String, Object?>{};
     } else if (path == '/api/v2/groups/search') {
       data = [
         {'id': 1, 'name': 'Default', 'isDefault': true},
@@ -86,8 +102,10 @@ class _WebsiteAdapter implements HttpClientAdapter {
 }
 
 Map<String, Object?> _website({
+  int id = 1,
   String type = 'static',
   String alias = 'example.com',
+  String? primaryDomain,
   String appName = '',
   String runtimeName = '',
   int dbID = 0,
@@ -95,11 +113,18 @@ Map<String, Object?> _website({
   int websiteSSLID = 0,
   bool ssl = false,
   String protocol = 'http',
+  String proxy = '',
+  String proxyType = 'tcp',
+  int parentWebsiteID = 0,
+  String streamPorts = '',
+  String algorithm = '',
+  bool udp = false,
+  List<Map<String, Object?>> servers = const [],
 }) {
   return {
-    'id': 1,
+    'id': id,
     'alias': alias,
-    'primaryDomain': alias,
+    'primaryDomain': primaryDomain ?? alias,
     'status': 'Running',
     'type': type,
     'protocol': protocol,
@@ -117,9 +142,38 @@ Map<String, Object?> _website({
     'appName': appName,
     'webSiteGroupId': 1,
     'webSiteSSLId': websiteSSLID,
+    'proxy': proxy,
+    'proxyType': proxyType,
+    'parentWebsiteID': parentWebsiteID,
+    'streamPorts': streamPorts,
+    'algorithm': algorithm,
+    'udp': udp,
+    'servers': servers,
     'domains': [
       {'id': 1, 'domain': alias, 'port': 80, 'ssl': ssl},
     ],
+  };
+}
+
+Map<String, Object?> _ssl({
+  int id = 3,
+  String primaryDomain = 'example.com',
+  String pem = '-----BEGIN CERTIFICATE-----',
+  String privateKey = '-----BEGIN PRIVATE KEY-----',
+  String description = 'test',
+}) {
+  return {
+    'id': id,
+    'primaryDomain': primaryDomain,
+    'pem': pem,
+    'privateKey': privateKey,
+    'description': description,
+    'type': 'upload',
+    'status': 'ready',
+    'provider': 'manual',
+    'expireDate': '',
+    'acmeAccountId': 0,
+    'domains': primaryDomain,
   };
 }
 
@@ -140,6 +194,10 @@ Future<WebsiteMigrationPlan> _scan({
   List<Map<String, Object?>> targetRuntimes = const [],
   List<Map<String, Object?>> sourceDatabases = const [],
   List<Map<String, Object?>> targetDatabases = const [],
+  List<Map<String, Object?>> sourceWebsites = const [],
+  Map<String, Object?>? sourceSsl,
+  List<Map<String, Object?>> targetSsls = const [],
+  String? selectAlias,
 }) async {
   final service = WebsiteMigrationService(
     sourceClient: _client(
@@ -147,6 +205,8 @@ Future<WebsiteMigrationPlan> _scan({
         kind: 'source',
         sourceWebsite: source,
         sourceDatabases: sourceDatabases,
+        sourceWebsites: sourceWebsites,
+        sourceSsl: sourceSsl,
       ),
     ),
     targetClient: _client(
@@ -156,12 +216,15 @@ Future<WebsiteMigrationPlan> _scan({
         targetApps: targetApps,
         targetRuntimes: targetRuntimes,
         targetDatabases: targetDatabases,
+        targetSsls: targetSsls,
       ),
     ),
     tempDir: Directory.systemTemp,
   );
   final plans = await service.scan();
-  return plans.single;
+  return selectAlias == null
+      ? plans.single
+      : plans.firstWhere((plan) => plan.source.alias == selectAlias);
 }
 
 void main() {
@@ -171,6 +234,89 @@ void main() {
     expect(plan.issues, isEmpty);
     expect(plan.targetGroupId, 1);
     expect(plan.domains, hasLength(1));
+  });
+
+  test('proxy website scans as runnable', () async {
+    final plan = await _scan(
+      source: _website(
+        type: 'proxy',
+        proxy: 'http://127.0.0.1:8080',
+        proxyType: 'tcp',
+      ),
+    );
+    expect(plan.canRun, isTrue);
+    expect(
+      plan.issues.any((issue) => issue.code == 'website_type_unsupported'),
+      isFalse,
+    );
+  });
+
+  test('proxy website without upstream is blocking', () async {
+    final plan = await _scan(source: _website(type: 'proxy'));
+    expect(plan.canRun, isFalse);
+    expect(
+      plan.issues.any((issue) => issue.code == 'source_proxy_missing'),
+      isTrue,
+    );
+  });
+
+  test('stream website scans as runnable without domains', () async {
+    final plan = await _scan(
+      source: _website(
+        type: 'stream',
+        primaryDomain: 'stream.example.com',
+        streamPorts: '3306',
+        algorithm: 'roundrobin',
+        udp: true,
+        servers: [
+          {'server': '127.0.0.1:3306'},
+        ],
+      ),
+    );
+    expect(plan.canRun, isTrue);
+    expect(plan.domains, isEmpty);
+    expect(
+      plan.issues.any((issue) => issue.code == 'website_type_unsupported'),
+      isFalse,
+    );
+  });
+
+  test('subsite maps the target parent website', () async {
+    final parent = _website(id: 1, alias: 'example.com');
+    final child = _website(
+      id: 2,
+      type: 'subsite',
+      alias: 'sub.example.com',
+      parentWebsiteID: 1,
+    );
+    final plan = await _scan(
+      source: child,
+      sourceWebsites: [parent, child],
+      selectAlias: 'sub.example.com',
+      targetWebsites: [parent],
+    );
+    expect(plan.canRun, isTrue);
+    expect(plan.targetParentWebsiteId, 1);
+  });
+
+  test('subsite blocks when the target parent website is missing', () async {
+    final parent = _website(id: 1, alias: 'example.com');
+    final child = _website(
+      id: 2,
+      type: 'subsite',
+      alias: 'sub.example.com',
+      parentWebsiteID: 1,
+    );
+    final plan = await _scan(
+      source: child,
+      sourceWebsites: [parent, child],
+      selectAlias: 'sub.example.com',
+    );
+    expect(plan.canRun, isFalse);
+    expect(
+      plan.issues.any((issue) => issue.code == 'target_parent_website_missing'),
+      isTrue,
+    );
   });
 
   test('target website name conflict is blocking unless advanced', () async {
@@ -193,6 +339,12 @@ void main() {
     expect(plan.canRun, isFalse);
     expect(
       plan.issues.any((issue) => issue.code == 'target_app_missing'),
+      isTrue,
+    );
+    expect(
+      plan.canRunWith(
+        const WebsiteMigrationOptions(allowCreateTargetDependencies: true),
+      ),
       isTrue,
     );
   });
@@ -220,6 +372,12 @@ void main() {
     expect(plan.canRun, isFalse);
     expect(
       plan.issues.any((issue) => issue.code == 'target_runtime_missing'),
+      isTrue,
+    );
+    expect(
+      plan.canRunWith(
+        const WebsiteMigrationOptions(allowCreateTargetDependencies: true),
+      ),
       isTrue,
     );
   });
@@ -291,6 +449,29 @@ void main() {
       );
     },
   );
+
+  test('HTTPS website with certificate material scans as runnable', () async {
+    final plan = await _scan(
+      source: _website(websiteSSLID: 3, ssl: true, protocol: 'https'),
+      sourceSsl: _ssl(id: 3),
+    );
+    expect(plan.canRun, isTrue);
+    expect(plan.targetSslId, isNull);
+    expect(
+      plan.issues.any((issue) => issue.code == 'website_ssl_unsupported'),
+      isFalse,
+    );
+  });
+
+  test('target SSL certificate is reused when it already exists', () async {
+    final plan = await _scan(
+      source: _website(websiteSSLID: 3, ssl: true, protocol: 'https'),
+      sourceSsl: _ssl(id: 3),
+      targetSsls: [_ssl(id: 9)],
+    );
+    expect(plan.canRun, isTrue);
+    expect(plan.targetSslId, 9);
+  });
 
   test('HTTPS protocol is blocking even without an SSL domain flag', () async {
     final plan = await _scan(source: _website(protocol: 'https'));

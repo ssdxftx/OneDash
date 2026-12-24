@@ -9573,6 +9573,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Move apps and linked data between panels';
 
   @override
+  String get migration_centerTitle => 'Migration center';
+
+  @override
+  String get migration_centerSubtitle =>
+      'Move apps, websites, containers and databases between panels';
+
+  @override
   String get overview_migrate => 'Migrate apps';
 
   @override
@@ -9889,6 +9896,27 @@ class AppLocalizationsEn extends AppLocalizations {
       'Cannot determine the source website app';
 
   @override
+  String get migration_issue_sourceParentWebsiteMissing =>
+      'Subsite has no parent website on the source panel';
+
+  @override
+  String migration_issue_targetParentWebsiteMissing(String name) {
+    return 'Target panel has no parent website $name';
+  }
+
+  @override
+  String get migration_issue_sourceProxyMissing =>
+      'Proxy website has no upstream address';
+
+  @override
+  String get migration_issue_sourceStreamPortsMissing =>
+      'Stream website has no stream ports';
+
+  @override
+  String get migration_issue_sourceStreamNameMissing =>
+      'Stream website has no stream name';
+
+  @override
   String get migration_issue_targetGroupMissing =>
       'The target website group is unavailable';
 
@@ -9952,7 +9980,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get migration_websiteAdvancedHint =>
-      'Allows deleting a conflicting target website before restoring it.';
+      'Allows deleting a conflicting target website and automatically installing missing target app/runtime dependencies.';
 
   @override
   String get migration_containerAdvancedHint =>
@@ -9960,7 +9988,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get migration_websiteAdvancedConfirmBody =>
-      'Advanced mode may delete an existing target website with the same alias before restoring. Continue?';
+      'Advanced mode may delete an existing target website with the same alias and install missing target app/runtime dependencies before restoring. Continue?';
 
   @override
   String get migration_containerAdvancedConfirmBody =>
@@ -10109,11 +10137,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get migration_databaseAdvancedHint =>
-      'Allows overwriting or creating target databases.';
+      'Allows overwriting databases, creating missing databases, and installing missing target database services.';
 
   @override
   String get migration_databaseAdvancedConfirmBody =>
-      'Advanced mode may overwrite an existing target database or create a missing one. Continue?';
+      'Advanced mode may overwrite an existing target database, create a missing database, or install a missing target database service. Continue?';
 
   @override
   String get migration_databaseOverwrite =>
@@ -10124,11 +10152,12 @@ class AppLocalizationsEn extends AppLocalizations {
       'The target database is backed up before it is overwritten.';
 
   @override
-  String get migration_databaseCreate => 'Create missing target database';
+  String get migration_databaseCreate =>
+      'Create missing target database/service';
 
   @override
   String get migration_databaseCreateHint =>
-      'A new target database and credentials are created when missing.';
+      'Missing target databases are created; if the target database service is missing, the same database app is installed first.';
 
   @override
   String get migration_databaseOverwriteConfirmBody =>
@@ -10136,7 +10165,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get migration_databaseCreateConfirmBody =>
-      'Missing target databases will be created with generated credentials. Continue?';
+      'Missing target databases will be created, and a missing target database service may be installed. Continue?';
 
   @override
   String migration_issue_targetDatabaseInstanceMissing(String name) {

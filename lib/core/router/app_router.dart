@@ -39,6 +39,7 @@ import '../../presentation/features/migration/screens/app_migration_page.dart';
 import '../../presentation/features/migration/screens/compose_migration_page.dart';
 import '../../presentation/features/migration/screens/container_migration_page.dart';
 import '../../presentation/features/migration/screens/database_migration_page.dart';
+import '../../presentation/features/migration/screens/migration_hub_page.dart';
 import '../../presentation/features/migration/screens/website_migration_page.dart';
 import '../../presentation/features/more/screens/more_page.dart';
 import '../../presentation/features/panel_settings/screens/panel_mcp_page.dart';
@@ -429,9 +430,16 @@ final appRouter = GoRouter(
                       path: 'migration',
                       pageBuilder: (context, state) => slidePage(
                         state,
-                        AppMigrationPage(serverId: _serverId(state)),
+                        MigrationHubPage(serverId: _serverId(state)),
                       ),
                       routes: [
+                        GoRoute(
+                          path: 'apps',
+                          pageBuilder: (context, state) => slidePage(
+                            state,
+                            AppMigrationPage(serverId: _serverId(state)),
+                          ),
+                        ),
                         GoRoute(
                           path: 'websites',
                           pageBuilder: (context, state) => slidePage(

@@ -11,11 +11,13 @@ class WebsiteMigrationOptions {
     this.allowNameConflict = false,
     this.allowSslDowngrade = false,
     this.stopSourceForBackup = false,
+    this.allowCreateTargetDependencies = false,
   });
 
   final bool allowNameConflict;
   final bool allowSslDowngrade;
   final bool stopSourceForBackup;
+  final bool allowCreateTargetDependencies;
 }
 
 class WebsiteMigrationPlan {
@@ -26,7 +28,9 @@ class WebsiteMigrationPlan {
     this.targetAppInstallId,
     this.targetRuntimeId,
     this.targetDatabaseId,
+    this.targetSslId,
     this.targetGroupId,
+    this.targetParentWebsiteId,
     this.domains = const [],
     this.dataScope = const MigrationDataScope(appPath: true),
     this.issues = const [],
@@ -38,7 +42,9 @@ class WebsiteMigrationPlan {
   final int? targetAppInstallId;
   final int? targetRuntimeId;
   final int? targetDatabaseId;
+  final int? targetSslId;
   final int? targetGroupId;
+  final int? targetParentWebsiteId;
   final List<WebsiteDomainReq> domains;
   final MigrationDataScope dataScope;
   final List<MigrationIssue> issues;
@@ -51,6 +57,8 @@ class WebsiteMigrationPlan {
       return switch (issue.code) {
         'target_name_conflict' => options.allowNameConflict,
         'website_ssl_unsupported' => options.allowSslDowngrade,
+        'target_app_missing' => options.allowCreateTargetDependencies,
+        'target_runtime_missing' => options.allowCreateTargetDependencies,
         _ => false,
       };
     });
@@ -159,10 +167,12 @@ class DatabaseMigrationOptions {
   const DatabaseMigrationOptions({
     this.allowDatabaseOverwrite = false,
     this.allowCreateTargetDatabase = false,
+    this.allowCreateTargetInstance = false,
   });
 
   final bool allowDatabaseOverwrite;
   final bool allowCreateTargetDatabase;
+  final bool allowCreateTargetInstance;
 }
 
 class DatabaseMigrationPlan {
@@ -193,6 +203,7 @@ class DatabaseMigrationPlan {
       return switch (issue.code) {
         'target_database_conflict' => options.allowDatabaseOverwrite,
         'target_database_missing' => options.allowCreateTargetDatabase,
+        'target_database_instance_missing' => options.allowCreateTargetInstance,
         _ => false,
       };
     });
