@@ -26,6 +26,7 @@ class MigrationArchive {
     required int runtimeId,
     required bool disableSsl,
     int databaseId = 0,
+    int webSiteGroupId = 0,
     int websiteSslId = 0,
     int parentWebsiteId = 0,
   }) async {
@@ -55,6 +56,9 @@ class MigrationArchive {
         payload['runtimeID'] = runtimeId;
         if (databaseId > 0) {
           payload['dbID'] = databaseId;
+        }
+        if (webSiteGroupId > 0) {
+          payload['webSiteGroupId'] = webSiteGroupId;
         }
         if (parentWebsiteId > 0) {
           payload['parentWebsiteID'] = parentWebsiteId;
@@ -156,4 +160,54 @@ class MigrationArchive {
     }
     return true;
   }
+  /// Rewrites Compose backup metadata so recovery uses the target panel's
+  /// default Compose directory instead of the source panel's absolute path.
+  static Future<void> rewriteCompose({required File file}) async {
+    final compressed = await file.readAsBytes();
+    final tar = gzip.decode(compressed);
+    var replaced = false;
+    for (var offset = 0; offset + 512 <= tar.length; offset += 512) {
+      final header = tar.sublist(offset, offset + 512);
+      if (_isZero(header)) break;
+      final name = _readAscii(header, 0, 100);
+      final size = _readSize(header, 124, 12);
+      final dataStart = offset + 512;
+      final dataEnd = dataStart + size;
+      if (dataEnd > tar.length) {
+        throw const MigrationArchiveException('Invalid tar entry size.');
+      }
+      if (name == 'compose_meta.json' || name == './compose_meta.json') {
+        final payload = jsonDecode(
+          utf8.decode(tar.sublist(dataStart, dataEnd)),
+        );
+        if (payload is! Map<String, dynamic>) {
+          throw const MigrationArchiveException(
+            'compose_meta.json is not an object.',
+          );
+        }
+        payload['composePath'] = '';
+        final replacement = utf8.encode(jsonEncode(payload));
+        final newHeader = _replaceEntry(header, replacement.length);
+        final builder = BytesBuilder(copy: false)
+          ..add(newHeader)
+          ..add(replacement)
+          ..add(Uint8List(_padLength(replacement.length)));
+        final rest = tar.sublist(_paddedEnd(dataStart, size));
+        final result = BytesBuilder(copy: false)
+          ..add(tar.sublist(0, offset))
+          ..add(builder.takeBytes())
+          ..add(rest);
+        await file.writeAsBytes(gzip.encode(result.takeBytes()), flush: true);
+        replaced = true;
+        break;
+      }
+      offset = _paddedEnd(dataStart, size) - 512;
+    }
+    if (!replaced) {
+      throw const MigrationArchiveException(
+        'The Compose backup does not contain compose_meta.json.',
+      );
+    }
+  }
+
 }

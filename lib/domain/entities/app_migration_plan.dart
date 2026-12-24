@@ -117,11 +117,11 @@ class MigrationPlan {
   final List<MigrationIssue> issues;
 
   bool get canRun =>
-      apps.any((app) => app.canRun) &&
+      apps.every((app) => app.canRun) &&
       issues.every((issue) => !issue.isBlocking);
 
   bool canRunWith(MigrationOptions options) =>
-      apps.any((app) => app.canRunWith(options)) &&
+      apps.every((app) => app.canRunWith(options)) &&
       issues.every((issue) => !issue.isBlocking);
 }
 

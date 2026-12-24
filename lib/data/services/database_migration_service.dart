@@ -241,16 +241,16 @@ class DatabaseMigrationService {
       );
       await _sourceBackupApi.backupDatabase(
         type: type,
-        name: source.name,
-        detailName: plan.sourceInstance.database,
+        name: plan.sourceInstance.database,
+        detailName: source.name,
         secret: '',
         taskID: backupTaskId,
         description: 'OneDash migration backup of ${source.name}',
       );
       final record = await _transfer.waitForBackupRecord(
         type: type,
-        name: source.name,
-        detailName: plan.sourceInstance.database,
+        name: plan.sourceInstance.database,
+        detailName: source.name,
         taskID: backupTaskId,
         subject: 'Backup database ${source.name}',
       );
@@ -312,8 +312,8 @@ class DatabaseMigrationService {
       await _targetBackupApi.recoverByUpload(
         downloadAccountID: 1,
         type: type,
-        name: source.name,
-        detailName: targetInstance.database,
+        name: targetInstance.database,
+        detailName: source.name,
         file: targetFilePath,
         secret: '',
         taskID: recoverTaskId,
@@ -406,16 +406,16 @@ class DatabaseMigrationService {
     final taskId = const Uuid().v4();
     await _targetBackupApi.backupDatabase(
       type: targetInstance.type,
-      name: databaseName,
-      detailName: targetInstance.database,
+      name: targetInstance.database,
+      detailName: databaseName,
       secret: '',
       taskID: taskId,
       description: 'OneDash pre-migration backup of $databaseName',
     );
     await _waitForTargetBackupRecord(
       type: targetInstance.type,
-      name: databaseName,
-      detailName: targetInstance.database,
+      name: targetInstance.database,
+      detailName: databaseName,
       taskId: taskId,
     );
   }
@@ -515,7 +515,7 @@ class DatabaseMigrationService {
     final taskId = const Uuid().v4();
     await _targetAppApi.installApp(
       AppInstallReq(
-        appDetailId: detail.id,
+        appDetailId: config.id,
         params: _defaultInstallParams(config, sourceInstance),
         name: sourceInstance.database,
         version: version,

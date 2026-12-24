@@ -49,6 +49,7 @@ class _WebsiteMigrationPageState extends ConsumerState<WebsiteMigrationPage> {
     stopSourceForBackup: _stopSource,
     allowCreateTargetDependencies: _advanced,
     allowCreateTargetDatabase: _advanced,
+    allowDatabaseOverwrite: _advanced,
   );
 
   Future<void> _scan() async {
@@ -650,6 +651,12 @@ String _websiteIssueLabel(AppLocalizations l10n, MigrationIssue issue) {
       l10n.migration_issue_websiteDatabaseUnsupported,
     'target_database_record_missing' =>
       l10n.migration_issue_targetDatabaseRecordMissing(issue.subject),
+    'target_database_conflict' =>
+      l10n.migration_issue_targetDatabaseConflict(issue.subject),
+    'target_database_check_failed' =>
+      l10n.migration_issue_targetDatabaseCheckFailed(issue.subject),
+    'target_database_instance_missing' =>
+      l10n.migration_issue_targetDatabaseInstanceMissing(issue.subject),
     'website_ssl_unsupported' => l10n.migration_issue_websiteSslUnsupported,
     _ => l10n.migration_issue_unknown,
   };

@@ -404,8 +404,18 @@ void main() {
           {'id': 2, 'name': 'wp', 'mysqlName': 'mysql'},
         ],
       );
-      expect(plan.canRun, isTrue);
+      expect(plan.canRun, isFalse);
       expect(plan.targetDatabaseId, 2);
+      expect(
+        plan.issues.map((issue) => issue.code),
+        contains('target_database_conflict'),
+      );
+      expect(
+        plan.canRunWith(
+          const WebsiteMigrationOptions(allowDatabaseOverwrite: true),
+        ),
+        isTrue,
+      );
       expect(
         plan.issues.any(
           (issue) => issue.code == 'website_database_unsupported',

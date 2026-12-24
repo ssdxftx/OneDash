@@ -8,8 +8,10 @@ import '../../domain/entities/data_migration_plan.dart';
 import '../api/backup_api.dart';
 import '../api/container_api.dart';
 import '../api/task_waiter.dart';
+import '../dto/backup/backup_record_search_req.dart';
 import '../dto/container/container_compose_dto.dart';
 import '../dto/container/container_search_dto.dart';
+import 'migration_archive.dart';
 import 'migration_transfer.dart';
 
 class ComposeMigrationException implements Exception {
@@ -107,6 +109,29 @@ class ComposeMigrationService {
         const MigrationProgress(stage: MigrationStage.downloading),
       );
       await _transfer.downloadRecord(record: record, localFile: localFile);
+      await MigrationArchive.rewriteCompose(file: localFile);
+
+      final existingTarget = await _lookupTargetCompose(source.name);
+      if (existingTarget != null) {
+        if (!options.allowNameConflict) {
+          throw ComposeMigrationException(
+            'Target already has a Compose project named ${source.name}.',
+          );
+        }
+        final sourcePath = source.path.trim();
+        final targetPath = existingTarget.path.trim();
+        if (sourcePath.isNotEmpty &&
+            targetPath.isNotEmpty &&
+            sourcePath != targetPath) {
+          throw ComposeMigrationException(
+            'Target Compose path $targetPath differs from source path $sourcePath.',
+          );
+        }
+        onProgress?.call(
+          const MigrationProgress(stage: MigrationStage.backingUpTargetDatabase),
+        );
+        await _backupTargetCompose(existingTarget.name);
+      }
 
       onProgress?.call(
         const MigrationProgress(stage: MigrationStage.uploading),
@@ -239,16 +264,56 @@ class ComposeMigrationService {
     );
   }
 
+  Future<ContainerComposeDto?> _lookupTargetCompose(String name) async {
+    final result = await _targetContainerApi.searchCompose(
+      info: name,
+      page: 1,
+      pageSize: 100,
+    );
+    return result.items.where((compose) => compose.name == name).firstOrNull;
+  }
+
+  Future<void> _backupTargetCompose(String name) async {
+    final taskId = _uuid.v4();
+    await _targetBackupApi.backupCompose(
+      name: name,
+      secret: '',
+      taskID: taskId,
+      description: 'OneDash pre-migration backup of $name',
+      stopBefore: false,
+    );
+    for (var attempt = 0; attempt < 300; attempt++) {
+      final page = await _targetBackupApi.searchRecords(
+        BackupRecordSearchReq(
+          page: 1,
+          pageSize: 50,
+          type: 'compose',
+          name: name,
+          detailName: '',
+        ),
+      );
+      final record = page.items
+          .where((item) => item.taskID == taskId)
+          .firstOrNull;
+      if (record != null) {
+        final status = record.status.toLowerCase();
+        if (status == 'success') return;
+        if (status == 'failed' || status == 'error') {
+          throw ComposeMigrationException(
+            'Target Compose backup $name failed: ${record.message}',
+          );
+        }
+      }
+      await Future<void>.delayed(const Duration(seconds: 2));
+    }
+    throw ComposeMigrationException(
+      'Target Compose backup $name timed out.',
+    );
+  }
+
   Future<ContainerComposeDto?> _findTargetCompose(String name) async {
     for (var attempt = 0; attempt < 20; attempt++) {
-      final result = await _targetContainerApi.searchCompose(
-        info: name,
-        page: 1,
-        pageSize: 100,
-      );
-      final match = result.items
-          .where((compose) => compose.name == name)
-          .firstOrNull;
+      final match = await _lookupTargetCompose(name);
       if (match != null) return match;
       await Future<void>.delayed(const Duration(milliseconds: 500));
     }

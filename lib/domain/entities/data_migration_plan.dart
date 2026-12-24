@@ -13,6 +13,7 @@ class WebsiteMigrationOptions {
     this.stopSourceForBackup = false,
     this.allowCreateTargetDependencies = false,
     this.allowCreateTargetDatabase = false,
+    this.allowDatabaseOverwrite = false,
   });
 
   final bool allowNameConflict;
@@ -20,6 +21,7 @@ class WebsiteMigrationOptions {
   final bool stopSourceForBackup;
   final bool allowCreateTargetDependencies;
   final bool allowCreateTargetDatabase;
+  final bool allowDatabaseOverwrite;
 }
 
 class WebsiteMigrationPlan {
@@ -70,6 +72,7 @@ class WebsiteMigrationPlan {
         'target_app_missing' => options.allowCreateTargetDependencies,
         'target_runtime_missing' => options.allowCreateTargetDependencies,
         'target_database_record_missing' => options.allowCreateTargetDatabase,
+        'target_database_conflict' => options.allowDatabaseOverwrite,
         _ => false,
       };
     });

@@ -18,6 +18,7 @@ import '../dto/app/app_installed_dto.dart';
 import '../dto/app/app_installed_info_dto.dart';
 import '../dto/app/app_installed_search_req.dart';
 import '../dto/backup/backup_record_dto.dart';
+import '../dto/backup/backup_record_search_req.dart';
 import '../dto/database/database_instance_dto.dart';
 import '../dto/runtime/runtime_dto.dart';
 import '../dto/website/website_create_req.dart';
@@ -173,6 +174,17 @@ class WebsiteMigrationService {
         const MigrationProgress(stage: MigrationStage.downloading),
       );
       await _transfer.downloadRecord(record: record, localFile: localFile);
+      if (plan.issues.any((issue) => issue.code == 'target_database_conflict')) {
+        if (!options.allowDatabaseOverwrite) {
+          throw const WebsiteMigrationException(
+            'The target database already exists; overwrite was not allowed.',
+          );
+        }
+        onProgress?.call(
+          const MigrationProgress(stage: MigrationStage.backingUpTargetDatabase),
+        );
+        await _backupTargetDatabase(plan);
+      }
       final type = source.type.toLowerCase();
       if (type == 'deployment' &&
           targetAppInstallId == null &&
@@ -217,11 +229,25 @@ class WebsiteMigrationService {
         }
       }
       var targetDatabaseId = plan.targetDatabaseId;
-      if (targetDatabaseId == null && options.allowCreateTargetDatabase) {
+      if (plan.sourceDatabase != null && targetDatabaseId == null) {
+        // Installing a database-backed deployment app creates and links its
+        // logical database. Re-read the target panel before creating another
+        // record with the same name.
+        targetDatabaseId = (await _findPlannedTargetDatabase(plan))?.id;
+      }
+      if (targetDatabaseId == null &&
+          plan.sourceDatabase != null &&
+          options.allowCreateTargetDatabase) {
         onProgress?.call(
           const MigrationProgress(stage: MigrationStage.creatingTargetDatabase),
         );
         targetDatabaseId = await _createTargetDatabase(plan);
+      }
+      if (plan.sourceDatabase != null && targetDatabaseId == null) {
+        throw WebsiteMigrationException(
+          'The target database ${plan.targetDatabaseName ?? plan.sourceDatabase!.name} '
+          'was not found or created.',
+        );
       }
       await MigrationArchive.rewriteWebsite(
         file: localFile,
@@ -229,6 +255,7 @@ class WebsiteMigrationService {
         runtimeId: targetRuntimeId ?? 0,
         disableSsl: disableSsl,
         databaseId: targetDatabaseId ?? 0,
+        webSiteGroupId: plan.targetGroupId ?? 0,
         parentWebsiteId: plan.targetParentWebsiteId ?? 0,
         websiteSslId: targetSslId ?? 0,
       );
@@ -246,6 +273,10 @@ class WebsiteMigrationService {
         const MigrationProgress(stage: MigrationStage.recovering),
       );
       if (plan.targetWebsite != null && options.allowNameConflict) {
+        onProgress?.call(
+          const MigrationProgress(stage: MigrationStage.backingUpTargetDatabase),
+        );
+        await _backupTargetWebsite(plan.targetWebsite!);
         await _deleteTargetWebsite(plan.targetWebsite!);
       }
       final targetWebsiteId = await _ensureTargetWebsite(
@@ -537,32 +568,42 @@ class WebsiteMigrationService {
           ),
         );
       } else {
-        DatabaseSearchItemDto? targetDatabase;
-        try {
-          targetDatabase = await _findTargetDatabase(
-            sourceDatabase.name,
-            dbType,
+        final targetInstance = await _findTargetDatabaseInstance(
+          sourceDatabase.instanceName,
+          dbType,
+        );
+        if (targetInstance == null) {
+          issues.add(
+            MigrationIssue(
+              code: 'target_database_instance_missing',
+              severity: MigrationSeverity.blocking,
+              subject: dbType,
+            ),
           );
-        } catch (_) {
-          targetDatabase = null;
-        }
-        if (targetDatabase == null) {
-          final targetInstance = await _findTargetDatabaseInstance(
-            sourceDatabase.instanceName,
-            dbType,
-          );
-          if (targetInstance == null) {
+        } else {
+          targetDatabaseInstance = targetInstance.name;
+          targetDatabaseType = dbType;
+          targetDatabaseName = sourceDatabase.name;
+          DatabaseSearchItemDto? targetDatabase;
+          var targetDatabaseCheckFailed = false;
+          try {
+            targetDatabase = await _findTargetDatabase(
+              sourceDatabase.name,
+              dbType,
+              instanceName: targetInstance.name,
+            );
+          } catch (_) {
+            targetDatabaseCheckFailed = true;
+          }
+          if (targetDatabaseCheckFailed) {
             issues.add(
               MigrationIssue(
-                code: 'target_database_instance_missing',
+                code: 'target_database_check_failed',
                 severity: MigrationSeverity.blocking,
-                subject: dbType,
+                subject: sourceDatabase.name,
               ),
             );
-          } else {
-            targetDatabaseInstance = targetInstance.name;
-            targetDatabaseType = dbType;
-            targetDatabaseName = sourceDatabase.name;
+          } else if (targetDatabase == null) {
             issues.add(
               MigrationIssue(
                 code: 'target_database_record_missing',
@@ -570,9 +611,16 @@ class WebsiteMigrationService {
                 subject: sourceDatabase.name,
               ),
             );
+          } else {
+            targetDatabaseId = targetDatabase.id;
+            issues.add(
+              MigrationIssue(
+                code: 'target_database_conflict',
+                severity: MigrationSeverity.blocking,
+                subject: sourceDatabase.name,
+              ),
+            );
           }
-        } else {
-          targetDatabaseId = targetDatabase.id;
         }
       }
     }
@@ -755,8 +803,14 @@ class WebsiteMigrationService {
     final taskId = _uuid.v4();
     await _targetAppApi.installApp(
       AppInstallReq(
-        appDetailId: targetDetail.id,
-        params: _buildTargetAppParams(config, sourceInfo),
+        appDetailId: config.id,
+        params: _buildTargetAppParams(
+          config,
+          sourceInfo,
+          targetDatabaseHost: plan.sourceDatabase == null
+              ? null
+              : plan.targetDatabaseInstance,
+        ),
         name: sourceInfo.name,
         version: version,
         taskID: taskId,
@@ -793,12 +847,16 @@ class WebsiteMigrationService {
 
   Map<String, dynamic> _buildTargetAppParams(
     AppInstallConfigDto config,
-    AppInstalledInfoDto sourceInfo,
-  ) {
+    AppInstalledInfoDto sourceInfo, {
+    String? targetDatabaseHost,
+  }) {
     final params = <String, dynamic>{};
     for (final field in config.params.formFields) {
       final key = field.envKey;
       if (key.isEmpty) continue;
+      // Host/port values are panel-local. The target panel must resolve the
+      // target database service itself.
+      if (key == 'PANEL_DB_HOST' || key == 'PANEL_DB_PORT') continue;
       final sourceValue = sourceInfo.env[key];
       if (sourceValue != null && sourceValue.isNotEmpty) {
         params[key] = sourceValue;
@@ -817,6 +875,10 @@ class WebsiteMigrationService {
       } else if (key.toUpperCase().contains('PORT')) {
         params[key] = sourceInfo.httpPort;
       }
+    }
+    if (targetDatabaseHost != null && targetDatabaseHost.isNotEmpty) {
+      params['PANEL_DB_HOST'] = targetDatabaseHost;
+      params['PANEL_DB_HOST_NAME'] = targetDatabaseHost;
     }
     return params;
   }
@@ -857,10 +919,14 @@ class WebsiteMigrationService {
     final version = targetDetail.versions.contains(sourceRuntime.version)
         ? sourceRuntime.version
         : targetDetail.versions.first;
+    final runtimeConfig = await _targetAppApi.getAppRuntimeConfig(
+      targetDetail.id,
+      version,
+    );
     await _targetRuntimeApi.createRuntime(
       RuntimeCreateReq(
         name: sourceRuntime.name,
-        appDetailID: targetDetail.id,
+        appDetailID: runtimeConfig.id,
         image: sourceRuntime.image,
         params: sourceRuntime.params ?? const {},
         type: sourceRuntime.type,
@@ -886,6 +952,22 @@ class WebsiteMigrationService {
     }
     throw WebsiteMigrationException(
       'Target runtime ${sourceRuntime.name} was not found after creation.',
+    );
+  }
+
+  Future<void> _backupTargetWebsite(WebsiteDto target) async {
+    final alias = _alias(target);
+    final taskId = _uuid.v4();
+    await _targetBackupApi.backupWebsite(
+      name: alias,
+      detailName: alias,
+      secret: '',
+      taskID: taskId,
+      description: 'OneDash pre-migration backup of $alias',
+    );
+    await _targetWaiter.waitFor(
+      taskId,
+      subject: 'Backup conflicting target website $alias',
     );
   }
 
@@ -994,10 +1076,18 @@ class WebsiteMigrationService {
     return result;
   }
 
+  bool _isSupportedWebsiteDatabaseType(String databaseType) {
+    final type = databaseType.toLowerCase();
+    return type == 'mysql' || type == 'mariadb' || type == 'postgresql';
+  }
+
   Future<DatabaseSearchItemDto?> _findSourceDatabase(
     int databaseId,
     String databaseType,
   ) {
+    if (!_isSupportedWebsiteDatabaseType(databaseType)) {
+      return Future<DatabaseSearchItemDto?>.value(null);
+    }
     return _findDatabase(
       _sourceDatabaseApi,
       databaseType: databaseType,
@@ -1007,43 +1097,133 @@ class WebsiteMigrationService {
 
   Future<DatabaseSearchItemDto?> _findTargetDatabase(
     String name,
-    String databaseType,
-  ) {
+    String databaseType, {
+    String? instanceName,
+  }) {
     return _findDatabase(
       _targetDatabaseApi,
       databaseType: databaseType,
       databaseName: name,
+      instanceName: instanceName,
+    );
+  }
+
+  Future<DatabaseSearchItemDto?> _findPlannedTargetDatabase(
+    WebsiteMigrationPlan plan,
+  ) async {
+    final source = plan.sourceDatabase;
+    final instanceName = plan.targetDatabaseInstance;
+    if (source == null || instanceName == null || instanceName.isEmpty) {
+      return null;
+    }
+    final databaseType = plan.targetDatabaseType ?? plan.source.dbType;
+    final databaseName = plan.targetDatabaseName ?? source.name;
+    return _findTargetDatabase(
+      databaseName,
+      databaseType,
+      instanceName: instanceName,
     );
   }
 
   Future<DatabaseInstanceDto?> _findTargetDatabaseInstance(
     String preferredName,
-    String databaseType,
-  ) async {
+    String databaseType, {
+    bool requirePreferred = false,
+  }) async {
+    if (!_isSupportedWebsiteDatabaseType(databaseType)) return null;
     final type = databaseType.toLowerCase();
-    final instanceTypes = switch (type) {
-      'mysql' || 'mariadb' => 'mysql,mariadb',
-      'postgresql' || 'postgresql-cluster' => 'postgresql,postgresql-cluster',
-      'mongodb' => 'mongodb',
-      _ => type,
-    };
+    final instanceTypes = type == 'postgresql'
+        ? 'postgresql'
+        : 'mysql,mariadb';
     final instances = await _targetDatabaseApi.listInstances(instanceTypes);
-    if (instances.isEmpty) return null;
-    return instances
-            .where((instance) => instance.name == preferredName)
-            .firstOrNull ??
-        instances.first;
+    final preferred = instances
+        .where((instance) => instance.name == preferredName)
+        .firstOrNull;
+    if (preferred != null || requirePreferred || instances.isEmpty) {
+      return preferred;
+    }
+    return instances.first;
+  }
+
+  Future<DatabaseInstanceDto> _resolveTargetDatabaseInstance(
+    WebsiteMigrationPlan plan,
+  ) async {
+    final instanceName = plan.targetDatabaseInstance;
+    final databaseType =
+        plan.targetDatabaseType ?? plan.sourceDatabase?.dbType ?? "";
+    if (instanceName == null || instanceName.isEmpty) {
+      throw const WebsiteMigrationException(
+        'The target database instance is unavailable.',
+      );
+    }
+    final instance = await _findTargetDatabaseInstance(
+      instanceName,
+      databaseType,
+      requirePreferred: true,
+    );
+    if (instance == null) {
+      throw WebsiteMigrationException(
+        'Target database instance $instanceName was not found.',
+      );
+    }
+    return instance;
+  }
+
+  Future<void> _backupTargetDatabase(WebsiteMigrationPlan plan) async {
+    final instance = await _resolveTargetDatabaseInstance(plan);
+    final databaseName =
+        plan.targetDatabaseName ?? plan.sourceDatabase?.name ?? "";
+    if (databaseName.isEmpty) {
+      throw const WebsiteMigrationException(
+        'The target database backup parameters are incomplete.',
+      );
+    }
+    final type = instance.type;
+    final taskId = _uuid.v4();
+    await _targetBackupApi.backupDatabase(
+      type: type,
+      name: instance.database,
+      detailName: databaseName,
+      secret: '',
+      taskID: taskId,
+      description: 'OneDash pre-migration backup of $databaseName',
+    );
+    for (var attempt = 0; attempt < 300; attempt++) {
+      final page = await _targetBackupApi.searchRecords(
+        BackupRecordSearchReq(
+          page: 1,
+          pageSize: 50,
+          type: type,
+          name: instance.database,
+          detailName: databaseName,
+        ),
+      );
+      final record = page.items
+          .where((item) => item.taskID == taskId)
+          .firstOrNull;
+      if (record != null) {
+        final status = record.status.toLowerCase();
+        if (status == 'success') return;
+        if (status == 'failed' || status == 'error') {
+          throw WebsiteMigrationException(
+            'Target database backup $databaseName failed: ${record.message}',
+          );
+        }
+      }
+      await Future<void>.delayed(const Duration(seconds: 2));
+    }
+    throw WebsiteMigrationException(
+      'Target database backup $databaseName timed out.',
+    );
   }
 
   Future<int> _createTargetDatabase(WebsiteMigrationPlan plan) async {
     final source = plan.sourceDatabase;
-    final instanceName = plan.targetDatabaseInstance;
-    final databaseType = plan.targetDatabaseType ?? plan.source.dbType;
-    final databaseName = plan.targetDatabaseName ?? source?.name ?? '';
-    if (source == null ||
-        instanceName == null ||
-        instanceName.isEmpty ||
-        databaseName.isEmpty) {
+    final instance = await _resolveTargetDatabaseInstance(plan);
+    final databaseType =
+        plan.targetDatabaseType ?? plan.source.dbType;
+    final databaseName = plan.targetDatabaseName ?? source?.name ?? "";
+    if (source == null || databaseName.isEmpty) {
       throw const WebsiteMigrationException(
         'The target database creation parameters are incomplete.',
       );
@@ -1055,28 +1235,26 @@ class WebsiteMigrationService {
     final password = source.password.trim().isNotEmpty
         ? source.password.trim()
         : const Uuid().v4().replaceAll('-', '');
-    if (type == 'postgresql' || type == 'postgresql-cluster') {
+    if (type == 'postgresql') {
       await _targetDatabaseApi.createPgDatabase({
         'name': databaseName,
-        'from': instanceName,
-        'database': databaseName,
+        'from': instance.from,
+        'database': instance.database,
         'format': 'UTF8',
         'username': username,
         'password': password,
         'superUser': source.superUser ?? false,
-        'type': databaseType,
       });
     } else if (type == 'mysql' || type == 'mariadb') {
       await _targetDatabaseApi.createDatabase({
         'name': databaseName,
-        'from': instanceName,
-        'database': databaseName,
+        'from': instance.from,
+        'database': instance.database,
         'format': source.format.isEmpty ? 'utf8mb4' : source.format,
         'collation': source.collation,
         'username': username,
         'password': password,
         'permission': source.permission.isEmpty ? '%' : source.permission,
-        'type': databaseType,
       });
     } else {
       throw WebsiteMigrationException(
@@ -1084,7 +1262,11 @@ class WebsiteMigrationService {
       );
     }
     for (var attempt = 0; attempt < 30; attempt++) {
-      final created = await _findTargetDatabase(databaseName, databaseType);
+      final created = await _findTargetDatabase(
+        databaseName,
+        databaseType,
+        instanceName: instance.name,
+      );
       if (created != null) return created.id;
       await Future<void>.delayed(const Duration(seconds: 2));
     }
@@ -1104,14 +1286,15 @@ class WebsiteMigrationService {
     required String databaseType,
     int? databaseId,
     String? databaseName,
+    String? instanceName,
   }) async {
     final type = databaseType.toLowerCase();
-    final isPostgres = type == 'postgresql' || type == 'postgresql-cluster';
-    final instanceTypes = isPostgres
-        ? 'postgresql,postgresql-cluster'
-        : 'mysql,mariadb';
+    if (!_isSupportedWebsiteDatabaseType(type)) return null;
+    final isPostgres = type == 'postgresql';
+    final instanceTypes = isPostgres ? 'postgresql' : 'mysql,mariadb';
     final instances = await api.listInstances(instanceTypes);
     for (final instance in instances) {
+      if (instanceName != null && instance.name != instanceName) continue;
       var page = 1;
       while (true) {
         final current = isPostgres

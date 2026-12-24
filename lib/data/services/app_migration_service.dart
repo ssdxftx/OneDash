@@ -119,52 +119,6 @@ class AppMigrationService {
     await localFile.parent.create(recursive: true);
 
     try {
-      if (options.allowNameConflict) {
-        onProgress?.call(
-          const MigrationProgress(
-            stage: MigrationStage.installingTarget,
-            detail: 'Removing conflicting target app',
-          ),
-        );
-        await _removeConflictingTargetApp(plan);
-      }
-      if (plan.targetDatabaseApp == null &&
-          options.allowDatabaseInstall &&
-          plan.targetDatabaseDetail != null &&
-          plan.targetDatabaseConfig != null) {
-        onProgress?.call(
-          const MigrationProgress(
-            stage: MigrationStage.installingTargetDatabase,
-            detail: 'Installing target database service',
-          ),
-        );
-        await _installTargetDatabase(plan);
-      }
-      onProgress?.call(
-        const MigrationProgress(
-          stage: MigrationStage.installingTarget,
-          detail: 'Installing target app',
-        ),
-      );
-      final installReq = _buildInstallReq(
-        plan,
-        targetConfig,
-        targetDetail.key.isNotEmpty ? targetDetail.key : plan.sourceKey,
-        installTaskId,
-        options,
-      );
-      await _targetAppApi.installApp(installReq);
-      await _targetWaiter.waitFor(
-        installTaskId,
-        subject: 'Install ${source.name}',
-      );
-      final installed = await _findInstalledApp(source.name);
-      if (installed == null) {
-        throw AppMigrationException(
-          'Target app ${source.name} was not found after installation.',
-        );
-      }
-
       onProgress?.call(
         const MigrationProgress(stage: MigrationStage.backingUp),
       );
@@ -237,6 +191,65 @@ class AppMigrationService {
           );
         }
         await _backupTargetDatabases(plan, runId, onProgress: onProgress);
+      }
+
+      // Do not mutate the target until the source backup has been downloaded
+      // and uploaded successfully and any conflicting target databases have
+      // been backed up.
+      if (options.allowNameConflict) {
+        final targetInstalled = plan.targetInstalled;
+        if (targetInstalled != null) {
+          onProgress?.call(
+            const MigrationProgress(
+              stage: MigrationStage.backingUpTargetDatabase,
+              detail: 'Backing up conflicting target app',
+            ),
+          );
+          await _backupTargetApp(targetInstalled, runId);
+        }
+        onProgress?.call(
+          const MigrationProgress(
+            stage: MigrationStage.installingTarget,
+            detail: 'Removing conflicting target app',
+          ),
+        );
+        await _removeConflictingTargetApp(plan);
+      }
+      if (plan.targetDatabaseApp == null &&
+          options.allowDatabaseInstall &&
+          plan.targetDatabaseDetail != null &&
+          plan.targetDatabaseConfig != null) {
+        onProgress?.call(
+          const MigrationProgress(
+            stage: MigrationStage.installingTargetDatabase,
+            detail: 'Installing target database service',
+          ),
+        );
+        await _installTargetDatabase(plan);
+      }
+      onProgress?.call(
+        const MigrationProgress(
+          stage: MigrationStage.installingTarget,
+          detail: 'Installing target app',
+        ),
+      );
+      final installReq = _buildInstallReq(
+        plan,
+        targetConfig,
+        targetDetail.key.isNotEmpty ? targetDetail.key : plan.sourceKey,
+        installTaskId,
+        options,
+      );
+      await _targetAppApi.installApp(installReq);
+      await _targetWaiter.waitFor(
+        installTaskId,
+        subject: 'Install ${source.name}',
+      );
+      final installed = await _findInstalledApp(source.name);
+      if (installed == null) {
+        throw AppMigrationException(
+          'Target app ${source.name} was not found after installation.',
+        );
       }
 
       onProgress?.call(
@@ -386,15 +399,21 @@ class AppMigrationService {
     }
 
     final env = sourceInfo?.env ?? const <String, String>{};
+    final dbHostName = env['PANEL_DB_HOST_NAME'] ?? '';
     final paramMap = <String, dynamic>{
       if (sourceParams != null)
         for (final field in sourceParams.params) field.key: field.value,
     };
     if (targetConfig != null) {
       for (final field in targetConfig.params.formFields) {
-        final hasSource =
-            (env[field.envKey]?.trim().isNotEmpty ?? false) ||
-            (paramMap[field.envKey]?.toString().trim().isNotEmpty ?? false);
+        final isPanelDatabaseEndpoint =
+            field.envKey == 'PANEL_DB_HOST' ||
+            field.envKey == 'PANEL_DB_PORT';
+        final hasSource = isPanelDatabaseEndpoint
+            ? dbHostName.trim().isNotEmpty
+            : (env[field.envKey]?.trim().isNotEmpty ?? false) ||
+                  (paramMap[field.envKey]?.toString().trim().isNotEmpty ??
+                      false);
         final hasDefault =
             field.defaultValue != null &&
             field.defaultValue.toString().isNotEmpty;
@@ -445,7 +464,6 @@ class AppMigrationService {
     }
 
     final databases = <String>{};
-    final dbHostName = env['PANEL_DB_HOST_NAME'] ?? '';
     final dbName =
         env['PANEL_DB_NAME'] ??
         env['DB_NAME'] ??
@@ -546,7 +564,7 @@ class AppMigrationService {
         final dbType = targetDatabaseApp.appKey;
         for (final database in databases) {
           final conflict = await _targetDatabaseExists(
-            hostName: dbHostName,
+            hostName: targetDatabaseApp.name,
             databaseName: database,
             dbType: dbType,
           );
@@ -665,17 +683,26 @@ class AppMigrationService {
   }) async {
     if (dbType.isEmpty) return null;
     try {
-      final page = dbType.toLowerCase().contains('postgres')
-          ? await _targetDatabaseApi.searchPgDatabases(
-              database: hostName,
-              pageSize: 100,
-              info: databaseName,
-            )
-          : await _targetDatabaseApi.searchDatabases(
-              database: hostName,
-              pageSize: 100,
-              info: databaseName,
-            );
+      final normalizedType = dbType.toLowerCase();
+      final page = switch (normalizedType) {
+        _ when normalizedType.contains('postgres') =>
+          await _targetDatabaseApi.searchPgDatabases(
+            database: hostName,
+            pageSize: 100,
+            info: databaseName,
+          ),
+        _ when normalizedType.contains('mongo') =>
+          await _targetDatabaseApi.searchMongoDatabases(
+            database: hostName,
+            pageSize: 100,
+            info: databaseName,
+          ),
+        _ => await _targetDatabaseApi.searchDatabases(
+          database: hostName,
+          pageSize: 100,
+          info: databaseName,
+        ),
+      };
       return page.items.any((item) => item.name == databaseName);
     } catch (_) {
       return null;
@@ -745,11 +772,33 @@ class AppMigrationService {
     }
     final params = <String, dynamic>{};
     for (final field in config.params.formFields) {
-      final value = field.defaultValue;
-      if (value != null && value.toString().isNotEmpty) {
-        params[field.envKey] = value;
+      final key = field.envKey;
+      if (key.isEmpty) continue;
+      final defaultValue = field.defaultValue;
+      if (defaultValue != null && defaultValue.toString().isNotEmpty) {
+        params[key] = defaultValue;
+        continue;
       }
-      if (field.required && !params.containsKey(field.envKey)) {
+      if (!field.required) continue;
+      final firstValue = field.values?.isNotEmpty == true
+          ? field.values!.first.value
+          : '';
+      if (firstValue.isNotEmpty) {
+        params[key] = firstValue;
+      } else if (key.toUpperCase().contains('PASSWORD')) {
+        params[key] = _uuid.v4().replaceAll('-', '');
+      } else if (key.toUpperCase().contains('PORT')) {
+        params[key] = _defaultDatabasePort(detail.key);
+      } else {
+        throw AppMigrationException(
+          'The target database service requires ${field.envKey} '
+          'but offers no default value.',
+        );
+      }
+    }
+    for (final field in config.params.formFields) {
+      if (field.required &&
+          !params.containsKey(field.envKey)) {
         throw AppMigrationException(
           'The target database service requires ${field.envKey}.',
         );
@@ -781,6 +830,16 @@ class AppMigrationService {
         'Target database service $name was not found after installation.',
       );
     }
+  }
+
+  int _defaultDatabasePort(String appKey) {
+    return switch (appKey.toLowerCase()) {
+      'mysql' || 'mariadb' || 'mysql-cluster' => 3306,
+      'postgresql' || 'postgresql-cluster' => 5432,
+      'mongodb' => 27017,
+      'redis' || 'redis-cluster' => 6379,
+      _ => 0,
+    };
   }
 
   Future<void> _removeConflictingTargetApp(MigrationAppPlan plan) async {
@@ -817,9 +876,9 @@ class AppMigrationService {
       ...sourceInfo.env,
     };
     // The source database address/port belongs to the source panel. Keep
-    // PANEL_DB_HOST_NAME so the target install can find the same-named
-    // database instance and create the link; the target backend fills in the
-    // actual host/port.
+    // the instance name in PANEL_DB_HOST_NAME and pass it as PANEL_DB_HOST so
+    // the target backend resolves the same-named target instance and fills
+    // in the actual host/port before creating the app-database link.
     values.remove('PANEL_DB_HOST');
     values.remove('PANEL_DB_PORT');
     final params = <String, dynamic>{};
@@ -831,6 +890,7 @@ class AppMigrationService {
     }
     final dbHostName = sourceInfo.env['PANEL_DB_HOST_NAME'];
     if (dbHostName != null && dbHostName.isNotEmpty) {
+      params['PANEL_DB_HOST'] = dbHostName;
       params['PANEL_DB_HOST_NAME'] = dbHostName;
     }
     if (options.allowPortConflict) {
@@ -869,6 +929,24 @@ class AppMigrationService {
       hostMode: sourceParams.hostMode,
       webUI: sourceParams.webUI,
       type: sourceParams.type,
+    );
+  }
+
+  Future<void> _backupTargetApp(
+    AppInstalledDto target,
+    String runId,
+  ) async {
+    final taskId = _uuid.v4();
+    await _targetBackupApi.backupApp(
+      name: target.appKey.isNotEmpty ? target.appKey : target.name,
+      detailName: target.name,
+      secret: '',
+      taskID: taskId,
+      description: 'OneDash pre-migration backup $runId',
+    );
+    await _targetWaiter.waitFor(
+      taskId,
+      subject: 'Backup conflicting target app ${target.name}',
     );
   }
 
