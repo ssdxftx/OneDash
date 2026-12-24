@@ -235,4 +235,25 @@ void main() {
       );
     },
   );
+
+  test('MySQL cluster database supports target database creation', () async {
+    final plans = await _scan(
+      sourceInstances: [_instance(type: 'mysql-cluster')],
+      targetInstances: [_instance(type: 'mysql-cluster')],
+      sourceDatabases: {
+        'mysql': [_database(name: 'wp')],
+      },
+    );
+    final plan = plans.single;
+    expect(
+      plan.issues.any((issue) => issue.code == 'redis_upload_unsupported'),
+      isFalse,
+    );
+    expect(
+      plan.canRunWith(
+        const DatabaseMigrationOptions(allowCreateTargetDatabase: true),
+      ),
+      isTrue,
+    );
+  });
 }

@@ -58,7 +58,14 @@ class DatabaseMigrationService {
   final TaskWaiter _targetWaiter;
   final MigrationTransfer _transfer;
 
-  static const _supportedTypes = {'mysql', 'mariadb', 'postgresql', 'mongodb'};
+  static const _supportedTypes = {
+    'mysql',
+    'mariadb',
+    'postgresql',
+    'mongodb',
+    'mysql-cluster',
+    'postgresql-cluster',
+  };
   static const _redisTypes = {'redis', 'redis-cluster'};
   static const _allTypes =
       'mysql,mariadb,postgresql,mongodb,mysql-cluster,postgresql-cluster,redis,redis-cluster';
@@ -366,12 +373,12 @@ class DatabaseMigrationService {
     var page = 1;
     while (true) {
       final current = switch (instance.type) {
-        'mysql' || 'mariadb' => await api.searchDatabases(
+        'mysql' || 'mariadb' || 'mysql-cluster' => await api.searchDatabases(
           database: instance.database,
           page: page,
           pageSize: 100,
         ),
-        'postgresql' => await api.searchPgDatabases(
+        'postgresql' || 'postgresql-cluster' => await api.searchPgDatabases(
           database: instance.database,
           page: page,
           pageSize: 100,
@@ -468,6 +475,7 @@ class DatabaseMigrationService {
     switch (sourceType) {
       case 'mysql':
       case 'mariadb':
+      case 'mysql-cluster':
         body['format'] = source.format.isEmpty ? 'utf8mb4' : source.format;
         body['collation'] = source.collation;
         body['permission'] = source.permission.isEmpty
@@ -475,6 +483,7 @@ class DatabaseMigrationService {
             : source.permission;
         await _targetDatabaseApi.createDatabase(body);
       case 'postgresql':
+      case 'postgresql-cluster':
         body['format'] = 'UTF8';
         body['superUser'] = source.superUser ?? false;
         await _targetDatabaseApi.createPgDatabase(body);
@@ -570,8 +579,8 @@ class DatabaseMigrationService {
 
   int _defaultPort(String type) {
     return switch (type) {
-      'mysql' || 'mariadb' => 3306,
-      'postgresql' => 5432,
+      'mysql' || 'mariadb' || 'mysql-cluster' => 3306,
+      'postgresql' || 'postgresql-cluster' => 5432,
       'mongodb' => 27017,
       _ => 0,
     };
