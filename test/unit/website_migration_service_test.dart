@@ -431,6 +431,12 @@ void main() {
         ),
         isTrue,
       );
+      expect(
+        plan.canRunWith(
+          const WebsiteMigrationOptions(allowCreateTargetDatabase: true),
+        ),
+        isTrue,
+      );
     },
   );
 

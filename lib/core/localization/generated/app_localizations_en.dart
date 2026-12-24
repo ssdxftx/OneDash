@@ -9980,7 +9980,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get migration_websiteAdvancedHint =>
-      'Allows deleting a conflicting target website and automatically installing missing target app/runtime dependencies.';
+      'Allows deleting a conflicting target website, automatically installing missing target app/runtime dependencies, and creating a missing target database.';
 
   @override
   String get migration_containerAdvancedHint =>
@@ -9988,7 +9988,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get migration_websiteAdvancedConfirmBody =>
-      'Advanced mode may delete an existing target website with the same alias and install missing target app/runtime dependencies before restoring. Continue?';
+      'Advanced mode may delete an existing target website with the same alias, install missing target app/runtime dependencies, and create a missing target database before restoring. Continue?';
 
   @override
   String get migration_containerAdvancedConfirmBody =>

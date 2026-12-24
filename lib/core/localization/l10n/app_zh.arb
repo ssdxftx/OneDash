@@ -5766,7 +5766,7 @@
       }
     }
   },
-  "migration_websiteAdvancedHint": "允许在恢复前删除目标面板中同名的网站，并自动安装缺失的目标应用/运行时依赖。",
+  "migration_websiteAdvancedHint": "允许在恢复前删除目标面板中同名的网站，自动安装缺失的目标应用/运行时依赖，并创建缺失的目标数据库。",
   "@migration_websiteAdvancedHint": {
     "description": "网站高级模式提示"
   },
@@ -5774,7 +5774,7 @@
   "@migration_containerAdvancedHint": {
     "description": "容器高级模式提示"
   },
-  "migration_websiteAdvancedConfirmBody": "高级模式可能会在恢复前删除目标面板中同名的网站，并自动安装缺失的目标应用/运行时依赖。继续？",
+  "migration_websiteAdvancedConfirmBody": "高级模式可能会在恢复前删除目标面板中同名的网站，自动安装缺失的目标应用/运行时依赖，并创建缺失的目标数据库。继续？",
   "@migration_websiteAdvancedConfirmBody": {
     "description": "网站高级模式确认"
   },

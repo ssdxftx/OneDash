@@ -13264,7 +13264,7 @@
       }
     }
   },
-  "migration_websiteAdvancedHint": "Allows deleting a conflicting target website and automatically installing missing target app/runtime dependencies.",
+  "migration_websiteAdvancedHint": "Allows deleting a conflicting target website, automatically installing missing target app/runtime dependencies, and creating a missing target database.",
   "@migration_websiteAdvancedHint": {
     "description": "Website advanced mode hint"
   },
@@ -13272,7 +13272,7 @@
   "@migration_containerAdvancedHint": {
     "description": "Container advanced mode hint"
   },
-  "migration_websiteAdvancedConfirmBody": "Advanced mode may delete an existing target website with the same alias and install missing target app/runtime dependencies before restoring. Continue?",
+  "migration_websiteAdvancedConfirmBody": "Advanced mode may delete an existing target website with the same alias, install missing target app/runtime dependencies, and create a missing target database before restoring. Continue?",
   "@migration_websiteAdvancedConfirmBody": {
     "description": "Website advanced mode confirmation"
   },

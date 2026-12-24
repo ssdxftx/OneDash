@@ -9748,14 +9748,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get migration_websiteAdvancedHint =>
-      '允许在恢复前删除目标面板中同名的网站，并自动安装缺失的目标应用/运行时依赖。';
+      '允许在恢复前删除目标面板中同名的网站，自动安装缺失的目标应用/运行时依赖，并创建缺失的目标数据库。';
 
   @override
   String get migration_containerAdvancedHint => '允许替换目标面板中同名的容器。';
 
   @override
   String get migration_websiteAdvancedConfirmBody =>
-      '高级模式可能会在恢复前删除目标面板中同名的网站，并自动安装缺失的目标应用/运行时依赖。继续？';
+      '高级模式可能会在恢复前删除目标面板中同名的网站，自动安装缺失的目标应用/运行时依赖，并创建缺失的目标数据库。继续？';
 
   @override
   String get migration_containerAdvancedConfirmBody =>

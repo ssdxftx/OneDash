@@ -48,6 +48,7 @@ class _WebsiteMigrationPageState extends ConsumerState<WebsiteMigrationPage> {
     allowSslDowngrade: _allowSslDowngrade,
     stopSourceForBackup: _stopSource,
     allowCreateTargetDependencies: _advanced,
+    allowCreateTargetDatabase: _advanced,
   );
 
   Future<void> _scan() async {

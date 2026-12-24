@@ -12,12 +12,14 @@ class WebsiteMigrationOptions {
     this.allowSslDowngrade = false,
     this.stopSourceForBackup = false,
     this.allowCreateTargetDependencies = false,
+    this.allowCreateTargetDatabase = false,
   });
 
   final bool allowNameConflict;
   final bool allowSslDowngrade;
   final bool stopSourceForBackup;
   final bool allowCreateTargetDependencies;
+  final bool allowCreateTargetDatabase;
 }
 
 class WebsiteMigrationPlan {
@@ -28,6 +30,10 @@ class WebsiteMigrationPlan {
     this.targetAppInstallId,
     this.targetRuntimeId,
     this.targetDatabaseId,
+    this.sourceDatabase,
+    this.targetDatabaseInstance,
+    this.targetDatabaseType,
+    this.targetDatabaseName,
     this.targetSslId,
     this.targetGroupId,
     this.targetParentWebsiteId,
@@ -42,6 +48,10 @@ class WebsiteMigrationPlan {
   final int? targetAppInstallId;
   final int? targetRuntimeId;
   final int? targetDatabaseId;
+  final DatabaseSearchItemDto? sourceDatabase;
+  final String? targetDatabaseInstance;
+  final String? targetDatabaseType;
+  final String? targetDatabaseName;
   final int? targetSslId;
   final int? targetGroupId;
   final int? targetParentWebsiteId;
@@ -59,6 +69,7 @@ class WebsiteMigrationPlan {
         'website_ssl_unsupported' => options.allowSslDowngrade,
         'target_app_missing' => options.allowCreateTargetDependencies,
         'target_runtime_missing' => options.allowCreateTargetDependencies,
+        'target_database_record_missing' => options.allowCreateTargetDatabase,
         _ => false,
       };
     });

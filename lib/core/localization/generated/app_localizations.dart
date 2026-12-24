@@ -18872,7 +18872,7 @@ abstract class AppLocalizations {
   /// Website advanced mode hint
   ///
   /// In en, this message translates to:
-  /// **'Allows deleting a conflicting target website and automatically installing missing target app/runtime dependencies.'**
+  /// **'Allows deleting a conflicting target website, automatically installing missing target app/runtime dependencies, and creating a missing target database.'**
   String get migration_websiteAdvancedHint;
 
   /// Container advanced mode hint
@@ -18884,7 +18884,7 @@ abstract class AppLocalizations {
   /// Website advanced mode confirmation
   ///
   /// In en, this message translates to:
-  /// **'Advanced mode may delete an existing target website with the same alias and install missing target app/runtime dependencies before restoring. Continue?'**
+  /// **'Advanced mode may delete an existing target website with the same alias, install missing target app/runtime dependencies, and create a missing target database before restoring. Continue?'**
   String get migration_websiteAdvancedConfirmBody;
 
   /// Container advanced mode confirmation
